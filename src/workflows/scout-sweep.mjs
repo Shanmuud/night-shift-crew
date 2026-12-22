@@ -19,17 +19,23 @@ async function excerpt(repo, file, line) {
     return "(unavailable)";
   }
 }
+export function isBlockedPath(file) {
+  return /(?:(^|\/)(?:test|tests|spec|fixture|fixtures|vendor|dist|build)(?:\/|$)|\.min\.js$)/i.test(file);
+}
+
 function blocked(item, maxEffort) {
   if (item.severity === "BLOCKER") return "BLOCKER severity is never unattended.";
   if (item.issues.some((issue) => !["CODE_SMELL", "BUG"].includes(issue.type)))
     return "Only CODE_SMELL and BUG issues are eligible.";
   if (item.effortMin > maxEffort) return `Estimated effort exceeds ${maxEffort} minutes.`;
-  if (/(^|\/)(test|tests|spec|fixture|fixtures|vendor|dist|build)(\/|$)|\.min\.js$/i.test(item.file))
+  if (isBlockedPath(item.file))
     return "Tests, fixtures, generated, vendored, and minified files are excluded.";
   return null;
 }
 
-const testPath = /(^|\/)(test|tests|spec|fixture|fixtures)(\/|$)|\.(test|spec)\.[^/]+$/i;
+export function isTestPath(file) {
+  return /(?:(^|\/)(?:test|tests|spec|fixture|fixtures)(?:\/|$)|\.(?:test|spec)\.[^/]+$)/i.test(file);
+}
 const identifier = /[A-Za-z_$][\w$]*/;
 
 function exportedNames(source, issueLines) {
@@ -94,7 +100,7 @@ export async function candidateFacts(repo, item) {
           const pattern = reassignmentPattern(name);
           for (const path of files) {
             const file = relative(repo, path).replaceAll("\\", "/");
-            if (testPath.test(file)) continue;
+            if (isTestPath(file)) continue;
             const rows = (await readFile(path, "utf8")).split(/\r?\n/);
             for (let index = 0; index < rows.length; index += 1) {
               if (file === item.file && issueLines.has(index + 1)) continue;

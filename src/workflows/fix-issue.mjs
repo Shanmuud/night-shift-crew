@@ -75,14 +75,18 @@ async function issueContext(ctx, item) {
   });
   return `Rule: ${item.rule} — ${info.name}\nIntent: ${stripHtml(info.htmlDesc).slice(0, 1500)}\nFile: ${item.file}\nIssues:\n${item.issues.map((issue) => `- line ${lineOf(issue)}: ${issue.message}`).join("\n")}\nCode excerpts:\n${excerpts.join("\n---\n")}`;
 }
+export function isForbiddenPath(file) {
+  return /(?:(^|\/)(?:test|tests|spec|fixture|fixtures)|(^|\/)(?:package(?:-lock)?\.json|\.env|[^/]+\.config\.[^/]+)$)/i.test(
+    file
+  );
+}
+
 function guard(diff, config, item) {
-  const forbidden =
-    /(^|\/)(test|tests|spec|fixture|fixtures)|(^|\/)(package(-lock)?\.json|\.env|[^/]+\.config\.[^/]+)$/i;
   const allowed = diff.files.every((file) => file.path === item.file);
   const passed =
     diff.files.length <= config.maxDiffFiles &&
     diff.added + diff.removed <= config.maxDiffLines &&
-    diff.files.every((file) => !forbidden.test(file.path)) &&
+    diff.files.every((file) => !isForbiddenPath(file.path)) &&
     allowed;
   return {
     passed,

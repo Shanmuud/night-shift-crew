@@ -10,8 +10,8 @@ const SEVERITY_ORDER = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO"];
 const POLL_INTERVAL_MS = 2000;
 const require = createRequire(import.meta.url);
 
-function isTestPath(file) {
-  return /(?:^|\/)(?:test|tests|__tests__|spec|fixtures?)(?:\/|$)|\.(?:test|spec)\.[^/]+$/iu.test(file);
+export function isTestPath(file) {
+  return /(?:(?:^|\/)(?:test|tests|__tests__|spec|fixtures?)(?:\/|$)|\.(?:test|spec)\.[^/]+$)/iu.test(file);
 }
 
 function scannerScript() {
