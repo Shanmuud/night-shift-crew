@@ -40,6 +40,10 @@ test("documented Sonar fixes need a rule key and a fenced diff", () => {
     passed: false,
     evidence: "1 rule key found"
   });
+  assert.deepEqual(sonarFixesEvidence("javascript:S123\n```diff\n-old\n+new"), {
+    passed: false,
+    evidence: "1 rule key found"
+  });
   assert.deepEqual(sonarFixesEvidence("```diff\n-old\n+new\n```"), {
     passed: false,
     evidence: "0 rule keys found"

@@ -56,7 +56,8 @@ function reportEvidence(reports, ignored) {
 
 export function sonarFixesEvidence(text) {
   const ruleCount = (text.match(/javascript:S\d+/g) ?? []).length;
-  const hasDiff = /```diff\s*[\s\S]*?```/.test(text);
+  const openingFence = text.indexOf("```diff");
+  const hasDiff = openingFence !== -1 && text.indexOf("```", openingFence + "```diff".length) !== -1;
   return {
     passed: ruleCount > 0 && hasDiff,
     evidence: `${ruleCount} rule key${ruleCount === 1 ? "" : "s"} found`
