@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const execFileAsync = promisify(execFile);
@@ -114,7 +114,7 @@ export async function main(args = process.argv.slice(2), root = resolve("."), ho
     if (redacted === original) continue;
     changedFiles += 1;
     replacements += count;
-    console.log(`${relative(root, file)}: ${count} replacements`);
+    console.log(`${relative(root, file).split(sep).join("/")}: ${count} replacements`);
     if (write) await writeAtomic(file, redacted);
   }
   console.log(

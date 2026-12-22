@@ -1,0 +1,24 @@
+# Tirion build transcript: 11b-nul-fixture
+# started 2026-12-22T23:18:13+05:30
+# command: tirion -C . --prompt @prompts/11b-nul-fixture.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: session sess_6e2cb9744cac0bf9
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, test/redact-paths.test.mjs
+tool: read_slice, test/redact-paths.test.mjs, completed
+tool: apply_patch, test/redact-paths.test.mjs
+tool: shell, npx prettier --write test/redact-paths.test.mjs
+tool: shell, npx prettier --write test/redact-paths.test.mjs, failed: exit 1
+tool: apply_patch, test/redact-paths.test.mjs, completed
+tool: shell, npx.cmd prettier --write test/redact-paths.test.mjs
+tool: shell, npx.cmd prettier --write test/redact-paths.test.mjs, completed
+Updated `test/redact-paths.test.mjs` to construct `tracked.bin` with a real NUL byte.
+
+Formatted with Prettier (`npx.cmd prettier --write test/redact-paths.test.mjs`). Tests not run per instruction.
+cost: $0.021402 estimated for 46,817 input and 420 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 5 of 5 calls priced
+cost: 91.0% of input served from cache, 42,600 cached tokens read, 3,428 tokens written to cache
+cost: 5 requests sent, retries included
+tirion: completed in 47s, 4 tool calls, 1 failed, 1 file, gpt-5.6-terra, 46,817 input and 420 output tokens, $0.02, session sess_6e2cb9744cac0bf9
+# finished 2026-12-22T23:19:10+05:30 exit 0
