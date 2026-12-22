@@ -29,6 +29,27 @@ function check(name, points, passed, evidence) {
   return { name, points, passed, earned: passed ? points : 0, evidence };
 }
 
+export function gateEvidence(status, body) {
+  if (!Number.isInteger(status)) return { passed: false, evidence: "server unreachable" };
+  const gateStatus = body?.projectStatus?.status ?? "unknown";
+  const passed = status >= 200 && status < 300 && gateStatus === "OK";
+  const detail = gateStatus === "unknown" ? "unknown (check SONAR_TOKEN)" : gateStatus;
+  return { passed, evidence: `HTTP ${status}, gate ${detail}` };
+}
+
+export function demoHasPlug(text) {
+  return /pull[- ]the[- ]plug/i.test(text);
+}
+
+export function sonarFixesEvidence(text) {
+  const ruleCount = (text.match(/javascript:S\d+/g) ?? []).length;
+  const hasDiff = /```diff\s*[\s\S]*?```/.test(text);
+  return {
+    passed: ruleCount > 0 && hasDiff,
+    evidence: `${ruleCount} rule key${ruleCount === 1 ? "" : "s"} found`
+  };
+}
+
 function final(item) {
   return ["ready", "rejected", "failed", "skipped"].includes(item.status);
 }
@@ -123,17 +144,29 @@ async function scoreTirion(root, env) {
   const trailers = (commits.stdout.match(/Tirion-Session:/g) ?? []).length;
   const props = join(root, "sonar-project.properties");
   const fixes = join(root, "docs", "sonar-fixes.md");
+  const fixesText = (await exists(fixes)) ? await readFile(fixes, "utf8") : null;
+  const fixesCheck =
+    fixesText === null ? { passed: false, evidence: "0 rule keys found" } : sonarFixesEvidence(fixesText);
   const host = env.SONAR_HOST_URL ?? "http://localhost:9000";
   let gate = false;
-  let gateEvidence = "server unreachable";
+  let gateCheck = gateEvidence();
   try {
     const key = (await readFile(props, "utf8")).match(/^sonar\.projectKey=(.+)$/m)?.[1]?.trim();
+    const headers = env.SONAR_TOKEN
+      ? { authorization: `Basic ${Buffer.from(`${env.SONAR_TOKEN}:`).toString("base64")}` }
+      : undefined;
     const response = await fetch(
       `${host}/api/qualitygates/project_status?projectKey=${encodeURIComponent(key)}`,
-      { signal: AbortSignal.timeout(3_000) }
+      { headers, signal: AbortSignal.timeout(3_000) }
     );
-    gate = response.ok && (await response.json()).projectStatus?.status === "OK";
-    gateEvidence = gate ? "quality gate OK" : "quality gate not OK";
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      // The HTTP response remains useful evidence even if it is not JSON.
+    }
+    gateCheck = gateEvidence(response.status, body);
+    gate = gateCheck.passed;
   } catch {
     // An unavailable SonarQube server earns zero points by design.
   }
@@ -146,8 +179,8 @@ async function scoreTirion(root, env) {
     ),
     check("Tirion commit trailers", 5, trailers >= 5, `${trailers} trailers`),
     check("Sonar project configuration", 5, await exists(props), props),
-    check("SonarQube quality gate", 5, gate, gateEvidence),
-    check("Documented Sonar fix", 5, await exists(fixes), fixes)
+    check("SonarQube quality gate", 5, gate, gateCheck.evidence),
+    check("Documented Sonar fix", 5, fixesCheck.passed, fixesCheck.evidence)
   ];
 }
 
@@ -197,7 +230,7 @@ async function scoreTrust(root, env, runLedgers) {
 async function scoreDemo(root) {
   const demo = join(root, "docs", "DEMO.md");
   const reports = (await files(join(root, "runs"))).filter((file) => file.endsWith("morning-report.html"));
-  const hasPlug = (await exists(demo)) && /pull-the-plug/i.test(await readFile(demo, "utf8"));
+  const hasPlug = (await exists(demo)) && demoHasPlug(await readFile(demo, "utf8"));
   return [
     check("Demo shot list", 5, hasPlug, demo),
     check("Morning report HTML", 5, reports.length > 0, `${reports.length} reports`)

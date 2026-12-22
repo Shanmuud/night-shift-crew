@@ -4,3 +4,4 @@ node_modules/
 workspace/
 .nightshift-*/
 coverage/
+.scannerwork/
