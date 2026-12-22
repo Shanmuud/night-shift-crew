@@ -19,6 +19,22 @@ Every team has a backlog of SonarQube issues that nobody gets to. The crew works
 Every step is checkpointed. A killed process resumes at the step it was on, and finished side
 effects are never repeated.
 
+## Target
+
+The default target is **Moment.js 2.30.1** (`github.com/moment/moment`, tag `2.30.1`): a real,
+widely used library in maintenance mode, with 245 open SonarQube issues in `src/` under the default
+"Sonar way" profile, and a safety net of 3,871 tests (162,849 assertions) that runs headless in
+about 20 seconds with `npx grunt test:node`. `scripts/seed-target.mjs` clones it into
+`workspace/target` and installs its dependencies. Any git repo with a test command works
+(`TARGET_REPO`, `TARGET_TEST_CMD`, `SONAR_SOURCES`).
+
+## Unit of work: one rule in one file
+
+A work item is **every open issue of one rule in one file** (at most `MAX_ISSUES_PER_ITEM`, default
+10). One work item is one Tirion run, one branch and one reviewable change, which is what a human
+reviewer wants in the morning. Its slug comes from the rule and the file path. The gate requires
+every issue of the item to be gone.
+
 ## Hard rules (trust)
 
 - The crew **never merges** and never commits to the target's base branch. Its work lives on
@@ -88,19 +104,21 @@ tirion-log/          Tirion's transcripts for those prompts
 | `NIGHTSHIFT_MODEL` | `openai:gpt-5.4-mini` | Model for the Omega agents; `scripted` for offline tests |
 | `TARGET_REPO` | `workspace/target` | Git repo the crew fixes |
 | `TARGET_BASE` | current branch of TARGET_REPO | Base branch; never committed to |
-| `TARGET_TEST_CMD` | `npm test` | Test command run in each worktree |
+| `TARGET_TEST_CMD` | `npx grunt test:node` | Test command run in each worktree |
+| `SONAR_SOURCES` | `src` | `sonar.sources` for every scan of the target |
+| `MAX_ISSUES_PER_ITEM` | `10` | Most issues grouped into one work item |
 | `WORKTREES_DIR` | `workspace/worktrees` | Where per-issue worktrees go |
 | `RUNS_DIR` | `runs` | Logs, checkpoints, reports |
 | `SONAR_MODE` | `local` | `local` (Community, candidate project) or `cloud` (branch analysis) |
 | `SONAR_HOST_URL` | `http://localhost:9000` | SonarQube server |
 | `SONAR_TOKEN` | (none) | Analysis + API token |
-| `SONAR_PROJECT_KEY` | `nightshift-target` | Project key of the target |
+| `SONAR_PROJECT_KEY` | `nightshift-target` | Project key of the target's baseline |
 | `SONAR_ORGANIZATION` | (none) | Cloud only |
 | `TIRION_BIN` | `tirion` | Path to the Tirion CLI |
 | `TIRION_MODEL` | (Tirion's Build role) | Passed as `--build-base-model` when set |
 | `TIRION_TIMEOUT_MIN` | `15` | Kill Tirion after this |
 | `SHIFT_HOURS` | `6.5` | Shift length |
-| `MAX_ISSUES` | `60` | Most issues attempted in one shift |
+| `MAX_ISSUES` | `60` | Most work items attempted in one shift |
 | `MIN_MINUTES_PER_ISSUE` | `5` | Pacing floor so the shift spreads over the night |
 | `RESCAN_MINUTES` | `60` | How often the Scout sweeps again |
 | `HEARTBEAT_MINUTES` | `10` | Heartbeat interval in the log |
