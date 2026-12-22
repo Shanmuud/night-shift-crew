@@ -32,7 +32,9 @@ const DEFAULTS = {
   MAX_DIFF_FILES: "3",
   GITHUB_ENABLED: "0",
   FAKE_TIRION: "0",
-  FAKE_SONAR: "0"
+  FAKE_SONAR: "0",
+  SUPERVISOR_BACKOFF_SEC: "15",
+  SUPERVISOR_MAX_RESTARTS: "20"
 };
 
 function valueFor(env, name) {
@@ -115,6 +117,8 @@ export function loadConfig(env = process.env) {
     githubEnabled: booleanFor(env, "GITHUB_ENABLED"),
     fakeTirion: booleanFor(env, "FAKE_TIRION"),
     fakeSonar: booleanFor(env, "FAKE_SONAR"),
+    supervisorBackoffSec: numberFor(env, "SUPERVISOR_BACKOFF_SEC"),
+    supervisorMaxRestarts: numberFor(env, "SUPERVISOR_MAX_RESTARTS"),
     fakeStepDelayMs:
       env.FAKE_STEP_DELAY_MS === undefined
         ? booleanFor(env, "FAKE_TIRION") || booleanFor(env, "FAKE_SONAR")

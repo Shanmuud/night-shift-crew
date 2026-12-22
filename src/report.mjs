@@ -123,6 +123,10 @@ function behaviourSensitive(items) {
   return items.filter((item) => item.risk === "behaviour-sensitive");
 }
 
+function supervisorEvents(log) {
+  return log.filter((entry) => ["supervisor.child-exit", "supervisor.restart"].includes(entry.event));
+}
+
 function markdownReport(facts, narrativeText) {
   const start = facts.shift.startedAt ?? facts.log[0]?.ts ?? new Date().toISOString();
   const end = facts.shift.endedAt ?? facts.log.at(-1)?.ts ?? start;
@@ -157,7 +161,10 @@ function markdownReport(facts, narrativeText) {
       (restart) =>
         `- Stopped ${restart.at ?? "without a stop line"}; resumed ${restart.resumedAt ?? "now"} at ${restart.slug ?? "no item"}, ${restart.step ?? "unknown step"}.`
     ),
-    !facts.failed.length && !(facts.shift.restarts ?? []).length ? "- None." : "",
+    ...supervisorEvents(facts.log).map((entry) => `- [${entry.event}] ${entry.message}`),
+    !facts.failed.length && !(facts.shift.restarts ?? []).length && !supervisorEvents(facts.log).length
+      ? "- None."
+      : "",
     "",
     "## Behaviour-sensitive: review carefully",
     behaviourSensitive(facts.ready).length
@@ -223,7 +230,12 @@ async function htmlReport(facts, narrativeText) {
     ],
     [
       "Failures and restarts",
-      facts.failed.map((item) => escapeHtml(`${item.slug}: ${item.error}`)).join("<br>") || "None."
+      [
+        ...facts.failed.map((item) => `${item.slug}: ${item.error}`),
+        ...supervisorEvents(facts.log).map((entry) => `[${entry.event}] ${entry.message}`)
+      ]
+        .map(escapeHtml)
+        .join("<br>") || "None."
     ],
     [
       "Skipped by reason",

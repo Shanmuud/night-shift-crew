@@ -20,6 +20,8 @@ test("loadConfig applies defaults, types values, and resolves paths", () => {
   assert.equal(config.targetTestCmd, "npx grunt test:node");
   assert.equal(config.sonarSources, "src");
   assert.equal(config.maxIssuesPerItem, 10);
+  assert.equal(config.supervisorBackoffSec, 15);
+  assert.equal(config.supervisorMaxRestarts, 20);
   assert.equal(isAbsolute(config.runsDir), true);
   assert.equal(Object.isFrozen(config), true);
 });
