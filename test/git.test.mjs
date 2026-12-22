@@ -97,13 +97,18 @@ test("git adapter summarizes, commits, locates trailers, branches, and writes pa
   assert.match(await readFile(patch, "utf8"), /Nightshift-Issue: trailer-value/);
 });
 
-test("git adapter removes worktrees idempotently and keeps their branch", async (t) => {
+test("git adapter removes linked worktrees without deleting target dependencies", async (t) => {
   const { root, repo, base } = await createRepository(t);
   const worktree = join(root, "worktree");
+  const dependency = join(repo, "node_modules", "pkg", "file.txt");
+  await mkdir(dirname(dependency), { recursive: true });
+  await writeFile(dependency, "kept\n", "utf8");
   await ensureWorktree({ repo, base, branch: "nightshift/test", dir: worktree });
+  await linkNodeModules(repo, worktree);
 
   await removeWorktree(repo, worktree);
   await assert.rejects(stat(worktree), { code: "ENOENT" });
+  assert.equal(await readFile(dependency, "utf8"), "kept\n");
   await removeWorktree(repo, worktree);
   const { stdout } = await git(repo, ["rev-parse", "nightshift/test"]);
   assert.ok(stdout.trim());

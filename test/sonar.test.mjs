@@ -62,6 +62,24 @@ test("groupIntoItems caps groups and compares issue multisets without line numbe
 
   assert.equal(group.file, "src/lib/example.js");
   assert.equal(group.issues.length, 2);
+  assert.deepEqual(Object.keys(group.issues[0]), [
+    "key",
+    "rule",
+    "severity",
+    "line",
+    "message",
+    "effort",
+    "type"
+  ]);
+  assert.deepEqual(group.issues[0], {
+    key: "issue-1",
+    rule: "javascript:S1",
+    severity: "MAJOR",
+    line: 4,
+    message: "Use a clearer name.",
+    effort: "10min",
+    type: "CODE_SMELL"
+  });
   assert.equal(group.effortMin, 20);
   assert.match(group.slug, /^[a-z0-9._-]+$/);
   const unchanged = sonar.compareIssues([first], [moved], { issues: [first] });

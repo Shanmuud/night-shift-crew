@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { runShellCommand, tailOutput } from "../command.mjs";
 import { outputSecrets, redact } from "../redact.mjs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import * as Fixer from "../agents/fixer.mjs";
@@ -90,6 +90,36 @@ function delayedTool(ctx, definition) {
   });
 }
 
+async function pathExists(path) {
+  try {
+    await lstat(path);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+function packageBin(command) {
+  const words = command.trim().split(/\s+/);
+  if (words[0] === "npx") return words.find((word, index) => index > 0 && !word.startsWith("-"));
+  if (["node", "npm", "pnpm", "yarn", "bun"].includes(words[0])) return null;
+  return words[0];
+}
+
+async function assertTargetDependencies(config) {
+  const nodeModules = join(config.targetRepo, "node_modules");
+  const bin = packageBin(config.targetTestCmd);
+  if ((await pathExists(nodeModules)) && (!bin || (await pathExists(join(nodeModules, ".bin", bin))))) return;
+
+  const message = "target dependencies are missing: run npm install in TARGET_REPO";
+  await config.log?.("operator", "target.dependencies.missing", message, {
+    targetRepo: config.targetRepo,
+    bin
+  });
+  throw new Error(message);
+}
+
 async function testWorktree(command, cwd, config) {
   const result = await runShellCommand({ command, cwd, timeoutMs: 10 * 60 * 1000 });
   const secrets = outputSecrets(config);
@@ -112,6 +142,7 @@ export async function runFixIssue(ctx, item) {
       inputSchema: {},
       execute: async () =>
         ctx.effects.once(`${item.slug}:worktree:${attempt}`, async () => {
+          await assertTargetDependencies({ ...ctx.config, log: ctx.log });
           const state = await ensureWorktree({
             repo: ctx.config.targetRepo,
             base: ctx.config.targetBase || "HEAD",

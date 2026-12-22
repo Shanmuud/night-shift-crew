@@ -28,6 +28,7 @@ async function fixture(t) {
   await git(root, ["init", repo]);
   await git(repo, ["config", "user.name", "Test"]);
   await git(repo, ["config", "user.email", "test@example.invalid"]);
+  await mkdir(join(repo, "node_modules"), { recursive: true });
   await writeFile(join(repo, "src", "a.js"), "const a = 1;\nconst b = 2;\n", "utf8");
   await writeFile(join(repo, "src", "b.js"), "const c = 3;\n", "utf8");
   await git(repo, ["add", "."]);
@@ -159,6 +160,23 @@ test("fix workflow creates ready patch and done checkpoint", async (t) => {
   assert.ok(result.branch);
   assert.match(await readFile(result.patch, "utf8"), /Nightshift-Issue/);
   assert.ok(await readJson(join(ctx.shiftDir, "checkpoints", `${item.slug}.done.json`), null));
+});
+
+test("fix workflow logs missing target dependencies as an operator problem", async (t) => {
+  const ctx = await fixture(t);
+  await rm(join(ctx.config.targetRepo, "node_modules"), { recursive: true, force: true });
+  await runScoutSweep(ctx, 1);
+  await runFixIssue(ctx, await ctx.ledger.nextQueued());
+
+  const log = await readJsonl(join(ctx.shiftDir, "log.jsonl"));
+  assert.ok(
+    log.some(
+      (entry) =>
+        entry.agent === "operator" &&
+        entry.event === "target.dependencies.missing" &&
+        entry.message === "target dependencies are missing: run npm install in TARGET_REPO"
+    )
+  );
 });
 test("parsers accept fenced JSON and fail safe on garbage", () => {
   assert.equal(

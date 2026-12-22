@@ -21,6 +21,7 @@ async function fixture(t) {
   await git(root, ["init", repo]);
   await git(repo, ["config", "user.name", "Test"]);
   await git(repo, ["config", "user.email", "test@example.invalid"]);
+  await mkdir(join(repo, "node_modules"), { recursive: true });
   await writeFile(join(repo, "src", "a.js"), "const a = 1;\n", "utf8");
   await git(repo, ["add", "."]);
   await git(repo, ["commit", "-m", "base"]);

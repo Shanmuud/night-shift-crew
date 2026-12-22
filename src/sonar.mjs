@@ -28,8 +28,20 @@ function issueFile(issue) {
   return separator === -1 ? component : component.slice(separator + 1);
 }
 
-function issueIdentity(issue) {
-  return JSON.stringify([issue.rule ?? "", issueFile(issue), issue.message ?? ""]);
+function issueIdentity(issue, fallbackFile = "") {
+  return JSON.stringify([issue.rule ?? "", issueFile(issue) || fallbackFile, issue.message ?? ""]);
+}
+
+function ledgerIssue(issue) {
+  return {
+    key: issue.key,
+    rule: issue.rule,
+    severity: issue.severity,
+    line: issue.textRange?.startLine ?? issue.line,
+    message: issue.message,
+    effort: issue.effort,
+    type: issue.type
+  };
 }
 
 function effortInMinutes(effort) {
@@ -175,7 +187,7 @@ function groupIntoItems(issues, max) {
         slug: safeSlug(group.rule, group.file),
         rule: group.rule,
         file: group.file,
-        issues: itemIssues,
+        issues: itemIssues.map(ledgerIssue),
         effortMin: itemIssues.reduce((total, issue) => total + effortInMinutes(issue.effort), 0),
         severity: highestSeverity(itemIssues)
       };
@@ -192,7 +204,7 @@ function compareIssues(baseline, candidate, item) {
   const candidateIssues = candidate.filter((issue) => !isTestPath(issueFile(issue)));
   const targetCounts = new Map();
   for (const issue of item.issues) {
-    const identity = issueIdentity(issue);
+    const identity = issueIdentity(issue, item.file);
     targetCounts.set(identity, (targetCounts.get(identity) ?? 0) + 1);
   }
 

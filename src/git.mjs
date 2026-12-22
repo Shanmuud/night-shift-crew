@@ -1,4 +1,4 @@
-import { access, lstat, mkdir, symlink, writeFile } from "node:fs/promises";
+import { lstat, mkdir, rmdir, symlink, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { execFile as execFileCallback } from "node:child_process";
@@ -13,6 +13,15 @@ function isExcludedPath(path) {
 
 async function runGit(cwd, args) {
   return execFile("git", args, { cwd, maxBuffer: 10 * 1024 * 1024 });
+}
+
+async function createDirectoryLink(target, destination) {
+  try {
+    await symlink(resolve(target), destination, process.platform === "win32" ? "junction" : "dir");
+  } catch (error) {
+    if (process.platform !== "win32" || error.code !== "EPERM") throw error;
+    await execFile("cmd", ["/c", "mklink", "/J", destination, resolve(target)]);
+  }
 }
 
 async function pathExists(path) {
@@ -103,7 +112,31 @@ export async function linkNodeModules(repo, dir) {
   const destination = join(dir, "node_modules");
   if (!(await pathExists(target)) || (await pathExists(destination))) return;
 
-  await symlink(resolve(target), destination, process.platform === "win32" ? "junction" : "dir");
+  await createDirectoryLink(target, destination);
+}
+
+/**
+ * Remove a node_modules link without traversing into its target.
+ * @param {string} dir Worktree directory.
+ * @returns {Promise<void>}
+ */
+export async function unlinkNodeModules(dir) {
+  const destination = join(dir, "node_modules");
+  let info;
+  try {
+    info = await lstat(destination);
+  } catch (error) {
+    if (error.code === "ENOENT") return;
+    throw error;
+  }
+  if (!info.isSymbolicLink()) return;
+
+  try {
+    await unlink(destination);
+  } catch (error) {
+    if (error.code !== "EPERM" && error.code !== "EISDIR") throw error;
+    await rmdir(destination);
+  }
 }
 
 /**
@@ -210,6 +243,16 @@ export async function removeWorktree(repo, dir) {
     await runGit(repo, ["worktree", "prune"]);
     return;
   }
-  await runGit(repo, ["worktree", "remove", "--force", dir]);
+
+  const targetNodeModules = join(repo, "node_modules");
+  const hadTargetNodeModules = await pathExists(targetNodeModules);
+  await unlinkNodeModules(dir);
+  try {
+    await runGit(repo, ["worktree", "remove", "--force", dir]);
+  } finally {
+    if (hadTargetNodeModules && !(await pathExists(targetNodeModules))) {
+      throw new Error(`Target dependencies disappeared while removing worktree: ${targetNodeModules}`);
+    }
+  }
   await runGit(repo, ["worktree", "prune"]);
 }
