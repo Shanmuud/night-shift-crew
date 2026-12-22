@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { execFile as execFileCallback } from "node:child_process";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import test from "node:test";
+import { promisify } from "node:util";
+import { parse as parseScout } from "../src/agents/scout.mjs";
+import { parse as parseGatekeeper } from "../src/agents/gatekeeper.mjs";
+import { createEffects } from "../src/effects.mjs";
+import { createLedger } from "../src/ledger.mjs";
+import { createLessons } from "../src/lessons.mjs";
+import { createLogger } from "../src/log.mjs";
+import { createModel } from "../src/model.mjs";
+import { createSonar } from "../src/sonar.mjs";
+import { readJson, readJsonl } from "../src/store.mjs";
+import { runFixIssue } from "../src/workflows/fix-issue.mjs";
+import { runScoutSweep } from "../src/workflows/scout-sweep.mjs";
+
+const exec = promisify(execFileCallback);
+async function git(cwd, args) { await exec("git", args, { cwd }); }
+async function fixture(t) {
+  const root = await mkdtemp(join(process.cwd(), ".nightshift-phase3-")); t.after(() => rm(root, { recursive: true, force: true }));
+  const repo = join(root, "target"); await mkdir(join(repo, "src"), { recursive: true }); await git(root, ["init", repo]); await git(repo, ["config", "user.name", "Test"]); await git(repo, ["config", "user.email", "test@example.invalid"]);
+  await writeFile(join(repo, "src", "a.js"), "const a = 1;\nconst b = 2;\n", "utf8"); await writeFile(join(repo, "src", "b.js"), "const c = 3;\n", "utf8"); await git(repo, ["add", "."]); await git(repo, ["commit", "-m", "base"]);
+  const issues = [{ key: "a1", rule: "js:R1", component: "project:src/a.js", line: 1, message: "first", type: "CODE_SMELL", severity: "MAJOR" }, { key: "a2", rule: "js:R1", component: "project:src/a.js", line: 2, message: "second", type: "CODE_SMELL", severity: "MAJOR" }, { key: "b1", rule: "js:R2", component: "project:src/b.js", line: 1, message: "blocked", type: "BUG", severity: "BLOCKER" }];
+  const issuesFile = join(root, "issues.json"); await writeFile(issuesFile, JSON.stringify(issues), "utf8"); const shiftId = "test"; const runsDir = join(root, "runs"); const config = { targetRepo: repo, targetBase: "master", targetTestCmd: "node -e \"process.exit(0)\"", worktreesDir: join(root, "worktrees"), runsDir, sonarProjectKey: "project", sonarMode: "local", maxIssuesPerItem: 10, maxEffortMin: 30, maxDiffFiles: 3, maxDiffLines: 80, fakeSonar: true, fakeSonarIssues: issuesFile, fakeTirion: true, tirionBin: "tirion", tirionTimeoutMin: 1 };
+  const log = createLogger({ runsDir, shiftId, echo: false }); const shiftDir = join(runsDir, shiftId); return { config, shiftDir, log, sonar: createSonar(config), model: createModel({ model: "scripted" }), effects: createEffects({ file: join(shiftDir, "effects.jsonl"), log }), ledger: createLedger({ file: join(shiftDir, "ledger.json"), }), lessons: createLessons({ file: join(root, "memory.json"), log }), baseline: issues };
+}
+
+test("sweep queues safe items and records deterministic skips", async (t) => { const ctx = await fixture(t); await runScoutSweep(ctx, 1); const entries = await ctx.ledger.all(); assert.equal(entries.find((entry) => entry.rule === "js:R1").status, "queued"); assert.equal(entries.find((entry) => entry.rule === "js:R2").status, "skipped"); });
+test("fix workflow creates ready patch and done checkpoint", async (t) => { const ctx = await fixture(t); await runScoutSweep(ctx, 1); const item = await ctx.ledger.nextQueued(); await runFixIssue(ctx, item); const result = await ctx.ledger.get(item.slug); assert.equal(result.status, "ready"); assert.ok(result.branch); assert.match(await readFile(result.patch, "utf8"), /Nightshift-Issue/); assert.ok(await readJson(join(ctx.shiftDir, "checkpoints", `${item.slug}.done.json`), null)); });
+test("parsers accept fenced JSON and fail safe on garbage", () => { assert.equal(parseScout("```json\n[{\"slug\":\"x\",\"verdict\":\"safe\",\"reason\":\"ok\",\"priority\":2}]\n```", [{ slug: "x" }])[0].verdict, "safe"); assert.equal(parseScout("nonsense", [{ slug: "x" }])[0].verdict, "unsafe"); assert.equal(parseGatekeeper("garbage").verdict, "reject"); });
+test("resume does not duplicate completed Tirion or commit effects", async (t) => { const ctx = await fixture(t); await runScoutSweep(ctx, 1); const item = await ctx.ledger.nextQueued(); let crashed = false; ctx.hooks = { afterCommit: async () => { if (!crashed) { crashed = true; throw new Error("simulated crash"); } } }; const interrupted = await runFixIssue(ctx, item); assert.equal(interrupted.status, "failed"); await runFixIssue(ctx, item); const effects = await readJsonl(join(ctx.shiftDir, "effects.jsonl")); for (const key of [`${item.slug}:tirion:1`, `${item.slug}:commit:1`]) assert.equal(effects.filter((entry) => entry.key === key && entry.status === "done").length, 1); assert.equal((await ctx.ledger.get(item.slug)).status, "ready"); assert.equal((await readJsonl(join(ctx.shiftDir, "log.jsonl"))).find((entry) => entry.event === "workflow.resume").node, "verify"); });

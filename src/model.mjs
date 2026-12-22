@@ -3,8 +3,21 @@ import { scriptedModel } from "@future-agi/omega-core/testing";
 
 const SCRIPTED_TURNS = 1_000;
 
-function defaultResponder() {
-  return { content: "" };
+export function scriptedResponder(request) {
+  const instructions = [request?.system, request?.instructions, ...(request?.messages ?? []).map((message) => message?.content)].filter(Boolean).join("\n");
+  const role = instructions.match(/^ROLE:\s*(\w+)/mi)?.[1];
+  const text = request?.messages?.at(-1)?.content ?? "";
+  const replies = {
+    scout: () => import("./agents/scout.mjs").then(({ scriptedReply }) => scriptedReply(text)),
+    fixer: () => import("./agents/fixer.mjs").then(({ scriptedReply }) => scriptedReply(text)),
+    gatekeeper: () => import("./agents/gatekeeper.mjs").then(({ scriptedReply }) => scriptedReply(text)),
+    reporter: () => import("./agents/reporter.mjs").then(({ scriptedReply }) => scriptedReply(text))
+  };
+  return role && replies[role] ? replies[role]().then((content) => ({ content })) : { content: "" };
+}
+
+function defaultResponder(request) {
+  return scriptedResponder(request);
 }
 
 /**
