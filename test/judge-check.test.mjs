@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { demoHasPlug, gateEvidence, sonarFixesEvidence } from "../scripts/judge-check.mjs";
+import { demoHasPlug, gateEvidence, isRealShiftReport, sonarFixesEvidence } from "../scripts/judge-check.mjs";
 
 test("gate evidence reports gate and HTTP status without exposing credentials", () => {
   assert.deepEqual(gateEvidence(200, { projectStatus: { status: "OK" } }), {
@@ -22,6 +22,13 @@ test("demo shot list accepts spaced and hyphenated plug instructions only", () =
   assert.equal(demoHasPlug("Pull the plug"), true);
   assert.equal(demoHasPlug("pull-the-plug"), true);
   assert.equal(demoHasPlug("unplug"), false);
+});
+
+test("real shift reports exclude only plug-test directory segments", () => {
+  assert.equal(isRealShiftReport("runs/plug-fake-123/morning-report.md"), false);
+  assert.equal(isRealShiftReport("runs\\plug-fake-123\\morning-report.html"), false);
+  assert.equal(isRealShiftReport("runs/shift-123/morning-report.md"), true);
+  assert.equal(isRealShiftReport("runs/shift-123/plug-x.md"), true);
 });
 
 test("documented Sonar fixes need a rule key and a fenced diff", () => {

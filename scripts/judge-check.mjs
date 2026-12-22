@@ -41,6 +41,19 @@ export function demoHasPlug(text) {
   return /pull[- ]the[- ]plug/i.test(text);
 }
 
+export function isRealShiftReport(path) {
+  return !path
+    .split(/[\\/]+/)
+    .slice(0, -1)
+    .some((segment) => segment.startsWith("plug-"));
+}
+
+function reportEvidence(reports, ignored) {
+  return `${reports.length} real report${reports.length === 1 ? "" : "s"} (${ignored} plug-test report${
+    ignored === 1 ? "" : "s"
+  } ignored)`;
+}
+
 export function sonarFixesEvidence(text) {
   const ruleCount = (text.match(/javascript:S\d+/g) ?? []).length;
   const hasDiff = /```diff\s*[\s\S]*?```/.test(text);
@@ -186,7 +199,9 @@ async function scoreTirion(root, env) {
 
 async function scoreTrust(root, env, runLedgers) {
   const skipped = runLedgers.flatMap((entry) => entry.entries).filter((item) => item.status === "skipped");
-  const reports = (await files(join(root, "runs"))).filter((file) => file.endsWith("morning-report.md"));
+  const allReports = (await files(join(root, "runs"))).filter((file) => file.endsWith("morning-report.md"));
+  const reports = allReports.filter(isRealShiftReport);
+  const ignoredReports = allReports.length - reports.length;
   const honest = await Promise.all(
     reports.map(async (file) => /## (Rejected|Failures)/.test(await readFile(file, "utf8")))
   );
@@ -216,7 +231,7 @@ async function scoreTrust(root, env, runLedgers) {
       "Morning reports are honest",
       5,
       reports.length > 0 && honest.every(Boolean),
-      `${reports.length} reports`
+      reportEvidence(reports, ignoredReports)
     ),
     check(
       "No merges and only draft PRs",
@@ -229,11 +244,13 @@ async function scoreTrust(root, env, runLedgers) {
 
 async function scoreDemo(root) {
   const demo = join(root, "docs", "DEMO.md");
-  const reports = (await files(join(root, "runs"))).filter((file) => file.endsWith("morning-report.html"));
+  const allReports = (await files(join(root, "runs"))).filter((file) => file.endsWith("morning-report.html"));
+  const reports = allReports.filter(isRealShiftReport);
+  const ignoredReports = allReports.length - reports.length;
   const hasPlug = (await exists(demo)) && demoHasPlug(await readFile(demo, "utf8"));
   return [
     check("Demo shot list", 5, hasPlug, demo),
-    check("Morning report HTML", 5, reports.length > 0, `${reports.length} reports`)
+    check("Morning report HTML", 5, reports.length > 0, reportEvidence(reports, ignoredReports))
   ];
 }
 
