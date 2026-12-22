@@ -1,3 +1,5 @@
+import { extractJson } from "../text.mjs";
+
 export const ROLE = "scout";
 
 export function spec(model) {
@@ -15,9 +17,7 @@ export function buildInput({ candidates, lessons = [] }) {
 }
 
 function jsonValue(text) {
-  const match =
-    String(text).match(/```(?:json)?\s*([\s\S]*?)```/i) ?? String(text).match(/[\[{][\s\S]*[\]}]/);
-  return match ? JSON.parse(match[1] ?? match[0]) : JSON.parse(text);
+  return JSON.parse(extractJson(text, "[{") ?? text);
 }
 
 export function parse(text, candidates = []) {

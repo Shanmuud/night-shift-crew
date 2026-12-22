@@ -325,7 +325,13 @@ export async function runFixIssue(ctx, item) {
             if (ctx.config.githubEnabled) {
               const title = `nightshift: fix ${item.rule} in ${item.file}`;
               const body = `${value.brief}\n\nGatekeeper: ${review.verdict}\n${review.note}`;
-              await exec("git", ["-C", ctx.config.targetRepo, "push", "origin", branch]);
+              await exec(ctx.config.gitBin ?? process.env.GIT_BIN ?? "git", [
+                "-C",
+                ctx.config.targetRepo,
+                "push",
+                "origin",
+                branch
+              ]);
               await exec(
                 "gh",
                 ["pr", "create", "--draft", "--head", branch, "--title", title, "--body", body],

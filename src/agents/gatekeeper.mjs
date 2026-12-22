@@ -1,3 +1,5 @@
+import { extractJson } from "../text.mjs";
+
 export const ROLE = "gatekeeper";
 
 /** Build the Gatekeeper agent specification. */
@@ -19,8 +21,8 @@ export function buildInput({ brief, diff, tests, guard, sonar }) {
 /** Parse a Gatekeeper response, failing safe on invalid output. */
 export function parse(text) {
   try {
-    const match = String(text).match(/```(?:json)?\s*([\s\S]*?)```/i) ?? String(text).match(/\{[\s\S]*\}/);
-    const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);
+    const extracted = extractJson(text, "{");
+    const value = JSON.parse(extracted ?? text);
     if (!["approve", "reject"].includes(value.verdict)) throw new Error();
     return { verdict: value.verdict, note: String(value.note ?? "") };
   } catch {

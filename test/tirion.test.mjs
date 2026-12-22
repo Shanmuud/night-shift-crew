@@ -7,6 +7,36 @@ import { parseTirionOutput, runTirion } from "../src/tirion.mjs";
 
 const SAMPLE_OUTPUT = `Fixed the issue.\ntool: apply_patch, src/lib/x.js\ntirion: completed in 9s, 1 tool call, 1 file, gpt-5.6-terra, 18,589 input and 92 output tokens, $0.03, session sess_e3f993eefb87cdaa`;
 
+test("Tirion transcript parsing preserves tool paths and call counts", () => {
+  const fileCases = [
+    ["tool: shell, ran npm test  ", ["ran npm test"]],
+    ["tool:shell,x", ["x"]],
+    ["tool: shell, src/a.mjs\ntool: apply_patch, src/b.mjs", ["src/a.mjs", "src/b.mjs"]],
+    ["tool: shell no comma", []],
+    ["", []],
+    ["tool: , x", ["x"]],
+    ["TOOL: shell, upper", ["upper"]],
+    ["text\ntool: shell, src/a.mjs\ntext", ["src/a.mjs"]]
+  ];
+  for (const [output, expected] of fileCases) {
+    assert.deepEqual(parseTirionOutput(output).filesTouched, expected);
+  }
+
+  const callCases = [
+    ["tirion: completed in 1s, 36 tool calls", 36],
+    ["tirion: completed in 1s, 1,234 tool call", 1234],
+    ["tirion: completed in 1s, 0 tool calls", 0],
+    ["tirion: completed in 1s, no tool calls", null],
+    ["tirion: completed in 1s, 2 TOOL CALLS", 2],
+    ["tirion: completed in 1s, 12 tools", null],
+    ["tirion: completed in 1s, 45 tool call", 45],
+    ["tirion: completed in 1s, 7 tool calls, 2 files", 7]
+  ];
+  for (const [summary, expected] of callCases) {
+    assert.equal(parseTirionOutput(summary).toolCalls, expected);
+  }
+});
+
 test("Tirion output parser returns the answer and optional summary fields", () => {
   assert.deepEqual(parseTirionOutput(SAMPLE_OUTPUT), {
     sessionId: "sess_e3f993eefb87cdaa",

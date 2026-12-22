@@ -1,9 +1,10 @@
 import { spawn } from "node:child_process";
 import { platform } from "node:os";
+import { taskkillPath } from "./process.mjs";
 
 function terminateProcess(child) {
   if (platform() === "win32") {
-    const killer = spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true });
+    const killer = spawn(taskkillPath(), ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true });
     killer.on("error", () => undefined);
     return;
   }

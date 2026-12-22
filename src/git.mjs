@@ -12,7 +12,7 @@ function isExcludedPath(path) {
 }
 
 async function runGit(cwd, args) {
-  return execFile("git", args, { cwd, maxBuffer: 10 * 1024 * 1024 });
+  return execFile(process.env.GIT_BIN ?? "git", args, { cwd, maxBuffer: 10 * 1024 * 1024 });
 }
 
 async function createDirectoryLink(target, destination) {
