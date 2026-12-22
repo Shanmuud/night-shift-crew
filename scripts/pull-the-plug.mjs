@@ -63,8 +63,10 @@ async function fakeFixture() {
   await git(target, ["config", "user.name", "Night Shift Test"]);
   await git(target, ["config", "user.email", "test@example.invalid"]);
   await writeFile(join(target, "src", "target.js"), "const target = 1;\n", "utf8");
+  await writeFile(join(target, ".gitignore"), "node_modules/\n", "utf8");
   await git(target, ["add", "."]);
   await git(target, ["commit", "-m", "base"]);
+  await mkdir(join(target, "node_modules"));
   const issues = [
     {
       key: "plug-1",
@@ -91,7 +93,7 @@ function shiftEnvironment(base, fixture, runsDir) {
     FAKE_STEP_DELAY_MS: "1500",
     TARGET_REPO: fixture.target,
     TARGET_BASE: "master",
-    TARGET_TEST_CMD: `${JSON.stringify(process.execPath)} -e "process.exit(0)"`,
+    TARGET_TEST_CMD: 'node -e "process.exit(0)"',
     FAKE_SONAR_ISSUES: fixture.issueFile,
     RUNS_DIR: runsDir,
     WORKTREES_DIR: join(resolve(runsDir), "..", "worktrees"),
