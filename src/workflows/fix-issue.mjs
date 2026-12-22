@@ -34,6 +34,24 @@ export function worktreeName(slug) {
   return `w-${createHash("sha1").update(slug).digest("hex").slice(0, 8)}`;
 }
 
+function baseWorktreeName(baseSha) {
+  return `b-${createHash("sha1").update(baseSha).digest("hex").slice(0, 8)}`;
+}
+
+function sonarFailureReason(gate, newCodeIssues) {
+  const conditions = (gate.conditions ?? [])
+    .filter((condition) => condition.status === "ERROR")
+    .map(
+      (condition) =>
+        `${condition.metricKey ?? "quality gate condition"} ${condition.actualValue ?? "?"} > ${condition.errorThreshold ?? "?"}`
+    );
+  const issues = newCodeIssues.map(
+    (issue) =>
+      `${issue.rule ?? "unknown rule"} ${issue.component?.split(":").at(-1) ?? "unknown file"}:${lineOf(issue)}: ${issue.message ?? ""}`
+  );
+  return [...conditions, ...issues].join("; ") || "SonarQube quality gate failed.";
+}
+
 function approvedBrief(brief, item) {
   const header = `File: ${item.file}; Rule: ${item.rule}`;
   const constraint =
@@ -220,17 +238,46 @@ export async function runFixIssue(ctx, item) {
             ctx.config.sonarMode === "local"
               ? `${ctx.config.sonarProjectKey}-candidate`
               : ctx.config.sonarProjectKey;
-          await ctx.sonar.scan({ dir: worktree, projectKey, branch });
-          const candidate = await ctx.sonar.searchIssues(projectKey);
+          if (ctx.config.sonarMode === "local") {
+            const baseWorktree = join(ctx.config.worktreesDir, baseWorktreeName(baseSha));
+            const baseBranch = `nightshift/base-${baseWorktreeName(baseSha).slice(2)}`;
+            await ensureWorktree({
+              repo: ctx.config.targetRepo,
+              base: baseSha,
+              branch: baseBranch,
+              dir: baseWorktree
+            });
+            try {
+              await linkNodeModules(ctx.config.targetRepo, baseWorktree);
+              await ctx.sonar.scan({
+                dir: baseWorktree,
+                projectKey,
+                projectVersion: `base-${item.slug}-${attempt}`
+              });
+            } finally {
+              await removeWorktree(ctx.config.targetRepo, baseWorktree);
+            }
+            await ctx.sonar.scan({
+              dir: worktree,
+              projectKey,
+              projectVersion: `fix-${item.slug}-${attempt}`
+            });
+          } else {
+            await ctx.sonar.scan({ dir: worktree, projectKey, branch });
+          }
+          const [candidate, newCodeIssues, gate] = await Promise.all([
+            ctx.sonar.searchIssues(projectKey),
+            ctx.sonar.newCodeIssues(projectKey),
+            ctx.sonar.qualityGate(projectKey, ctx.config.sonarMode === "cloud" ? branch : undefined)
+          ]);
           const baseline = ctx.baseline ?? [];
           const compared = ctx.sonar.compareIssues(baseline, candidate, item);
-          const gate = await ctx.sonar.qualityGate(
-            projectKey,
-            ctx.config.sonarMode === "cloud" ? branch : undefined
-          );
+          const reason = gate.status === "OK" ? "" : sonarFailureReason(gate, newCodeIssues);
           return {
             ...compared,
             gate,
+            newCodeIssues,
+            reason,
             passed: compared.targetGone && compared.introduced.length === 0 && gate.status === "OK",
             baseSha
           };
@@ -282,6 +329,8 @@ export async function runFixIssue(ctx, item) {
                 targetGone: value.sonar.targetGone,
                 introduced: value.sonar.introduced,
                 remaining: value.sonar.remaining,
+                gate: value.sonar.gate,
+                newCodeIssues: value.sonar.newCodeIssues,
                 gateStatus: value.sonar.gate?.status
               }
             });
@@ -294,6 +343,8 @@ export async function runFixIssue(ctx, item) {
               targetGone: value.sonar.targetGone,
               introduced: value.sonar.introduced,
               remaining: value.sonar.remaining,
+              gate: value.sonar.gate,
+              newCodeIssues: value.sonar.newCodeIssues,
               gateStatus: value.sonar.gate?.status
             }
           });
@@ -341,7 +392,7 @@ export async function runFixIssue(ctx, item) {
       }),
       agentStep("review", gatekeeper, {
         input:
-          "## Brief\n{{nodes.brief.content}}\n\n## Risk\n{{input.risk}}\n\n## Diff\n{{nodes.verify.content.diff.text}}\n\n## Tests\nPassed: {{nodes.verify.content.tests.passed}}\nOutput tail: {{nodes.verify.content.tests.stdout}}\n{{nodes.verify.content.tests.stderr}}\n\n## Diff guard\n{{nodes.verify.content.guard}}\n\n## SonarQube\nTarget gone: {{nodes.sonar_check.content.targetGone}}\nIntroduced issues: {{nodes.sonar_check.content.introduced}}\nGate status: {{nodes.sonar_check.content.gate.status}}"
+          "## Brief\n{{nodes.brief.content}}\n\n## Risk\n{{input.risk}}\n\n## Diff\n{{nodes.verify.content.diff.text}}\n\n## Tests\nPassed: {{nodes.verify.content.tests.passed}}\nOutput tail: {{nodes.verify.content.tests.stdout}}\n{{nodes.verify.content.tests.stderr}}\n\n## Diff guard\n{{nodes.verify.content.guard}}\n\n## SonarQube\nTarget gone: {{nodes.sonar_check.content.targetGone}}\nIntroduced issues: {{nodes.sonar_check.content.introduced}}\nGate status: {{nodes.sonar_check.content.gate.status}}\nGate result: {{nodes.sonar_check.content.reason}}\nNew-code issues: {{nodes.sonar_check.content.newCodeIssues}}"
       }),
       toolStep("decide", "decide", {
         arguments: {

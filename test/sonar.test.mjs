@@ -38,6 +38,7 @@ test("Sonar client pages issues, queries gates, and caches rules", async () => {
   );
 
   assert.equal((await sonar.searchIssues("project")).length, 2);
+  assert.equal((await sonar.newCodeIssues("project")).length, 2);
   assert.deepEqual(await sonar.qualityGate("project", "feature"), { status: "OK", conditions: [] });
   assert.equal((await sonar.ruleInfo("javascript:S1")).name, "Rule name");
   await sonar.ruleInfo("javascript:S1");
@@ -45,6 +46,18 @@ test("Sonar client pages issues, queries gates, and caches rules", async () => {
   assert.equal(requests.filter((url) => url.pathname.endsWith("rules/show")).length, 1);
   const issueRequest = requests.find((url) => url.pathname.endsWith("issues/search"));
   assert.equal(issueRequest.searchParams.get("types"), "CODE_SMELL,BUG");
+  assert.equal(
+    requests
+      .find((url) => url.pathname.endsWith("issues/search") && url.searchParams.has("inNewCodePeriod"))
+      .searchParams.get("inNewCodePeriod"),
+    "true"
+  );
+  assert.equal(
+    requests
+      .find((url) => url.pathname.endsWith("issues/search") && url.searchParams.has("inNewCodePeriod"))
+      .searchParams.has("types"),
+    false
+  );
   assert.match(requests.find((url) => url.pathname.endsWith("project_status")).toString(), /branch=feature/);
 });
 
@@ -132,14 +145,23 @@ test("scan runs the scanner and waits for its compute task", async () => {
     }
   );
 
-  assert.deepEqual(await sonar.scan({ dir: directory, projectKey: "candidate", branch: "work" }), {
-    taskId: "task-123",
-    status: "SUCCESS"
-  });
+  assert.deepEqual(
+    await sonar.scan({
+      dir: directory,
+      projectKey: "candidate",
+      branch: "work",
+      projectVersion: "fix-item-1"
+    }),
+    {
+      taskId: "task-123",
+      status: "SUCCESS"
+    }
+  );
   assert.equal(commands[0].file, process.execPath);
   assert.match(commands[0].args[0], /@sonar[\\/]scan[\\/]bin[\\/]sonar-scanner\.js$/);
   assert.ok(commands[0].args.includes("-Dsonar.sources=lib"));
   assert.ok(commands[0].args.includes("-Dsonar.branch.name=work"));
+  assert.ok(commands[0].args.includes("-Dsonar.projectVersion=fix-item-1"));
   assert.ok(!commands[0].args.some((arg) => arg.includes("sonar.token")));
   assert.equal(commands[0].options.cwd, directory);
   assert.equal(commands[0].options.env.SONAR_TOKEN, "token");

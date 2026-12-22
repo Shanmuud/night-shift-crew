@@ -187,6 +187,46 @@ test("fix workflow creates ready patch and done checkpoint", async (t) => {
   assert.ok(await readJson(join(ctx.shiftDir, "checkpoints", `${item.slug}.done.json`), null));
 });
 
+test("local candidate scans base then fix with distinct project versions", async (t) => {
+  const ctx = await fixture(t);
+  const scans = [];
+  ctx.config.fakeSonar = false;
+  ctx.sonar = createSonar(
+    { ...ctx.config, sonarHostUrl: "http://sonar.test", sonarToken: "token" },
+    {
+      fetchImpl: async (url) => {
+        if (url.pathname.endsWith("ce/task")) return { json: async () => ({ task: { status: "SUCCESS" } }) };
+        if (url.pathname.endsWith("issues/search")) {
+          const issues = url.searchParams.get("componentKeys") === "project" ? ctx.baseline : [];
+          return { json: async () => ({ total: issues.length, issues }) };
+        }
+        if (url.pathname.endsWith("project_status"))
+          return { json: async () => ({ projectStatus: { status: "OK", conditions: [] } }) };
+        return { json: async () => ({ rule: { name: "Rule", htmlDesc: "Description" } }) };
+      },
+      run: (_file, args, options, callback) => {
+        scans.push({ args, cwd: options.cwd });
+        mkdir(join(options.cwd, ".scannerwork"), { recursive: true })
+          .then(() =>
+            writeFile(join(options.cwd, ".scannerwork", "report-task.txt"), "ceTaskId=task\n", "utf8")
+          )
+          .then(() => callback(null, "", ""), callback);
+      }
+    }
+  );
+
+  await runScoutSweep(ctx, 1);
+  const item = await ctx.ledger.nextQueued();
+  await runFixIssue(ctx, item);
+
+  assert.deepEqual(
+    scans.map(({ args }) => args.find((arg) => arg.startsWith("-Dsonar.projectVersion="))),
+    [`-Dsonar.projectVersion=base-${item.slug}-1`, `-Dsonar.projectVersion=fix-${item.slug}-1`]
+  );
+  assert.match(scans[0].cwd, /[\\/]b-[a-f0-9]{8}$/);
+  assert.match(scans[1].cwd, /[\\/]w-[a-f0-9]{8}$/);
+});
+
 test("fix workflow logs missing target dependencies as an operator problem", async (t) => {
   const ctx = await fixture(t);
   await rm(join(ctx.config.targetRepo, "node_modules"), { recursive: true, force: true });

@@ -140,6 +140,10 @@ function createFakeSonar(config) {
       return [...(await sourceIssues(projectKey))];
     },
 
+    async newCodeIssues(projectKey) {
+      return [...(await sourceIssues(projectKey))];
+    },
+
     async qualityGate() {
       return { status: "OK", conditions: [] };
     },
@@ -238,7 +242,7 @@ function compareIssues(baseline, candidate, item) {
  * Create a SonarQube API client and scanner runner.
  * @param {Record<string, unknown>} config Loaded Night Shift configuration.
  * @param {{ fetchImpl?: typeof fetch, run?: typeof execFile }} [dependencies] Network and process dependencies.
- * @returns {{ searchIssues: (projectKey: string) => Promise<object[]>, qualityGate: (projectKey: string, branch?: string) => Promise<object>, ruleInfo: (ruleKey: string) => Promise<object>, scan: (options: { dir: string, projectKey: string, branch?: string }) => Promise<{ taskId: string, status: string }>, groupIntoItems: (issues: object[], max: number) => object[], compareIssues: (baseline: object[], candidate: object[], item: { issues: object[] }) => { targetGone: boolean, remaining: object[], introduced: object[] } }} Sonar operations.
+ * @returns {{ searchIssues: (projectKey: string) => Promise<object[]>, newCodeIssues: (projectKey: string) => Promise<object[]>, qualityGate: (projectKey: string, branch?: string) => Promise<object>, ruleInfo: (ruleKey: string) => Promise<object>, scan: (options: { dir: string, projectKey: string, branch?: string, projectVersion?: string }) => Promise<{ taskId: string, status: string }>, groupIntoItems: (issues: object[], max: number) => object[], compareIssues: (baseline: object[], candidate: object[], item: { issues: object[] }) => { targetGone: boolean, remaining: object[], introduced: object[] } }} Sonar operations.
  */
 export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) {
   if (config.fakeSonar === true || configValue(config, "fakeSonar", "FAKE_SONAR") === "1") {
@@ -258,15 +262,16 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
     return response.json();
   }
 
-  async function searchIssues(projectKey) {
+  async function findIssues(projectKey, { inNewCodePeriod = false } = {}) {
     const issues = [];
     let page = 1;
     let total = Infinity;
     while (issues.length < total) {
       const result = await request("api/issues/search", {
         componentKeys: projectKey,
+        inNewCodePeriod: inNewCodePeriod || undefined,
         resolved: false,
-        types: "CODE_SMELL,BUG",
+        types: inNewCodePeriod ? undefined : "CODE_SMELL,BUG",
         ps: ISSUE_PAGE_SIZE,
         p: page
       });
@@ -277,6 +282,14 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
       page += 1;
     }
     return issues;
+  }
+
+  function searchIssues(projectKey) {
+    return findIssues(projectKey);
+  }
+
+  function newCodeIssues(projectKey) {
+    return findIssues(projectKey, { inNewCodePeriod: true });
   }
 
   async function qualityGate(projectKey, branch) {
@@ -296,13 +309,14 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
     return rules.get(ruleKey);
   }
 
-  async function scan({ dir, projectKey, branch }) {
+  async function scan({ dir, projectKey, branch, projectVersion }) {
     const args = [
       `-Dsonar.host.url=${host}`,
       `-Dsonar.projectKey=${projectKey}`,
       `-Dsonar.sources=${config.sonarSources ?? "src"}`,
       "-Dsonar.scm.disabled=true"
     ];
+    if (projectVersion) args.push(`-Dsonar.projectVersion=${projectVersion}`);
     if (config.sonarMode === "cloud" && branch) args.push(`-Dsonar.branch.name=${branch}`);
     if (config.sonarOrganization) args.push(`-Dsonar.organization=${config.sonarOrganization}`);
     await commandResult(
@@ -331,5 +345,5 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
     } while (true);
   }
 
-  return { searchIssues, qualityGate, ruleInfo, scan, groupIntoItems, compareIssues };
+  return { searchIssues, newCodeIssues, qualityGate, ruleInfo, scan, groupIntoItems, compareIssues };
 }
