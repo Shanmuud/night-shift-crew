@@ -115,13 +115,18 @@ async function narrative(model, facts) {
 }
 
 function markdownItem(item) {
-  return `- **${item.slug}** — ${item.rule} in ${item.file}; branch \`${item.branch ?? "n/a"}\`; gate: ${item.gatekeeper?.verdict ?? "n/a"}.`;
+  const risk = item.risk === "behaviour-sensitive" ? "; behaviour-sensitive: review carefully" : "";
+  return `- **${item.slug}** — ${item.rule} in ${item.file}; branch \`${item.branch ?? "n/a"}\`; gate: ${item.gatekeeper?.verdict ?? "n/a"}${risk}.`;
+}
+
+function behaviourSensitive(items) {
+  return items.filter((item) => item.risk === "behaviour-sensitive");
 }
 
 function markdownReport(facts, narrativeText) {
   const start = facts.shift.startedAt ?? facts.log[0]?.ts ?? new Date().toISOString();
   const end = facts.shift.endedAt ?? facts.log.at(-1)?.ts ?? start;
-  const skipped = Object.entries(facts.skippedByReason).slice(0, 5);
+  const skipped = Object.entries(facts.skippedByReason);
   const lines = [
     `# Night Shift report: ${dateLabel(start)}`,
     "",
@@ -142,6 +147,9 @@ function markdownReport(facts, narrativeText) {
     facts.rejected.length
       ? facts.rejected.map((item) => `- **${item.slug}**: ${issueReasons(item).join("; ")}`).join("\n")
       : "- None.",
+    behaviourSensitive(facts.rejected).length
+      ? "Behaviour-sensitive attempt rejections show the gate doing its job."
+      : "",
     "",
     "## Failures and restarts",
     ...facts.failed.map((item) => `- **${item.slug}**: ${item.error ?? "Unknown error"}`),
@@ -151,7 +159,12 @@ function markdownReport(facts, narrativeText) {
     ),
     !facts.failed.length && !(facts.shift.restarts ?? []).length ? "- None." : "",
     "",
-    "## Skipped",
+    "## Behaviour-sensitive: review carefully",
+    behaviourSensitive(facts.ready).length
+      ? behaviourSensitive(facts.ready).map(markdownItem).join("\n")
+      : "- None.",
+    "",
+    "## Skipped by reason",
     skipped.length ? skipped.map(([reason, count]) => `- ${count}: ${reason}`).join("\n") : "- None.",
     "",
     "## Quality gate",
@@ -195,8 +208,17 @@ async function htmlReport(facts, narrativeText) {
     ["Ready for review", cards.join("") || "None."],
     [
       "Rejected by the gate",
-      facts.rejected
+      (facts.rejected
         .map((item) => escapeHtml(`${item.slug}: ${issueReasons(item).join("; ")}`))
+        .join("<br>") || "None.") +
+        (behaviourSensitive(facts.rejected).length
+          ? "<br>Behaviour-sensitive attempt rejections show the gate doing its job."
+          : "")
+    ],
+    [
+      "Behaviour-sensitive: review carefully",
+      behaviourSensitive(facts.ready)
+        .map((item) => escapeHtml(item.slug))
         .join("<br>") || "None."
     ],
     [
@@ -204,9 +226,8 @@ async function htmlReport(facts, narrativeText) {
       facts.failed.map((item) => escapeHtml(`${item.slug}: ${item.error}`)).join("<br>") || "None."
     ],
     [
-      "Skipped",
+      "Skipped by reason",
       Object.entries(facts.skippedByReason)
-        .slice(0, 5)
         .map(([reason, count]) => escapeHtml(`${count}: ${reason}`))
         .join("<br>") || "None."
     ],

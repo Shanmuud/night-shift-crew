@@ -114,7 +114,13 @@ export function loadConfig(env = process.env) {
     maxDiffFiles: numberFor(env, "MAX_DIFF_FILES"),
     githubEnabled: booleanFor(env, "GITHUB_ENABLED"),
     fakeTirion: booleanFor(env, "FAKE_TIRION"),
-    fakeSonar: booleanFor(env, "FAKE_SONAR")
+    fakeSonar: booleanFor(env, "FAKE_SONAR"),
+    fakeStepDelayMs:
+      env.FAKE_STEP_DELAY_MS === undefined
+        ? booleanFor(env, "FAKE_TIRION") || booleanFor(env, "FAKE_SONAR")
+          ? 1500
+          : 0
+        : numberFor(env, "FAKE_STEP_DELAY_MS")
   });
 }
 

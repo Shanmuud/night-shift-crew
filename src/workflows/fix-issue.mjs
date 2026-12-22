@@ -38,7 +38,11 @@ function approvedBrief(brief, item) {
   const header = `File: ${item.file}; Rule: ${item.rule}`;
   const constraint =
     "Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.";
-  return `${header}\n\n${brief}\n\n${constraint}`;
+  const risk =
+    item.risk === "behaviour-sensitive"
+      ? "This is behaviour-sensitive: keep behaviour identical for every input you can see."
+      : "";
+  return `${header}\n\n${brief}\n\n${risk}\n${constraint}`;
 }
 async function issueContext(ctx, item) {
   const info = await ctx.sonar.ruleInfo(item.rule);
@@ -69,6 +73,23 @@ function guard(diff, config, item) {
     reason: passed ? "" : "Diff exceeded the allowed files, lines, or paths."
   };
 }
+async function fakeToolDelay(ctx) {
+  if (!ctx.config.fakeTirion && !ctx.config.fakeSonar) return;
+  const delay = Number(ctx.config.fakeStepDelayMs ?? 0);
+  if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+}
+
+function delayedTool(ctx, definition) {
+  const execute = definition.execute;
+  return tool({
+    ...definition,
+    execute: async (input) => {
+      await fakeToolDelay(ctx);
+      return execute(input);
+    }
+  });
+}
+
 async function testWorktree(command, cwd, config) {
   const result = await runShellCommand({ command, cwd, timeoutMs: 10 * 60 * 1000 });
   const secrets = outputSecrets(config);
@@ -85,7 +106,7 @@ export async function runFixIssue(ctx, item) {
   const worktree = join(ctx.config.worktreesDir, worktreeName(item.slug));
   const attempt = Number(item.attempt ?? 1);
   const tools = [
-    tool({
+    delayedTool(ctx, {
       name: "prepare_worktree",
       description: "Create an isolated worktree.",
       inputSchema: {},
@@ -101,7 +122,7 @@ export async function runFixIssue(ctx, item) {
           return { ...state, briefContext: await issueContext(ctx, item) };
         })
     }),
-    tool({
+    delayedTool(ctx, {
       name: "tirion_fix",
       description: "Run Tirion from an approved brief.",
       inputSchema: { brief: "string", baseSha: "string" },
@@ -129,7 +150,7 @@ export async function runFixIssue(ctx, item) {
         );
       }
     }),
-    tool({
+    delayedTool(ctx, {
       name: "commit",
       description: "Commit the isolated change.",
       inputSchema: { baseSha: "string", tirion: "object" },
@@ -144,7 +165,7 @@ export async function runFixIssue(ctx, item) {
           return { sha, noChange: !sha };
         })
     }),
-    tool({
+    delayedTool(ctx, {
       name: "verify",
       description: "Run tests and diff guard.",
       inputSchema: { baseSha: "string" },
@@ -157,7 +178,7 @@ export async function runFixIssue(ctx, item) {
         };
       }
     }),
-    tool({
+    delayedTool(ctx, {
       name: "sonar_check",
       description: "Scan and compare candidate issues.",
       inputSchema: { sha: "string", baseSha: "string" },
@@ -185,7 +206,7 @@ export async function runFixIssue(ctx, item) {
         });
       }
     }),
-    tool({
+    delayedTool(ctx, {
       name: "decide",
       description: "Apply deterministic acceptance rules.",
       inputSchema: {
@@ -289,7 +310,7 @@ export async function runFixIssue(ctx, item) {
       }),
       agentStep("review", gatekeeper, {
         input:
-          "## Brief\n{{nodes.brief.content}}\n\n## Diff\n{{nodes.verify.content.diff.text}}\n\n## Tests\nPassed: {{nodes.verify.content.tests.passed}}\nOutput tail: {{nodes.verify.content.tests.stdout}}\n{{nodes.verify.content.tests.stderr}}\n\n## Diff guard\n{{nodes.verify.content.guard}}\n\n## SonarQube\nTarget gone: {{nodes.sonar_check.content.targetGone}}\nIntroduced issues: {{nodes.sonar_check.content.introduced}}\nGate status: {{nodes.sonar_check.content.gate.status}}"
+          "## Brief\n{{nodes.brief.content}}\n\n## Risk\n{{input.risk}}\n\n## Diff\n{{nodes.verify.content.diff.text}}\n\n## Tests\nPassed: {{nodes.verify.content.tests.passed}}\nOutput tail: {{nodes.verify.content.tests.stdout}}\n{{nodes.verify.content.tests.stderr}}\n\n## Diff guard\n{{nodes.verify.content.guard}}\n\n## SonarQube\nTarget gone: {{nodes.sonar_check.content.targetGone}}\nIntroduced issues: {{nodes.sonar_check.content.introduced}}\nGate status: {{nodes.sonar_check.content.gate.status}}"
       }),
       toolStep("decide", "decide", {
         arguments: {
@@ -309,7 +330,12 @@ export async function runFixIssue(ctx, item) {
     await ctx.ledger.setStatus(item.slug, "in_progress", { attempt });
   return runOrResume({
     workflow,
-    input: {},
+    input: {
+      risk:
+        item.risk === "behaviour-sensitive"
+          ? "Behaviour-sensitive: verify identical behaviour for every visible input."
+          : "None."
+    },
     checkpointName: item.slug,
     shiftDir: ctx.shiftDir,
     model,

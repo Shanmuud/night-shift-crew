@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { platform, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJson, readJsonl, writeJsonAtomic } from "../src/store.mjs";
@@ -14,6 +14,11 @@ function argument(args, name, fallback) {
   return index === -1 ? fallback : (args[index + 1] ?? fallback);
 }
 
+function runStamp(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}`;
+}
+
 export function stepStarts(entries, slug) {
   return entries.filter((entry) => entry.event === "step.start" && entry.slug === slug);
 }
@@ -21,15 +26,17 @@ export function stepStarts(entries, slug) {
 export function evaluatePlugEvidence({ before, after, resume, slug, node, duplicates, status }) {
   const startsBefore = stepStarts(before, slug);
   const startsAfter = stepStarts(after, slug);
+  const killedIndex = startsBefore.map((entry) => entry.node).lastIndexOf(node);
+  const completed = startsBefore.slice(0, Math.max(0, killedIndex)).map((entry) => entry.node);
+  const repeated = startsAfter.find((entry) => completed.includes(entry.node));
   const resumed = resume?.slug === slug && resume?.step === node;
-  const firstAfter = startsAfter[0]?.node === node;
   return [
     [
       "resume identifies the same item and node",
       resumed,
       resume ? `${resume.slug} ${resume.step}` : "missing"
     ],
-    ["no completed node was repeated", firstAfter, startsAfter[0]?.node ?? "missing"],
+    ["no completed node was repeated", !repeated, repeated?.node ?? "none"],
     ["no duplicate completed effects", duplicates.length === 0, duplicates.join(", ") || "none"],
     ["item reached a final status", FINAL.has(status), status ?? "missing"],
     ["kill target was reached", startsBefore.at(-1)?.node === node, startsBefore.at(-1)?.node ?? "missing"]
@@ -80,7 +87,8 @@ function shiftEnvironment(base, fixture, runsDir) {
     NIGHTSHIFT_MODEL: "scripted",
     FAKE_TIRION: "1",
     FAKE_SONAR: "1",
-    FAKE_SONAR_DELAY_MS: "1000",
+    FAKE_SONAR_DELAY_MS: "0",
+    FAKE_STEP_DELAY_MS: "1500",
     TARGET_REPO: fixture.target,
     TARGET_BASE: "master",
     TARGET_TEST_CMD: `${JSON.stringify(process.execPath)} -e "process.exit(0)"`,
@@ -89,14 +97,14 @@ function shiftEnvironment(base, fixture, runsDir) {
     WORKTREES_DIR: join(resolve(runsDir), "..", "worktrees"),
     MIN_MINUTES_PER_ISSUE: "0",
     SHIFT_HOURS: "0.01",
-    HEARTBEAT_MINUTES: "0.01",
+    HEARTBEAT_MINUTES: String(5 / 60),
     RESCAN_MINUTES: "100",
     MAX_ISSUES: "1"
   };
 }
 
 function startShift(env) {
-  const child = spawn(process.execPath, ["src/cli.mjs", "shift"], {
+  const child = spawn(process.execPath, ["--env-file-if-exists=.env", "src/cli.mjs", "shift"], {
     cwd: resolve("."),
     env,
     detached: true,
@@ -144,10 +152,10 @@ async function waitForFinal(ledgerFile, child, deadline) {
   throw new Error("Timed out waiting for a final ledger status.");
 }
 
-async function waitForExit(child, deadline) {
+async function waitForExit(child, deadline, allowNonZero = false) {
   while (Date.now() < deadline) {
     if (child.exitCode !== null) {
-      if (child.exitCode !== 0) throw new Error(childFailure(child));
+      if (child.exitCode !== 0 && !allowNonZero) throw new Error(childFailure(child));
       return child.exitCode;
     }
     await sleep(100);
@@ -159,11 +167,20 @@ export async function main(args = process.argv.slice(2), env = process.env) {
   const node = argument(args, "--at", "sonar_check");
   const after = Number(argument(args, "--after", "1"));
   const fake = args.includes("--fake");
-  if (!fake) throw new Error("This operator test currently requires --fake to avoid changing a real target.");
   const deadline = Date.now() + (fake ? 120_000 : 30 * 60_000);
-  const fixture = await fakeFixture();
-  const runsDir = resolve(argument(args, "--runs-dir", fixture.runsDir));
-  const childEnv = shiftEnvironment(env, fixture, runsDir);
+  const fixture = fake ? await fakeFixture() : null;
+  const stamp = runStamp();
+  const runsDir = resolve(argument(args, "--runs-dir", fixture?.runsDir ?? join("runs", `plug-${stamp}`)));
+  const childEnv = fake
+    ? shiftEnvironment(env, fixture, runsDir)
+    : {
+        ...env,
+        RUNS_DIR: runsDir,
+        WORKTREES_DIR: join(runsDir, "worktrees"),
+        MAX_ISSUES: "1",
+        MIN_MINUTES_PER_ISSUE: "0",
+        SHIFT_HOURS: "1"
+      };
   const children = [];
   try {
     const currentFile = join(runsDir, "current.json");
@@ -188,7 +205,21 @@ export async function main(args = process.argv.slice(2), env = process.env) {
     children.push(resumed);
     const ledgerFile = join(runsDir, shiftId, "ledger.json");
     const finalItem = await waitForFinal(ledgerFile, resumed, deadline);
-    await waitForExit(resumed, deadline);
+    if (fake) await waitForExit(resumed, deadline);
+    else {
+      if (platform() === "win32") await killTree(resumed);
+      else resumed.kill("SIGINT");
+      await waitForExit(resumed, deadline, true);
+      const report = await run(
+        process.execPath,
+        ["--env-file-if-exists=.env", "src/cli.mjs", "report", shiftId],
+        {
+          cwd: resolve("."),
+          env: childEnv
+        }
+      );
+      if (report.code !== 0) throw new Error(report.stderr || "Could not write the real-mode report.");
+    }
     const all = await readJsonl(logFile());
     const resume = all.findLast((entry) => entry.event === "shift.resume");
     const resumeIndex = all.lastIndexOf(resume);
@@ -219,7 +250,7 @@ export async function main(args = process.argv.slice(2), env = process.env) {
     return { passed, rows, shiftId };
   } finally {
     await Promise.all(children.filter((child) => child.exitCode === null).map((child) => killTree(child)));
-    await rm(fixture.root, { recursive: true, force: true });
+    if (fixture) await rm(fixture.root, { recursive: true, force: true });
   }
 }
 

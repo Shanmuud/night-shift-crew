@@ -35,3 +35,39 @@ Plan first, then build. Add tests for each change, and keep all tests passing.
 
 House rules: normal multi-line code, format with Prettier before you finish, small functions, no
 secrets on command lines or in logs. Finish by listing what changed and the test result.
+
+## Also fix the pull-the-plug script (`scripts/pull-the-plug.mjs`)
+
+**Important: do not run `scripts/pull-the-plug.mjs` yourself.** Its child processes cannot start
+inside your sandbox, so the run hangs. The operator runs it outside the sandbox. Here is the
+operator's latest `--fake` result:
+
+```
+PULLING THE PLUG at 2026-12-22T15:10:06.641Z: js-r1-src-target.js step 6/8 sonar_check
+[shift] Picked up again after a stop with no stop line, the process was killed. Resuming at js-r1-src-target.js at step 6/8 (sonar_check).
+[workflow] Resuming js-r1-src-target.js at sonar_check.
+[workflow] step 7/8 review js-r1-src-target.js
+[workflow] step 8/8 decide js-r1-src-target.js
+PASS | resume identifies the same item and node | js-r1-src-target.js sonar_check
+FAIL | no completed node was repeated | review
+PASS | no duplicate completed effects | none
+PASS | item reached a final status | ready
+PASS | kill target was reached | sonar_check
+```
+
+The crew behaved correctly. The check is wrong: the `step.start` line for the resumed node was logged
+before the kill, so after the resume the first `step.start` is the next node. Rewrite the check:
+take the nodes that **completed** before the kill (every `step.start` before the killed node for
+that item, which is `prepare_worktree` through `verify` here), and pass only if none of them
+appears in a `step.start` for that item after the resume, and if the `workflow.resume` line names
+the killed node. Put the check in a pure function and unit-test it with this exact log sequence (it
+must pass) and with a sequence where `commit` reappears after the resume (it must fail).
+
+**Real mode.** Today the script refuses to run without `--fake`, but the demo needs the real test.
+Without `--fake`, use the configured target and tools from `.env`, a fresh `RUNS_DIR` under
+`runs/plug-<YYYYMMDD-HHMM>`, `MAX_ISSUES=1`, `MIN_MINUTES_PER_ISSUE=0`, `SHIFT_HOURS=1`, and kill at
+`--at` (default `sonar_check`). After the restart, wait for the item's final status, then stop the
+shift (SIGINT; on Windows `taskkill /T /F` is fine), write the report for that shift, and print the
+table. The real run takes about 5 minutes. In fake mode, make each fake tool step take about 1.5 s
+(`FAKE_STEP_DELAY_MS`, default 1500 in fake mode, 0 otherwise), so the kill lands on the intended
+node and not on a later one. Make heartbeats in fake mode at most one every 5 seconds.

@@ -81,7 +81,7 @@ src/
     gatekeeper.mjs   agent spec + verdict parser
     reporter.mjs     agent spec + narrative prompt
   workflows/
-    scout-sweep.mjs  Omega workflow: fetch issues -> prefilter -> scout agent -> enqueue
+    scout-sweep.mjs  Omega workflow: fetch issues -> prefilter -> facts -> scout agent -> enqueue
     fix-issue.mjs    Omega workflow: the 8 steps below
   shift.mjs          the night shift loop: resume, sweep, fix, pace, heartbeat, report
   report.mjs         morning report: runs/<shift>/morning-report.md and .html
@@ -127,6 +127,7 @@ tirion-log/          Tirion's transcripts for those prompts
 | `MAX_DIFF_LINES` / `MAX_DIFF_FILES` | `80` / `3` | Diff guard |
 | `GITHUB_ENABLED` | `0` | `1` pushes ready branches and opens draft PRs with `gh` |
 | `FAKE_TIRION` / `FAKE_SONAR` | `0` | Test doubles, used by tests and `pull-the-plug --fake` |
+| `FAKE_STEP_DELAY_MS` | `1500` in fake mode, otherwise `0` | Delay each fake workflow tool step |
 
 ## Shift files
 
@@ -192,8 +193,19 @@ Steps are logged as `step i/8` so the log reads "resumed issue X at step 6/8 (so
 
 `fetch_issues` (tool: `api/issues/search`, open issues, types CODE_SMELL and BUG, paged) ->
 `prefilter` (tool: deterministic rules above, drops issues already in the ledger) ->
-`scout` (agent: returns a JSON array `{key, verdict: "safe"|"unsafe", reason, priority}` for at most
-25 candidates; unparsable output means everything is unsafe) -> `enqueue` (tool: ledger update).
+`facts` (tool: plain-code evidence for each candidate) -> `scout` -> `enqueue` (tool: ledger update).
+
+Facts are attached to the candidate and ledger entry before Scout judges it. For `javascript:S6861`,
+they list exported `var` names on the issue lines, whether each is reassigned outside test paths below
+`src/`, and up to three locations. For `javascript:S7773`, they identify the global and whether its
+`Number.*` replacement has identical semantics (`parseInt`, `parseFloat`, and `NaN` do; `isNaN` and
+`isFinite` coerce). `javascript:S7767` is always marked `sameSemantics: false`; other rules get `{}`.
+Scout trusts these facts. It returns `{slug, verdict: "safe"|"attempt"|"unsafe", reason, priority}`
+for at most 25 candidates; unparsable output means everything is unsafe. `safe` means mechanical and
+behaviour-preserving and receives a priority bonus of 5. `attempt` means edge-case behaviour may be
+sensitive but tests and the gate can check it; it is queued with `risk: "behaviour-sensitive"`, and
+Fixer and Gatekeeper are explicitly told to preserve identical behaviour for every visible input.
+`unsafe` means a public API change, required test change, or an uncheckable change and is skipped.
 The baseline scan of `TARGET_BASE` runs once per shift before the first sweep (effect key
 `baseline:<sha>`).
 
@@ -222,8 +234,8 @@ exit; the next start resumes.
 `runs/<shift>/morning-report.md` and a single-file `morning-report.html` (inline CSS, no network).
 It opens with "Good morning. Here is what happened while you were asleep:" and lists:
 
-- Issues scanned, picked as safe, skipped (top reasons).
-- Fixes **ready for you**, each with rule, file, branch, Tirion session and cost, gate result.
+- Issues scanned, ready, rejected, and skipped grouped by reason; every ledger item retains its facts and Scout verdict.
+- Fixes **ready for you**, each with rule, file, branch, Tirion session and cost, gate result. Behaviour-sensitive ready items are separately marked **review carefully**; a rejected behaviour-sensitive attempt is reported as the gate doing its job.
 - Fixes **rejected by the gate**, each with the failed check in plain words.
 - Failures (Tirion timeouts, scanner errors) and restarts: "03:12 the process stopped. 03:13 picked
   up again at issue X, step 6/8 (sonar_check)".
@@ -240,11 +252,14 @@ It opens with "Good morning. Here is what happened while you were asleep:" and l
 (`taskkill /F /T` on Windows, `SIGKILL` elsewhere), restarts it, and then checks:
 
 - `shift.resume` names the same issue and node.
-- Nodes completed before the kill are not run again (from the checkpoint history and log).
+- Nodes completed before the kill are not run again: it compares every `step.start` before the killed node with `step.start` entries after `shift.resume`, while allowing the killed node to resume.
 - No effect key has two `done` lines.
 
 It prints a pass/fail summary. `--fake` uses FAKE_TIRION, FAKE_SONAR and the scripted model on a
-small fixture repo, so it runs in under a minute with no keys.
+small fixture repo, delays fake tool steps by about 1.5 seconds, and emits heartbeats no more often
+than every five seconds. Without `--fake`, it uses the configured `.env` target and tools in a fresh
+`runs/plug-<YYYYMMDD-HHMM>` directory with one issue, no pacing, a one-hour shift, and the same kill/
+resume check; after the item is final it stops the shift and writes the report.
 
 ## judge-check
 

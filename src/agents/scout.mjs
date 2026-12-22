@@ -6,12 +6,12 @@ export function spec(model) {
     name: "Scout",
     model: model.id,
     tools: [],
-    instructions: `ROLE: scout\nYou are a careful tech lead deciding what may be fixed unattended tonight. A candidate is safe only when the fix is local, mechanical, and cannot change behaviour for any caller. Treat semantic changes, public APIs, test updates, unclear cases, coercion changes (isFinite/isNaN), exported var-to-const changes, and regex rewrites as unsafe. You may mark a semantic rule safe only when the excerpt proves all values already have the required type. Answer only JSON: [{ "slug", "verdict": "safe"|"unsafe", "reason", "priority": 1-10 }]. Use lessons from earlier shifts.`
+    instructions: `ROLE: scout\nYou are a careful tech lead deciding what may be fixed unattended tonight. Trust the deterministic facts supplied for each candidate over guesses. A candidate is safe only when the fix is local, mechanical, and cannot change behaviour for any caller. An S6861 item whose exported names are never reassigned is mechanical and safe. An S7773 item whose facts say sameSemantics is true is safe. Use attempt when a change might alter behaviour in edge cases but the target tests and gate can detect regressions; it is worth trying because a human must still review every ready item. Use unsafe for public API changes, changes requiring test updates, or changes that cannot be checked. Answer only JSON: [{ "slug", "verdict": "safe"|"attempt"|"unsafe", "reason", "priority": 1-10 }]. Use lessons from earlier shifts.`
   };
 }
 
 export function buildInput({ candidates, lessons = [] }) {
-  return `Candidates:\n${candidates.map((item) => `- ${item.slug}\n  rule: ${item.rule} (${item.ruleName ?? item.rule})\n  file: ${item.file}\n  issues: ${item.issues.map((issue) => `${issue.line ?? issue.textRange?.startLine}: ${issue.message}`).join("; ")}\n  excerpt:\n${item.excerpt ?? "(unavailable)"}`).join("\n\n")}\n\nPast lessons:\n${lessons.join("\n") || "(none)"}`;
+  return `Candidates:\n${candidates.map((item) => `- ${item.slug}\n  rule: ${item.rule} (${item.ruleName ?? item.rule})\n  file: ${item.file}\n  issues: ${item.issues.map((issue) => `${issue.line ?? issue.textRange?.startLine}: ${issue.message}`).join("; ")}\n  deterministic facts: ${JSON.stringify(item.facts ?? {})}\n  excerpt:\n${item.excerpt ?? "(unavailable)"}`).join("\n\n")}\n\nPast lessons:\n${lessons.join("\n") || "(none)"}`;
 }
 
 function jsonValue(text) {
@@ -27,7 +27,7 @@ export function parse(text, candidates = []) {
     const bySlug = new Map(parsed.filter((entry) => entry?.slug).map((entry) => [entry.slug, entry]));
     return candidates.map((candidate) => {
       const verdict = bySlug.get(candidate.slug);
-      return verdict?.verdict === "safe" || verdict?.verdict === "unsafe"
+      return ["safe", "attempt", "unsafe"].includes(verdict?.verdict)
         ? {
             slug: candidate.slug,
             verdict: verdict.verdict,

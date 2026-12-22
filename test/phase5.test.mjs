@@ -3,9 +3,19 @@ import test from "node:test";
 import { evaluatePlugEvidence, stepStarts } from "../scripts/pull-the-plug.mjs";
 import { scoreOmega, scoreWorkTogether } from "../scripts/judge-check.mjs";
 
-test("pull-the-plug helpers identify resume evidence and repeated nodes", () => {
-  const before = [{ event: "step.start", slug: "item", node: "sonar_check" }];
-  const after = [{ event: "step.start", slug: "item", node: "sonar_check" }];
+test("pull-the-plug helpers compare completed nodes around a resumed kill target", () => {
+  const before = [
+    { event: "step.start", slug: "item", node: "prepare_worktree" },
+    { event: "step.start", slug: "item", node: "brief" },
+    { event: "step.start", slug: "item", node: "tirion_fix" },
+    { event: "step.start", slug: "item", node: "commit" },
+    { event: "step.start", slug: "item", node: "verify" },
+    { event: "step.start", slug: "item", node: "sonar_check" }
+  ];
+  const after = [
+    { event: "step.start", slug: "item", node: "review" },
+    { event: "step.start", slug: "item", node: "decide" }
+  ];
   const rows = evaluatePlugEvidence({
     before,
     after,
@@ -15,19 +25,18 @@ test("pull-the-plug helpers identify resume evidence and repeated nodes", () => 
     duplicates: [],
     status: "ready"
   });
-  assert.equal(stepStarts(before, "item").length, 1);
+  assert.equal(stepStarts(before, "item").length, 6);
   assert.ok(rows.every(([, result]) => result));
   const failing = evaluatePlugEvidence({
     before,
-    after: [],
-    resume: null,
+    after: [{ event: "step.start", slug: "item", node: "commit" }],
+    resume: { slug: "item", step: "sonar_check" },
     slug: "item",
     node: "sonar_check",
-    duplicates: ["x"],
-    status: "queued"
+    duplicates: [],
+    status: "ready"
   });
-  assert.equal(failing[0][1], false);
-  assert.equal(failing[2][1], false);
+  assert.equal(failing[1][1], false);
 });
 
 test("Omega scoring covers passing and failing evidence", () => {

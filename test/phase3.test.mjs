@@ -14,7 +14,7 @@ import { createModel } from "../src/model.mjs";
 import { createSonar } from "../src/sonar.mjs";
 import { readJson, readJsonl } from "../src/store.mjs";
 import { runFixIssue, worktreeName } from "../src/workflows/fix-issue.mjs";
-import { runScoutSweep } from "../src/workflows/scout-sweep.mjs";
+import { candidateFacts, runScoutSweep } from "../src/workflows/scout-sweep.mjs";
 
 const exec = promisify(execFileCallback);
 async function git(cwd, args) {
@@ -106,8 +106,48 @@ test("sweep queues safe items and records deterministic skips", async (t) => {
   const ctx = await fixture(t);
   await runScoutSweep(ctx, 1);
   const entries = await ctx.ledger.all();
-  assert.equal(entries.find((entry) => entry.rule === "js:R1").status, "queued");
-  assert.equal(entries.find((entry) => entry.rule === "js:R2").status, "skipped");
+  const queued = entries.find((entry) => entry.rule === "js:R1");
+  const skipped = entries.find((entry) => entry.rule === "js:R2");
+  assert.equal(queued.status, "queued");
+  assert.deepEqual(queued.facts, {});
+  assert.equal(queued.scoutVerdict, "safe");
+  assert.equal(skipped.status, "skipped");
+  assert.deepEqual(skipped.facts, {});
+  assert.equal(skipped.scoutVerdict, "unsafe");
+});
+
+test("Scout facts identify S6861 assignments and Number replacement semantics", async (t) => {
+  const ctx = await fixture(t);
+  await writeFile(
+    join(ctx.config.targetRepo, "src", "exports.js"),
+    "export var stable = 1, mutable = 2;\nmutable += 1;\nconst parsed = parseInt('1', 10);\n",
+    "utf8"
+  );
+  const mutable = await candidateFacts(ctx.config.targetRepo, {
+    rule: "javascript:S6861",
+    file: "src/exports.js",
+    issues: [{ line: 1 }]
+  });
+  assert.deepEqual(mutable.exportedNames, [
+    { name: "stable", reassigned: false, examples: [] },
+    { name: "mutable", reassigned: true, examples: ["src/exports.js:2"] }
+  ]);
+  const parseIntFacts = await candidateFacts(ctx.config.targetRepo, {
+    rule: "javascript:S7773",
+    file: "src/exports.js",
+    issues: [{ line: 3, message: "Use Number.parseInt" }]
+  });
+  assert.deepEqual(parseIntFacts, {
+    global: "parseInt",
+    coercesArgument: false,
+    sameSemantics: true
+  });
+  const truncation = await candidateFacts(ctx.config.targetRepo, {
+    rule: "javascript:S7767",
+    file: "src/exports.js",
+    issues: []
+  });
+  assert.deepEqual(truncation, { sameSemantics: false });
 });
 test("fix workflow creates ready patch and done checkpoint", async (t) => {
   const ctx = await fixture(t);
@@ -125,6 +165,11 @@ test("parsers accept fenced JSON and fail safe on garbage", () => {
     parseScout('```json\n[{"slug":"x","verdict":"safe","reason":"ok","priority":2}]\n```', [{ slug: "x" }])[0]
       .verdict,
     "safe"
+  );
+  assert.equal(
+    parseScout('[{"slug":"x","verdict":"attempt","reason":"edge case","priority":2}]', [{ slug: "x" }])[0]
+      .verdict,
+    "attempt"
   );
   assert.equal(parseScout("nonsense", [{ slug: "x" }])[0].verdict, "unsafe");
   assert.equal(parseGatekeeper("garbage").verdict, "reject");
