@@ -4,8 +4,14 @@ import { scriptedModel } from "@future-agi/omega-core/testing";
 const SCRIPTED_TURNS = 1_000;
 
 export function scriptedResponder(request) {
-  const instructions = [request?.system, request?.instructions, ...(request?.messages ?? []).map((message) => message?.content)].filter(Boolean).join("\n");
-  const role = instructions.match(/^ROLE:\s*(\w+)/mi)?.[1];
+  const instructions = [
+    request?.system,
+    request?.instructions,
+    ...(request?.messages ?? []).map((message) => message?.content)
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const role = instructions.match(/^ROLE:\s*(\w+)/im)?.[1];
   const text = request?.messages?.at(-1)?.content ?? "";
   const replies = {
     scout: () => import("./agents/scout.mjs").then(({ scriptedReply }) => scriptedReply(text)),

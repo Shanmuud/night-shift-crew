@@ -81,7 +81,10 @@ test("git adapter summarizes, commits, locates trailers, branches, and writes pa
   assert.equal(await commitAll(worktree, message), null);
   const { stdout: committedFiles } = await git(worktree, ["show", "--format=", "--name-only", commitSha]);
   assert.deepEqual(committedFiles.trim().split("\n"), ["README.md"]);
-  assert.equal(await findCommitWithTrailer(worktree, baseSha, "Nightshift-Issue", "trailer-value"), commitSha);
+  assert.equal(
+    await findCommitWithTrailer(worktree, baseSha, "Nightshift-Issue", "trailer-value"),
+    commitSha
+  );
   assert.equal(await findCommitWithTrailer(worktree, baseSha, "Nightshift-Issue", "missing"), null);
 
   await ensureBranch(repo, "ready/test", commitSha);

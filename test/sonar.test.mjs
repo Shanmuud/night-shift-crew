@@ -23,12 +23,19 @@ test("Sonar client pages issues, queries gates, and caches rules", async () => {
     requests.push(url);
     if (url.pathname.endsWith("issues/search")) {
       const page = url.searchParams.get("p");
-      return { json: async () => page === "1" ? { total: 2, issues: [issue()] } : { total: 2, issues: [issue({ key: "issue-2" })] } };
+      return {
+        json: async () =>
+          page === "1" ? { total: 2, issues: [issue()] } : { total: 2, issues: [issue({ key: "issue-2" })] }
+      };
     }
-    if (url.pathname.endsWith("project_status")) return { json: async () => ({ projectStatus: { status: "OK", conditions: [] } }) };
+    if (url.pathname.endsWith("project_status"))
+      return { json: async () => ({ projectStatus: { status: "OK", conditions: [] } }) };
     return { json: async () => ({ rule: { name: "Rule name", htmlDesc: "Description" } }) };
   };
-  const sonar = createSonar({ sonarHostUrl: "http://sonar.test", sonarToken: "token", sonarMode: "cloud" }, { fetchImpl });
+  const sonar = createSonar(
+    { sonarHostUrl: "http://sonar.test", sonarToken: "token", sonarMode: "cloud" },
+    { fetchImpl }
+  );
 
   assert.equal((await sonar.searchIssues("project")).length, 2);
   assert.deepEqual(await sonar.qualityGate("project", "feature"), { status: "OK", conditions: [] });
@@ -45,7 +52,12 @@ test("groupIntoItems caps groups and compares issue multisets without line numbe
   const sonar = createSonar({ fakeSonar: true });
   const first = issue();
   const moved = issue({ key: "issue-2", line: 20, textRange: { startLine: 20 } });
-  const other = issue({ key: "issue-3", rule: "javascript:S2", component: "project:src/other.js", effort: "1h" });
+  const other = issue({
+    key: "issue-3",
+    rule: "javascript:S2",
+    component: "project:src/other.js",
+    effort: "1h"
+  });
   const [group] = sonar.groupIntoItems([first, moved, other], 2);
 
   assert.equal(group.file, "src/lib/example.js");
@@ -55,9 +67,30 @@ test("groupIntoItems caps groups and compares issue multisets without line numbe
   const unchanged = sonar.compareIssues([first], [moved], { issues: [first] });
   assert.equal(unchanged.targetGone, false);
   assert.equal(unchanged.introduced.length, 0);
-  const fixed = sonar.compareIssues([first], [issue({ key: "issue-4", message: "A new problem." })], { issues: [first] });
+  const fixed = sonar.compareIssues([first], [issue({ key: "issue-4", message: "A new problem." })], {
+    issues: [first]
+  });
   assert.equal(fixed.targetGone, true);
   assert.equal(fixed.introduced.length, 1);
+  assert.equal(sonar.groupIntoItems([issue({ component: "project:src/test/example.js" })], 2).length, 0);
+  const testOnly = sonar.compareIssues([], [issue({ component: "project:src/example.test.js" })], {
+    issues: [first]
+  });
+  assert.equal(testOnly.introduced.length, 0);
+});
+
+test("scanner errors redact the Sonar token", async () => {
+  const sonar = createSonar(
+    { sonarHostUrl: "http://sonar.test", sonarToken: "squ_secret", sonarMode: "local" },
+    {
+      run: (_file, _args, _options, callback) =>
+        callback(new Error("failed squ_secret"), "squ_secret", "squ_secret")
+    }
+  );
+  await assert.rejects(
+    () => sonar.scan({ dir: process.cwd(), projectKey: "candidate" }),
+    (error) => !error.message.includes("squ_secret") && error.message.includes("***")
+  );
 });
 
 test("scan runs the scanner and waits for its compute task", async () => {
@@ -65,24 +98,34 @@ test("scan runs the scanner and waits for its compute task", async () => {
   await mkdir(join(directory, ".scannerwork"));
   await writeFile(join(directory, ".scannerwork", "report-task.txt"), "ceTaskId=task-123\n", "utf8");
   const commands = [];
-  const sonar = createSonar({
-    sonarHostUrl: "http://sonar.test",
-    sonarToken: "token",
-    sonarMode: "cloud",
-    sonarSources: "lib"
-  }, {
-    fetchImpl: async () => ({ json: async () => ({ task: { status: "SUCCESS" } }) }),
-    run: (file, args, options, callback) => {
-      commands.push({ file, args, options });
-      callback(null, "", "");
+  const sonar = createSonar(
+    {
+      sonarHostUrl: "http://sonar.test",
+      sonarToken: "token",
+      sonarMode: "cloud",
+      sonarSources: "lib"
+    },
+    {
+      fetchImpl: async () => ({ json: async () => ({ task: { status: "SUCCESS" } }) }),
+      run: (file, args, options, callback) => {
+        commands.push({ file, args, options });
+        callback(null, "", "");
+      }
     }
-  });
+  );
 
-  assert.deepEqual(await sonar.scan({ dir: directory, projectKey: "candidate", branch: "work" }), { taskId: "task-123", status: "SUCCESS" });
-  assert.equal(commands[0].file, "npx");
+  assert.deepEqual(await sonar.scan({ dir: directory, projectKey: "candidate", branch: "work" }), {
+    taskId: "task-123",
+    status: "SUCCESS"
+  });
+  assert.equal(commands[0].file, process.execPath);
+  assert.match(commands[0].args[0], /@sonar[\\/]scan[\\/]bin[\\/]sonar-scanner\.js$/);
   assert.ok(commands[0].args.includes("-Dsonar.sources=lib"));
   assert.ok(commands[0].args.includes("-Dsonar.branch.name=work"));
-  assert.deepEqual(commands[0].options, { cwd: directory });
+  assert.ok(!commands[0].args.some((arg) => arg.includes("sonar.token")));
+  assert.equal(commands[0].options.cwd, directory);
+  assert.equal(commands[0].options.env.SONAR_TOKEN, "token");
+  assert.equal(commands[0].options.timeout, 10 * 60 * 1000);
 });
 
 test("fake Sonar removes issues whose source line is marked fixed", async () => {
@@ -95,7 +138,10 @@ test("fake Sonar removes issues whose source line is marked fixed", async () => 
   const sonar = createSonar({ fakeSonar: true, fakeSonarIssues: issuesFile });
 
   assert.equal((await sonar.searchIssues("project")).length, 1);
-  assert.deepEqual(await sonar.scan({ dir: directory, projectKey: "project-candidate" }), { taskId: "fake", status: "SUCCESS" });
+  assert.deepEqual(await sonar.scan({ dir: directory, projectKey: "project-candidate" }), {
+    taskId: "fake",
+    status: "SUCCESS"
+  });
   assert.deepEqual(await sonar.searchIssues("project-candidate"), []);
   assert.deepEqual(await sonar.qualityGate("project-candidate"), { status: "OK", conditions: [] });
 });

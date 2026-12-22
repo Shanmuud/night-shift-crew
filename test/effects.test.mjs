@@ -9,7 +9,10 @@ import { appendJsonl } from "../src/store.mjs";
 test("effects journals completed work and skips repeats", async () => {
   const directory = await mkdtemp(join(tmpdir(), "nightshift-effects-"));
   const events = [];
-  const effects = createEffects({ file: join(directory, "effects.jsonl"), log: async (...args) => events.push(args) });
+  const effects = createEffects({
+    file: join(directory, "effects.jsonl"),
+    log: async (...args) => events.push(args)
+  });
   let calls = 0;
   assert.deepEqual(await effects.once("work", async () => ({ value: ++calls })), { value: 1 });
   assert.deepEqual(await effects.once("work", async () => ({ value: ++calls })), { value: 1 });
@@ -26,7 +29,10 @@ test("effects mark restarted work as interrupted and find duplicate completions"
   await appendJsonl(file, { key: "duplicate", status: "done" });
   const effects = createEffects({ file, log: async () => {} });
   let context;
-  await effects.once("interrupted", async (received) => { context = received; return "ok"; });
+  await effects.once("interrupted", async (received) => {
+    context = received;
+    return "ok";
+  });
   assert.deepEqual(context, { interrupted: true });
   assert.deepEqual(await effects.duplicates(), ["duplicate"]);
 });

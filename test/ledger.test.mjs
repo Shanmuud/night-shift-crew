@@ -40,5 +40,8 @@ test("ledger rejects illegal transitions and makes safe slugs", async () => {
   await ledger.upsert("issue", {});
   await assert.rejects(ledger.setStatus("issue", "ready"), /Illegal ledger status transition/);
   await assert.rejects(ledger.upsert("bad", { status: "unknown" }), /Invalid ledger status/);
-  assert.equal(slugFor({ key: "AX-1", rule: "js:S100", component: "src/My File.js" }), "ax-1-js-s100-my-file-js");
+  assert.equal(
+    slugFor({ key: "AX-1", rule: "js:S100", component: "src/My File.js" }),
+    "ax-1-js-s100-my-file-js"
+  );
 });

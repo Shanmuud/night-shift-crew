@@ -1,10 +1,22 @@
 import { execFile } from "node:child_process";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { outputSecrets, redact } from "./redact.mjs";
 
 const ISSUE_PAGE_SIZE = 500;
 const SCAN_TIMEOUT_MS = 10 * 60 * 1000;
 const SEVERITY_ORDER = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO"];
+const POLL_INTERVAL_MS = 2000;
+const require = createRequire(import.meta.url);
+
+function isTestPath(file) {
+  return /(?:^|\/)(?:test|tests|__tests__|spec|fixtures?)(?:\/|$)|\.(?:test|spec)\.[^/]+$/iu.test(file);
+}
+
+function scannerScript() {
+  return join(dirname(require.resolve("@sonar/scan/package.json")), "bin", "sonar-scanner.js");
+}
 
 function configValue(config, camelName, envName) {
   return config[camelName] ?? process.env[envName];
@@ -30,10 +42,12 @@ function effortInMinutes(effort) {
 }
 
 function safeSlug(rule, file) {
-  return `${rule}-${file}`
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .toLowerCase() || "sonar-item";
+  return (
+    `${rule}-${file}`
+      .replace(/[^a-zA-Z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .toLowerCase() || "sonar-item"
+  );
 }
 
 function highestSeverity(issues) {
@@ -58,19 +72,20 @@ function apiUrl(host, pathname, query) {
   return addQuery(new URL(pathname.replace(/^\//, ""), base), query);
 }
 
-function commandResult(run, file, args, options) {
+function commandResult(run, file, args, options, secrets) {
   return new Promise((resolve, reject) => {
     let settled = false;
     const done = (error, stdout = "", stderr = "") => {
       if (settled) return;
       settled = true;
       if (error) {
-        error.stdout = stdout;
-        error.stderr = stderr;
+        error.message = redact(error.message, secrets);
+        error.stdout = redact(stdout, secrets);
+        error.stderr = redact(stderr, secrets);
         reject(error);
-      } else {
-        resolve({ stdout, stderr });
+        return;
       }
+      resolve({ stdout: redact(stdout, secrets), stderr: redact(stderr, secrets) });
     };
 
     try {
@@ -110,7 +125,7 @@ function createFakeSonar(config) {
 
   return {
     async searchIssues(projectKey) {
-      return [...await sourceIssues(projectKey)];
+      return [...(await sourceIssues(projectKey))];
     },
 
     async qualityGate() {
@@ -144,6 +159,7 @@ function groupIntoItems(issues, max) {
   const groups = new Map();
   for (const issue of issues) {
     const file = issueFile(issue);
+    if (isTestPath(file)) continue;
     const key = `${issue.rule}\u0000${file}`;
     const group = groups.get(key) ?? { rule: issue.rule, file, issues: [] };
     group.issues.push(issue);
@@ -162,11 +178,16 @@ function groupIntoItems(issues, max) {
         severity: highestSeverity(itemIssues)
       };
     })
-    .sort((left, right) => right.issues.length - left.issues.length
-      || left.rule.localeCompare(right.rule) || left.file.localeCompare(right.file));
+    .sort(
+      (left, right) =>
+        right.issues.length - left.issues.length ||
+        left.rule.localeCompare(right.rule) ||
+        left.file.localeCompare(right.file)
+    );
 }
 
 function compareIssues(baseline, candidate, item) {
+  const candidateIssues = candidate.filter((issue) => !isTestPath(issueFile(issue)));
   const targetCounts = new Map();
   for (const issue of item.issues) {
     const identity = issueIdentity(issue);
@@ -174,7 +195,7 @@ function compareIssues(baseline, candidate, item) {
   }
 
   const remaining = [];
-  for (const issue of candidate) {
+  for (const issue of candidateIssues) {
     const identity = issueIdentity(issue);
     const count = targetCounts.get(identity) ?? 0;
     if (count > 0) {
@@ -189,7 +210,7 @@ function compareIssues(baseline, candidate, item) {
     baselineCounts.set(identity, (baselineCounts.get(identity) ?? 0) + 1);
   }
   const introduced = [];
-  for (const issue of candidate) {
+  for (const issue of candidateIssues) {
     const identity = issueIdentity(issue);
     const count = baselineCounts.get(identity) ?? 0;
     if (count > 0) baselineCounts.set(identity, count - 1);
@@ -213,6 +234,7 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
   const host = String(config.sonarHostUrl);
   const token = String(config.sonarToken ?? "");
   const rules = new Map();
+  const secrets = outputSecrets(config);
 
   async function request(pathname, query) {
     const response = await fetchImpl(apiUrl(host, pathname, query), {
@@ -262,17 +284,24 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
 
   async function scan({ dir, projectKey, branch }) {
     const args = [
-      "--yes",
-      "@sonar/scan",
       `-Dsonar.host.url=${host}`,
-      `-Dsonar.token=${token}`,
       `-Dsonar.projectKey=${projectKey}`,
       `-Dsonar.sources=${config.sonarSources ?? "src"}`,
       "-Dsonar.scm.disabled=true"
     ];
     if (config.sonarMode === "cloud" && branch) args.push(`-Dsonar.branch.name=${branch}`);
     if (config.sonarOrganization) args.push(`-Dsonar.organization=${config.sonarOrganization}`);
-    await commandResult(run, "npx", args, { cwd: dir });
+    await commandResult(
+      run,
+      process.execPath,
+      [scannerScript(), ...args],
+      {
+        cwd: dir,
+        env: { ...process.env, SONAR_TOKEN: token },
+        timeout: SCAN_TIMEOUT_MS
+      },
+      secrets
+    );
 
     const taskId = await readTaskId(dir);
     const started = Date.now();
@@ -284,7 +313,7 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
       if (Date.now() - started >= SCAN_TIMEOUT_MS) {
         throw new Error(`Timed out waiting for Sonar compute task ${taskId}.`);
       }
-      await wait(Number(config.sonarPollMs ?? 1000));
+      await wait(Number(config.sonarPollMs ?? POLL_INTERVAL_MS));
     } while (true);
   }
 

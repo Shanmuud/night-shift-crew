@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { platform } from "node:os";
 import { spawn } from "node:child_process";
+import { outputSecrets, redact } from "./redact.mjs";
 
 function emptySummary() {
   return {
@@ -35,7 +36,10 @@ function filesFromOutput(output) {
 function answerFromOutput(output) {
   const lines = output.split(/\r?\n/);
   const end = lines.findIndex((line) => /^(tool:|tirion:)/i.test(line));
-  return lines.slice(0, end === -1 ? lines.length : end).join("\n").trim();
+  return lines
+    .slice(0, end === -1 ? lines.length : end)
+    .join("\n")
+    .trim();
 }
 
 function shellDisplay(value) {
@@ -51,9 +55,10 @@ function isInside(directory, file) {
   return relativePath && !relativePath.startsWith("..") && !relativePath.includes(":");
 }
 
-async function writeTranscript(file, brief, command, output) {
+async function writeTranscript(file, brief, command, output, secrets) {
   await mkdir(resolve(file, ".."), { recursive: true });
-  await writeFile(file, `Brief:\n${brief}\n\nCommand:\n${command}\n\n${output}`, "utf8");
+  const contents = `Brief:\n${brief}\n\nCommand:\n${command}\n\n${output}`;
+  await writeFile(file, redact(contents, secrets), "utf8");
 }
 
 async function logEvent(log, event, message, data) {
@@ -94,8 +99,12 @@ function runProcess(binary, args, options, timeoutMs) {
 
     child.stdout?.setEncoding("utf8");
     child.stderr?.setEncoding("utf8");
-    child.stdout?.on("data", (chunk) => { stdout += chunk; });
-    child.stderr?.on("data", (chunk) => { stderr += chunk; });
+    child.stdout?.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr?.on("data", (chunk) => {
+      stderr += chunk;
+    });
     child.on("error", (error) => {
       stderr += `${stderr ? "\n" : ""}${error.message}`;
       settle(null);
@@ -108,7 +117,7 @@ function runProcess(binary, args, options, timeoutMs) {
   });
 }
 
-async function fakeTirion({ dir, briefFile, transcriptFile, command }) {
+async function fakeTirion({ dir, briefFile, transcriptFile, command, secrets }) {
   const [brief, fixture] = await Promise.all([
     readFile(briefFile, "utf8"),
     readFile(`${briefFile}.json`, "utf8").then(JSON.parse)
@@ -127,7 +136,7 @@ async function fakeTirion({ dir, briefFile, transcriptFile, command }) {
   }
   if (changed) await writeFile(target, source.join("\n"), "utf8");
   const answer = `Fake Tirion fixed ${fixture.file}.`;
-  await writeTranscript(transcriptFile, brief, command, `fake Tirion: ${answer}\n`);
+  await writeTranscript(transcriptFile, brief, command, `fake Tirion: ${answer}\n`, secrets);
   return {
     exitCode: 0,
     timedOut: false,
@@ -167,12 +176,13 @@ export function parseTirionOutput(output) {
  */
 export async function runTirion({ config, dir, briefFile, transcriptFile, log }) {
   const args = ["-C", dir, "--prompt", `@${briefFile}`, "--access", "workspace"];
+  const secrets = outputSecrets(config);
   if (config.tirionModel) args.push("--build-base-model", config.tirionModel);
   const command = commandDisplay(config.tirionBin, args);
   await logEvent(log, "tirion.start", "Starting Tirion.", { command });
 
   if (config.fakeTirion) {
-    const result = await fakeTirion({ dir, briefFile, transcriptFile, command });
+    const result = await fakeTirion({ dir, briefFile, transcriptFile, command, secrets });
     await logEvent(log, "tirion.done", "Tirion completed.", result);
     return result;
   }
@@ -186,8 +196,15 @@ export async function runTirion({ config, dir, briefFile, transcriptFile, log })
     { cwd: dir, shell: false, windowsHide: true },
     timeoutMs
   );
-  const output = processResult.stdout;
-  await writeTranscript(transcriptFile, brief, command, `stdout:\n${output}\n\nstderr:\n${processResult.stderr}\n`);
+  const output = redact(processResult.stdout, secrets);
+  const stderr = redact(processResult.stderr, secrets);
+  await writeTranscript(
+    transcriptFile,
+    brief,
+    command,
+    `stdout:\n${output}\n\nstderr:\n${stderr}\n`,
+    secrets
+  );
   const parsed = parseTirionOutput(output);
   const result = { ...parsed, exitCode: processResult.exitCode, timedOut: processResult.timedOut };
   await logEvent(log, "tirion.done", "Tirion finished.", result);

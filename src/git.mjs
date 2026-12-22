@@ -51,7 +51,9 @@ function exclusionPathspecs() {
 
 function escapedExpression(value) {
   const specialCharacters = new Set(["\\", "^", "$", ".", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|"]);
-  return [...value].map((character) => (specialCharacters.has(character) ? `\\${character}` : character)).join("");
+  return [...value]
+    .map((character) => (specialCharacters.has(character) ? `\\${character}` : character))
+    .join("");
 }
 
 function numberFromNumstat(value) {

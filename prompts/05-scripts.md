@@ -88,3 +88,10 @@ Then run `node scripts/pull-the-plug.mjs --fake` once for real and fix whatever 
 passes. Paste its final table in your answer.
 
 Keep the code clean for SonarQube. Finish by listing files, the test result and the plug-test table.
+
+House rules (from review of earlier phases): write normal multi-line code with one statement per
+line, formatted with `npm run format` (Prettier) before you finish. No function is longer than
+about 40 lines or has a cognitive complexity over 15. Never put a secret on a command line or in a
+log; pass secrets through the environment and use `src/redact.mjs` on any output you log. On Windows,
+spawn Node scripts with `process.execPath`, and run configured command strings with `shell: true`.
+If `npm` is blocked in your shell, use `npm.cmd`.

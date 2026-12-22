@@ -90,7 +90,10 @@ export function createLedger({ file }) {
       const queued = (await this.all()).filter((entry) => entry.status === "queued");
       return queued.sort((left, right) => {
         const priorityDifference = (Number(right.priority) || 0) - (Number(left.priority) || 0);
-        return priorityDifference || String(left.queuedAt ?? left.createdAt).localeCompare(String(right.queuedAt ?? right.createdAt));
+        return (
+          priorityDifference ||
+          String(left.queuedAt ?? left.createdAt).localeCompare(String(right.queuedAt ?? right.createdAt))
+        );
       })[0];
     },
 
@@ -114,6 +117,9 @@ export function createLedger({ file }) {
 export function slugFor(issue) {
   const fileName = (issue.component ?? issue.file ?? "").split(/[\\/]/).at(-1);
   const source = [issue.key, issue.rule, fileName].filter(Boolean).join("-").toLowerCase();
-  const slug = source.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  const slug = source
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
   return slug || "issue";
 }

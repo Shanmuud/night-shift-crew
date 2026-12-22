@@ -81,3 +81,21 @@ Run `npm test` until all pass.
 
 Keep the code clean for SonarQube (cognitive complexity per function under 15, no duplication).
 Do not build the scripts yet. Finish by listing files and the test result.
+
+House rules (from review of earlier phases): write normal multi-line code with one statement per
+line, formatted with `npm run format` (Prettier) before you finish. No function is longer than
+about 40 lines or has a cognitive complexity over 15. Never put a secret on a command line or in a
+log; pass secrets through the environment and use `src/redact.mjs` on any output you log. On Windows,
+spawn Node scripts with `process.execPath`, and run configured command strings with `shell: true`.
+If `npm` is blocked in your shell, use `npm.cmd`.
+
+Also fix these in `src/workflows/fix-issue.mjs` (found in review):
+- `decide` saves the Gatekeeper verdict in the ledger as `gate`. Save it as `gatekeeper`
+  (`{ verdict, note }`), and save the SonarQube result as `sonar`
+  (`{ targetGone, introduced, remaining, gateStatus }`), so the report can show both.
+- The worktree effect key is `<slug>:worktree` for every attempt, but `decide` removes the worktree.
+  A retried item would then skip creating it. Make the key `<slug>:worktree:<attempt>` (and do the
+  same for `cleanup`).
+- The Gatekeeper input is unlabeled text. Give it Markdown sections: `## Brief`, `## Diff`,
+  `## Tests` (passed, plus the output tail), `## Diff guard`, `## SonarQube` (target gone,
+  introduced issues, gate status).

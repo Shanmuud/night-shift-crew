@@ -12,7 +12,8 @@
     "report": "node --env-file-if-exists=.env src/cli.mjs report",
     "status": "node --env-file-if-exists=.env src/cli.mjs status",
     "plug": "node --env-file-if-exists=.env scripts/pull-the-plug.mjs",
-    "judge": "node --env-file-if-exists=.env scripts/judge-check.mjs"
+    "judge": "node --env-file-if-exists=.env scripts/judge-check.mjs",
+    "format": "prettier --write src scripts test"
   },
   "dependencies": {
     "@future-agi/omega-core": "latest",
@@ -20,6 +21,7 @@
     "@future-agi/omega-sdk": "latest"
   },
   "devDependencies": {
-    "@sonar/scan": "latest"
+    "@sonar/scan": "latest",
+    "prettier": "^3.10.3"
   }
 }

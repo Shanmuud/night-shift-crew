@@ -13,7 +13,16 @@ test("logger writes machine and human shift logs", async () => {
 
   const directory = join(runsDir, "2026-01-01-0101");
   assert.deepEqual(await readJsonl(join(directory, "log.jsonl")), [
-    { ts: (await readJsonl(join(directory, "log.jsonl")))[0].ts, agent: "scout", event: "issue.found", message: "Found an issue", key: "A-1" }
+    {
+      ts: (await readJsonl(join(directory, "log.jsonl")))[0].ts,
+      agent: "scout",
+      event: "issue.found",
+      message: "Found an issue",
+      key: "A-1"
+    }
   ]);
-  assert.match(await readFile(join(directory, "log.md"), "utf8"), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \[scout\] Found an issue\n$/);
+  assert.match(
+    await readFile(join(directory, "log.md"), "utf8"),
+    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \[scout\] Found an issue\n$/
+  );
 });
