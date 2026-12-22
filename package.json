@@ -1,0 +1,25 @@
+{
+  "name": "nightshift-crew",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "shift": "node --env-file-if-exists=.env src/cli.mjs shift",
+    "report": "node --env-file-if-exists=.env src/cli.mjs report",
+    "status": "node --env-file-if-exists=.env src/cli.mjs status",
+    "plug": "node --env-file-if-exists=.env scripts/pull-the-plug.mjs",
+    "judge": "node --env-file-if-exists=.env scripts/judge-check.mjs"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "latest",
+    "@future-agi/omega-memory": "latest",
+    "@future-agi/omega-sdk": "latest"
+  },
+  "devDependencies": {
+    "@sonar/scan": "latest"
+  }
+}

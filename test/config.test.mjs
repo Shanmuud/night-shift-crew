@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { isAbsolute } from "node:path";
+import { loadConfig, requireSecret } from "../src/config.mjs";
+
+test("loadConfig applies defaults, types values, and resolves paths", () => {
+  const config = loadConfig({
+    SHIFT_HOURS: "7.5",
+    GITHUB_ENABLED: "true",
+    FAKE_TIRION: "0",
+    FAKE_SONAR: "1"
+  });
+
+  assert.equal(config.shiftHours, 7.5);
+  assert.equal(config.githubEnabled, true);
+  assert.equal(config.fakeTirion, false);
+  assert.equal(config.fakeSonar, true);
+  assert.equal(isAbsolute(config.runsDir), true);
+  assert.equal(Object.isFrozen(config), true);
+});
+
+test("loadConfig names invalid variables and defers secret validation", () => {
+  assert.throws(() => loadConfig({ MAX_ISSUES: "many" }), /MAX_ISSUES/);
+  assert.throws(() => loadConfig({ GITHUB_ENABLED: "yes" }), /GITHUB_ENABLED/);
+  assert.throws(() => loadConfig({ SONAR_MODE: "remote" }), /SONAR_MODE/);
+  assert.throws(() => requireSecret(loadConfig({}), "OPENAI_API_KEY"), /OPENAI_API_KEY/);
+  assert.equal(requireSecret({ sonarToken: "token" }, "SONAR_TOKEN"), "token");
+});
