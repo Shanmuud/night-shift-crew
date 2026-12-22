@@ -33,12 +33,18 @@ const testPath = /(^|\/)(test|tests|spec|fixture|fixtures)(\/|$)|\.(test|spec)\.
 const identifier = /[A-Za-z_$][\w$]*/;
 
 function exportedNames(source, issueLines) {
+  const rows = source.split(/\r?\n/);
   const names = new Set();
   for (const line of issueLines) {
-    const declaration = source.split(/\r?\n/)[line - 1] ?? "";
-    const match = declaration.match(/\bexport\s+var\s+(.+)/);
-    if (!match) continue;
-    for (const part of match[1].replace(/;.*/, "").split(",")) {
+    const declaration = rows[line - 1] ?? "";
+    const match = declaration.match(
+      new RegExp(`^\\s*(?:export\\s+)?(?:var\\s+)?(${identifier.source})\\s*=(?!=)`)
+    );
+    if (match) names.add(match[1]);
+
+    const exportedVariables = declaration.match(/\bexport\s+var\s+(.+)/);
+    if (!exportedVariables) continue;
+    for (const part of exportedVariables[1].replace(/;.*/, "").split(",")) {
       const name = part.trim().match(new RegExp(`^(${identifier.source})\\b`))?.[1];
       if (name) names.add(name);
     }
@@ -77,7 +83,7 @@ export async function candidateFacts(repo, item) {
     try {
       source = await readFile(join(repo, item.file), "utf8");
     } catch {
-      return { exportedNames: [] };
+      return { exportedNames: [], namesUnknown: true };
     }
     const names = exportedNames(source, issueLines);
     const files = await sourceFiles(join(repo, "src"));
@@ -99,7 +105,8 @@ export async function candidateFacts(repo, item) {
           }
           return { name, reassigned: examples.length > 0, examples };
         })
-      )
+      ),
+      ...(names.length === 0 ? { namesUnknown: true } : {})
     };
   }
   if (/(:|^)S7773$/i.test(item.rule)) {

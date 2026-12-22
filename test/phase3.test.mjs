@@ -133,6 +133,31 @@ test("Scout facts identify S6861 assignments and Number replacement semantics", 
     { name: "stable", reassigned: false, examples: [] },
     { name: "mutable", reassigned: true, examples: ["src/exports.js:2"] }
   ]);
+  await writeFile(
+    join(ctx.config.targetRepo, "src", "weekdays.js"),
+    "var defaultLocaleWeekdays =\n  'Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday'.split('_'),\n  defaultLocaleWeekdaysShort = 'Sun_Mon_Tue_Wed_Fri_Sat'.split('_'),\n  defaultWeekdaysRegex = matchWord;\ndefaultWeekdaysRegex = /weekday/;\n",
+    "utf8"
+  );
+  const weekdays = await candidateFacts(ctx.config.targetRepo, {
+    rule: "javascript:S6861",
+    file: "src/weekdays.js",
+    issues: [{ line: 1 }, { line: 3 }, { line: 4 }]
+  });
+  assert.deepEqual(weekdays.exportedNames, [
+    { name: "defaultLocaleWeekdays", reassigned: false, examples: [] },
+    { name: "defaultLocaleWeekdaysShort", reassigned: false, examples: [] },
+    {
+      name: "defaultWeekdaysRegex",
+      reassigned: true,
+      examples: ["src/weekdays.js:5"]
+    }
+  ]);
+  const unknown = await candidateFacts(ctx.config.targetRepo, {
+    rule: "javascript:S6861",
+    file: "src/weekdays.js",
+    issues: [{ line: 2 }]
+  });
+  assert.deepEqual(unknown, { exportedNames: [], namesUnknown: true });
   const parseIntFacts = await candidateFacts(ctx.config.targetRepo, {
     rule: "javascript:S7773",
     file: "src/exports.js",
