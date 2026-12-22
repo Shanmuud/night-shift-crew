@@ -33,22 +33,22 @@ OK, and the Gatekeeper agent approves. The crew never merges.
 14 fixes ready, clearing 26 Sonar issues. All 14 have the target issue gone, 0 issues introduced and
 the gate OK:
 
-| File | Rule | Issues | Scout | Gone in rescan | Introduced | Gate | Branch | Tirion session |
-|---|---|---|---|---|---|---|---|---|
-| `src/lib/create/from-string.js` | `javascript:S7773` | 6 | safe | yes | 0 | OK | `ready/javascript-s7773-src-lib-create-from-string.js` | `sess_4044c9b8e470e240` |
-| `src/lib/units/day-of-week.js` | `javascript:S6861` | 3 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-units-day-of-week.js` | `sess_dcd9a576e9d97d97` |
-| `src/lib/format/format.js` | `javascript:S6861` | 2 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-format-format.js` | `sess_4dd0d18db514c3e5` |
-| `src/lib/locale/ordinal.js` | `javascript:S6861` | 2 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-locale-ordinal.js` | `sess_b429a1658b1ab758` |
-| `src/lib/duration/get.js` | `javascript:S7773` | 2 | safe | yes | 0 | OK | `ready/javascript-s7773-src-lib-duration-get.js` | `sess_c3566dcee0b90942` |
-| `src/lib/moment/constructor.js` | `javascript:S7773` | 2 | safe | yes | 0 | OK | `ready/javascript-s7773-src-lib-moment-constructor.js` | `sess_e59bd68ab79b492b` |
-| `src/lib/moment/diff.js` | `javascript:S7773` | 2 | safe | yes | 0 | OK | `ready/javascript-s7773-src-lib-moment-diff.js` | `sess_f599407e50428c96` |
-| `src/lib/locale/base-config.js` | `javascript:S6861` | 1 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-locale-base-config.js` | `sess_3596299d237fd58e` |
-| `src/lib/locale/calendar.js` | `javascript:S6861` | 1 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-locale-calendar.js` | `sess_a8be01976de1cdf5` |
-| `src/lib/locale/formats.js` | `javascript:S6861` | 1 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-locale-formats.js` | `sess_55c5367a343033f8` |
-| `src/lib/locale/relative.js` | `javascript:S6861` | 1 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-locale-relative.js` | `sess_108c25ebfc1e3106` |
-| `src/lib/units/day-of-month.js` | `javascript:S6861` | 1 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-units-day-of-month.js` | `sess_966eb2e3568082a3` |
-| `src/lib/units/hour.js` | `javascript:S6861` | 1 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-units-hour.js` | `sess_ef4918b48b5ca391` |
-| `src/lib/units/minute.js` | `javascript:S6861` | 1 | safe | yes | 0 | OK | `ready/javascript-s6861-src-lib-units-minute.js` | `sess_4c845bf70c47bc85` |
+| File                            | Rule               | Issues | Scout | Gone in rescan | Introduced | Gate | Branch                                                 | Tirion session          |
+| ------------------------------- | ------------------ | ------ | ----- | -------------- | ---------- | ---- | ------------------------------------------------------ | ----------------------- |
+| `src/lib/create/from-string.js` | `javascript:S7773` | 6      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-from-string.js` | `sess_4044c9b8e470e240` |
+| `src/lib/units/day-of-week.js`  | `javascript:S6861` | 3      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-day-of-week.js`  | `sess_dcd9a576e9d97d97` |
+| `src/lib/format/format.js`      | `javascript:S6861` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-format-format.js`      | `sess_4dd0d18db514c3e5` |
+| `src/lib/locale/ordinal.js`     | `javascript:S6861` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-ordinal.js`     | `sess_b429a1658b1ab758` |
+| `src/lib/duration/get.js`       | `javascript:S7773` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-duration-get.js`       | `sess_c3566dcee0b90942` |
+| `src/lib/moment/constructor.js` | `javascript:S7773` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-moment-constructor.js` | `sess_e59bd68ab79b492b` |
+| `src/lib/moment/diff.js`        | `javascript:S7773` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-moment-diff.js`        | `sess_f599407e50428c96` |
+| `src/lib/locale/base-config.js` | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-base-config.js` | `sess_3596299d237fd58e` |
+| `src/lib/locale/calendar.js`    | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-calendar.js`    | `sess_a8be01976de1cdf5` |
+| `src/lib/locale/formats.js`     | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-formats.js`     | `sess_55c5367a343033f8` |
+| `src/lib/locale/relative.js`    | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-relative.js`    | `sess_108c25ebfc1e3106` |
+| `src/lib/units/day-of-month.js` | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-day-of-month.js` | `sess_966eb2e3568082a3` |
+| `src/lib/units/hour.js`         | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-hour.js`         | `sess_ef4918b48b5ca391` |
+| `src/lib/units/minute.js`       | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-minute.js`       | `sess_4c845bf70c47bc85` |
 
 ### Example: `javascript:S7773` in `src/lib/create/from-string.js` (6 issues)
 
@@ -114,14 +114,14 @@ restart cannot load untested code.
 Scan of `sonar-manual` with coverage (project `nightshift-crew-check`, 2026-12-22 22:35 IST):
 **0 open issues, 0 security hotspots, gate OK** (new-code coverage 88.9%), `npm test` 53/53.
 
-| Rule | Where | Count | Fixed by | Evidence |
-|---|---|---|---|---|
-| `javascript:S2189` BLOCKER | `src/shift.mjs:207` | 1 | Tirion, prompt 07 | gone in rescan |
-| `javascript:S5850` | `scout-sweep.mjs` ×2, `sonar.mjs`, `fix-issue.mjs` | 4 | Tirion, prompts 07/07b | gone in rescan |
-| `javascript:S8786` | `src/workflows/fix-issue.mjs:28` | 1 | **the crew, unattended** (self-shift) | its own gate: target gone, 0 new, OK |
-| `javascript:S8786` | gatekeeper, scout, ledger, sonar ×2, tirion ×2 | 9 | Tirion, prompt 09 | gone in rescan |
-| `javascript:S4036` | `config.mjs`, `command.mjs`, `tirion.mjs` | 3 | Tirion, prompt 09 | gone in rescan |
-| `javascript:S2310` | `src/text.mjs` ×2 | 2 (added by 09) | Tirion, prompt 09b | gone in rescan |
+| Rule                       | Where                                              | Count           | Fixed by                              | Evidence                             |
+| -------------------------- | -------------------------------------------------- | --------------- | ------------------------------------- | ------------------------------------ |
+| `javascript:S2189` BLOCKER | `src/shift.mjs:207`                                | 1               | Tirion, prompt 07                     | gone in rescan                       |
+| `javascript:S5850`         | `scout-sweep.mjs` ×2, `sonar.mjs`, `fix-issue.mjs` | 4               | Tirion, prompts 07/07b                | gone in rescan                       |
+| `javascript:S8786`         | `src/workflows/fix-issue.mjs:28`                   | 1               | **the crew, unattended** (self-shift) | its own gate: target gone, 0 new, OK |
+| `javascript:S8786`         | gatekeeper, scout, ledger, sonar ×2, tirion ×2     | 9               | Tirion, prompt 09                     | gone in rescan                       |
+| `javascript:S4036`         | `config.mjs`, `command.mjs`, `tirion.mjs`          | 3               | Tirion, prompt 09                     | gone in rescan                       |
+| `javascript:S2310`         | `src/text.mjs` ×2                                  | 2 (added by 09) | Tirion, prompt 09b                    | gone in rescan                       |
 
 ### The crew on its own code
 
