@@ -23,11 +23,19 @@ import { runTirion } from "../tirion.mjs";
 import { runOrResume } from "./runner.mjs";
 
 const exec = promisify(execFile);
-const stripHtml = (text) =>
-  String(text ?? "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+const stripHtml = (text) => {
+  const input = String(text ?? "");
+  const parts = [];
+  let cursor = 0;
+  let opening;
+  while ((opening = input.indexOf("<", cursor)) !== -1) {
+    const closing = input.indexOf(">", opening + 1);
+    if (closing === -1) break;
+    parts.push(input.slice(cursor, opening), " ");
+    cursor = closing + 1;
+  }
+  return parts.join("").concat(input.slice(cursor)).replace(/\s+/g, " ").trim();
+};
 const lineOf = (issue) => issue.textRange?.startLine ?? issue.line ?? 1;
 
 export function worktreeName(slug) {
