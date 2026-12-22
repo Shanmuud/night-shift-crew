@@ -22,6 +22,19 @@ test("ledger persists issues, orders queued work, and counts statuses", async ()
   assert.equal((await ledger.get("low")).status, "queued");
 });
 
+test("ledger permits transient retry transitions", async () => {
+  const ledger = await newLedger();
+  await ledger.upsert("issue", { status: "queued" });
+  await ledger.setStatus("issue", "in_progress");
+  await ledger.setStatus("issue", "queued");
+  await ledger.setStatus("issue", "in_progress");
+  await ledger.setStatus("issue", "rejected");
+  await ledger.setStatus("issue", "queued");
+  await ledger.setStatus("issue", "in_progress");
+  await ledger.setStatus("issue", "failed");
+  assert.equal((await ledger.setStatus("issue", "queued")).status, "queued");
+});
+
 test("ledger rejects illegal transitions and makes safe slugs", async () => {
   const ledger = await newLedger();
   await ledger.upsert("issue", {});

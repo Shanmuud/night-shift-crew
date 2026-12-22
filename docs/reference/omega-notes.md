@@ -70,3 +70,20 @@ inputs. A tool returns an object, and an agent returns text in `content`.
   ```
 - The upstream reference recipes are `examples/cookbook/39-crash-safe-workflow`,
   `41-nightly-scheduled-agent` and `52-supervise-cli-subagents` in github.com/future-agi/omega.
+
+## Long-term memory across shifts (@future-agi/omega-memory)
+
+This snippet was checked against 1.9.0:
+
+```js
+import { FileMemoryStore, createMemoryRecord } from "@future-agi/omega-memory";
+const store = new FileMemoryStore("runs/crew-memory.json", { encryption: false });
+await store.put(createMemoryRecord({
+  scope: "workspace", workspaceId: "nightshift",
+  content: "Rule javascript:S7773 in src/lib/utils/is-number.js was rejected: 4 tests failed because Number.isFinite does not coerce strings.",
+  tags: ["lesson", "javascript:S7773"], importance: 0.7
+}));
+const hits = await store.search({ text: "S7773 Number.isFinite", scopes: ["workspace"], workspaceId: "nightshift" });
+// hits = [{ record: { content, tags, importance, id, ... }, ...score fields }]
+const all = await store.list("workspace");
+```

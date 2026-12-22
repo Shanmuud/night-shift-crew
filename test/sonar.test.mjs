@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { writeFile, mkdir, mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { createSonar } from "../src/sonar.mjs";
+
+const issue = (overrides = {}) => ({
+  key: "issue-1",
+  rule: "javascript:S1",
+  severity: "MAJOR",
+  component: "project:src/lib/example.js",
+  line: 4,
+  message: "Use a clearer name.",
+  effort: "10min",
+  type: "CODE_SMELL",
+  ...overrides
+});
+
+test("Sonar client pages issues, queries gates, and caches rules", async () => {
+  const requests = [];
+  const fetchImpl = async (url) => {
+    requests.push(url);
+    if (url.pathname.endsWith("issues/search")) {
+      const page = url.searchParams.get("p");
+      return { json: async () => page === "1" ? { total: 2, issues: [issue()] } : { total: 2, issues: [issue({ key: "issue-2" })] } };
+    }
+    if (url.pathname.endsWith("project_status")) return { json: async () => ({ projectStatus: { status: "OK", conditions: [] } }) };
+    return { json: async () => ({ rule: { name: "Rule name", htmlDesc: "Description" } }) };
+  };
+  const sonar = createSonar({ sonarHostUrl: "http://sonar.test", sonarToken: "token", sonarMode: "cloud" }, { fetchImpl });
+
+  assert.equal((await sonar.searchIssues("project")).length, 2);
+  assert.deepEqual(await sonar.qualityGate("project", "feature"), { status: "OK", conditions: [] });
+  assert.equal((await sonar.ruleInfo("javascript:S1")).name, "Rule name");
+  await sonar.ruleInfo("javascript:S1");
+
+  assert.equal(requests.filter((url) => url.pathname.endsWith("rules/show")).length, 1);
+  const issueRequest = requests.find((url) => url.pathname.endsWith("issues/search"));
+  assert.equal(issueRequest.searchParams.get("types"), "CODE_SMELL,BUG");
+  assert.match(requests.find((url) => url.pathname.endsWith("project_status")).toString(), /branch=feature/);
+});
+
+test("groupIntoItems caps groups and compares issue multisets without line numbers", () => {
+  const sonar = createSonar({ fakeSonar: true });
+  const first = issue();
+  const moved = issue({ key: "issue-2", line: 20, textRange: { startLine: 20 } });
+  const other = issue({ key: "issue-3", rule: "javascript:S2", component: "project:src/other.js", effort: "1h" });
+  const [group] = sonar.groupIntoItems([first, moved, other], 2);
+
+  assert.equal(group.file, "src/lib/example.js");
+  assert.equal(group.issues.length, 2);
+  assert.equal(group.effortMin, 20);
+  assert.match(group.slug, /^[a-z0-9._-]+$/);
+  const unchanged = sonar.compareIssues([first], [moved], { issues: [first] });
+  assert.equal(unchanged.targetGone, false);
+  assert.equal(unchanged.introduced.length, 0);
+  const fixed = sonar.compareIssues([first], [issue({ key: "issue-4", message: "A new problem." })], { issues: [first] });
+  assert.equal(fixed.targetGone, true);
+  assert.equal(fixed.introduced.length, 1);
+});
+
+test("scan runs the scanner and waits for its compute task", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "nightshift-sonar-scan-"));
+  await mkdir(join(directory, ".scannerwork"));
+  await writeFile(join(directory, ".scannerwork", "report-task.txt"), "ceTaskId=task-123\n", "utf8");
+  const commands = [];
+  const sonar = createSonar({
+    sonarHostUrl: "http://sonar.test",
+    sonarToken: "token",
+    sonarMode: "cloud",
+    sonarSources: "lib"
+  }, {
+    fetchImpl: async () => ({ json: async () => ({ task: { status: "SUCCESS" } }) }),
+    run: (file, args, options, callback) => {
+      commands.push({ file, args, options });
+      callback(null, "", "");
+    }
+  });
+
+  assert.deepEqual(await sonar.scan({ dir: directory, projectKey: "candidate", branch: "work" }), { taskId: "task-123", status: "SUCCESS" });
+  assert.equal(commands[0].file, "npx");
+  assert.ok(commands[0].args.includes("-Dsonar.sources=lib"));
+  assert.ok(commands[0].args.includes("-Dsonar.branch.name=work"));
+  assert.deepEqual(commands[0].options, { cwd: directory });
+});
+
+test("fake Sonar removes issues whose source line is marked fixed", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "nightshift-sonar-"));
+  const issuesFile = join(directory, "issues.json");
+  const sourceFile = join(directory, "src", "lib", "example.js");
+  await mkdir(join(directory, "src", "lib"), { recursive: true });
+  await writeFile(sourceFile, "one\ntwo\nthree\nconst value = 1; // nightshift-fixed\n", "utf8");
+  await writeFile(issuesFile, JSON.stringify([issue()]), "utf8");
+  const sonar = createSonar({ fakeSonar: true, fakeSonarIssues: issuesFile });
+
+  assert.equal((await sonar.searchIssues("project")).length, 1);
+  assert.deepEqual(await sonar.scan({ dir: directory, projectKey: "project-candidate" }), { taskId: "fake", status: "SUCCESS" });
+  assert.deepEqual(await sonar.searchIssues("project-candidate"), []);
+  assert.deepEqual(await sonar.qualityGate("project-candidate"), { status: "OK", conditions: [] });
+});

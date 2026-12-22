@@ -15,6 +15,9 @@ test("loadConfig applies defaults, types values, and resolves paths", () => {
   assert.equal(config.githubEnabled, true);
   assert.equal(config.fakeTirion, false);
   assert.equal(config.fakeSonar, true);
+  assert.equal(config.targetTestCmd, "npx grunt test:node");
+  assert.equal(config.sonarSources, "src");
+  assert.equal(config.maxIssuesPerItem, 10);
   assert.equal(isAbsolute(config.runsDir), true);
   assert.equal(Object.isFrozen(config), true);
 });

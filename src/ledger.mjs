@@ -4,11 +4,11 @@ const STATUSES = ["discovered", "skipped", "queued", "in_progress", "ready", "re
 const TRANSITIONS = {
   discovered: new Set(["skipped", "queued"]),
   queued: new Set(["in_progress"]),
-  in_progress: new Set(["ready", "rejected", "failed"]),
+  in_progress: new Set(["queued", "ready", "rejected", "failed"]),
   skipped: new Set(),
   ready: new Set(),
-  rejected: new Set(),
-  failed: new Set()
+  rejected: new Set(["queued"]),
+  failed: new Set(["queued"])
 };
 
 function timestamp() {

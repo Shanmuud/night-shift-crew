@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.mjs",
     "shift": "node --env-file-if-exists=.env src/cli.mjs shift",
     "report": "node --env-file-if-exists=.env src/cli.mjs report",
     "status": "node --env-file-if-exists=.env src/cli.mjs status",
