@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { loadConfig } from "./config.mjs";
 import { createEffects } from "./effects.mjs";
 import { createLedger } from "./ledger.mjs";
@@ -78,7 +79,7 @@ export async function main(args = process.argv.slice(2), env = process.env) {
   process.exitCode = 2;
 }
 
-if (import.meta.url === new URL(process.argv[1], "file:").href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     console.error(error.message);
     process.exitCode = 1;

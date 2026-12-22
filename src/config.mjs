@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -10,7 +11,7 @@ const DEFAULTS = {
   TARGET_TEST_CMD: "npx grunt test:node",
   SONAR_SOURCES: "src",
   MAX_ISSUES_PER_ITEM: "10",
-  WORKTREES_DIR: "workspace/worktrees",
+  WORKTREES_DIR: process.platform === "win32" ? "C:\\nsw" : "workspace/worktrees",
   RUNS_DIR: "runs",
   SONAR_MODE: "local",
   SONAR_HOST_URL: "http://localhost:9000",
@@ -55,6 +56,23 @@ function pathFor(env, name) {
   return resolve(REPOSITORY_ROOT, valueFor(env, name));
 }
 
+function targetBaseFor(targetRepo, configuredBase) {
+  if (configuredBase) return configuredBase;
+  try {
+    const branch = execFileSync("git", ["-C", targetRepo, "branch", "--show-current"], {
+      encoding: "utf8"
+    }).trim();
+    if (branch) return branch;
+  } catch {
+    throw new Error(
+      `Unable to determine TARGET_BASE from target repository: ${targetRepo}. Set TARGET_BASE explicitly.`
+    );
+  }
+  throw new Error(
+    "TARGET_BASE is unset and the target repository HEAD is detached. Set TARGET_BASE explicitly."
+  );
+}
+
 /**
  * Read and validate Night Shift configuration from an environment-like object.
  * @param {NodeJS.ProcessEnv} [env=process.env] Environment values.
@@ -66,11 +84,12 @@ export function loadConfig(env = process.env) {
     throw new Error("Invalid SONAR_MODE: expected local or cloud.");
   }
 
+  const targetRepo = pathFor(env, "TARGET_REPO");
   return Object.freeze({
     openaiApiKey: env.OPENAI_API_KEY ?? "",
     model: valueFor(env, "NIGHTSHIFT_MODEL"),
-    targetRepo: pathFor(env, "TARGET_REPO"),
-    targetBase: valueFor(env, "TARGET_BASE"),
+    targetRepo,
+    targetBase: targetBaseFor(targetRepo, valueFor(env, "TARGET_BASE")),
     targetTestCmd: valueFor(env, "TARGET_TEST_CMD"),
     sonarSources: valueFor(env, "SONAR_SOURCES"),
     maxIssuesPerItem: numberFor(env, "MAX_ISSUES_PER_ITEM"),

@@ -54,7 +54,14 @@ export async function runScoutSweep(ctx, sweepNumber) {
           const reason = blocked(item, ctx.config.maxEffortMin);
           if (reason) {
             await ctx.ledger.upsert(item.slug, { ...item, status: "skipped", reason });
-            await ctx.log("scout", "item.skipped", reason, { slug: item.slug });
+            await ctx.log(
+              "scout",
+              "item.skipped",
+              `skipped ${item.slug} (${item.issues.length} issues): ${reason}`,
+              {
+                slug: item.slug
+              }
+            );
             continue;
           }
           item.ruleName = (await ctx.sonar.ruleInfo(item.rule)).name;
@@ -85,13 +92,20 @@ export async function runScoutSweep(ctx, sweepNumber) {
               priority: decision.priority,
               reason: decision.reason
             });
-            await ctx.log("scout", "item.queued", decision.reason, {
-              slug: item.slug,
-              priority: decision.priority
-            });
+            await ctx.log(
+              "scout",
+              "item.queued",
+              `safe ${item.slug} (${item.issues.length} issues): ${decision.reason}`,
+              { slug: item.slug, priority: decision.priority }
+            );
           } else {
             await ctx.ledger.setStatus(item.slug, "skipped", { reason: decision.reason });
-            await ctx.log("scout", "item.skipped", decision.reason, { slug: item.slug });
+            await ctx.log(
+              "scout",
+              "item.skipped",
+              `unsafe ${item.slug} (${item.issues.length} issues): ${decision.reason}`,
+              { slug: item.slug }
+            );
           }
         }
         return { decisions };

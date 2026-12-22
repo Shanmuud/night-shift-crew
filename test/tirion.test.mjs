@@ -14,6 +14,7 @@ test("Tirion output parser returns the answer and optional summary fields", () =
     toolCalls: 1,
     filesTouched: ["src/lib/x.js"],
     durationSec: 9,
+    outcome: "completed",
     answer: "Fixed the issue."
   });
   assert.deepEqual(parseTirionOutput("Just an answer."), {
@@ -22,8 +23,21 @@ test("Tirion output parser returns the answer and optional summary fields", () =
     toolCalls: null,
     filesTouched: [],
     durationSec: null,
+    outcome: "unknown",
     answer: "Just an answer."
   });
+});
+
+test("Tirion parser reads stderr metadata and marks incomplete runs", () => {
+  const parsed = parseTirionOutput(
+    "Fixed the issue.",
+    "tirion: session sess_start\ntool: apply_patch, src/lib/x.js\ntirion: incomplete after 1m 06s, 8 tool calls, 2 failed, 2 files, gpt-5.6-terra, $0.08, session sess_done"
+  );
+  assert.equal(parsed.outcome, "incomplete");
+  assert.equal(parsed.sessionId, "sess_done");
+  assert.equal(parsed.costUsd, 0.08);
+  assert.deepEqual(parsed.filesTouched, ["src/lib/x.js"]);
+  assert.equal(parsed.answer, "Fixed the issue.");
 });
 
 test("fake Tirion fixes declared lines and leaves a useful transcript", async () => {

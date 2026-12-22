@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
-import { runShift } from "../src/shift.mjs";
+import { runShift, workflowFailure } from "../src/shift.mjs";
 import { readJson, readJsonl } from "../src/store.mjs";
 
 const exec = promisify(execFileCallback);
@@ -67,6 +67,18 @@ async function fixture(t) {
     echo: false
   };
 }
+
+test("workflow failures identify and redact their failed step", () => {
+  const failure = workflowFailure(
+    {
+      status: "failed",
+      steps: [{ nodeId: "brief" }, { nodeId: "commit", error: "token secret-value failed" }]
+    },
+    { sonarToken: "secret-value" }
+  );
+  assert.deepEqual(failure.failedStep, { node: "commit", stepIndex: 2, stepTotal: 8 });
+  assert.match(failure.error, /\*\*\*/);
+});
 
 test("short shift writes a complete morning report", async (t) => {
   const config = await fixture(t);

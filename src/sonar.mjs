@@ -137,6 +137,8 @@ function createFakeSonar(config) {
     },
 
     async scan({ dir, projectKey }) {
+      const delayMs = Number(configValue(config, "fakeSonarDelayMs", "FAKE_SONAR_DELAY_MS") ?? 0);
+      if (delayMs > 0) await wait(delayMs);
       const issues = await issuesPromise;
       const remaining = [];
       for (const issue of issues) {

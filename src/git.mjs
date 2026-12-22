@@ -7,6 +7,10 @@ const execFile = promisify(execFileCallback);
 const PATCH_TEXT_LIMIT = 20_000;
 const EXCLUDED_PATHS = ["node_modules", "build", ".scannerwork"];
 
+function isExcludedPath(path) {
+  return path.split(/[\\/]/).some((part) => EXCLUDED_PATHS.includes(part));
+}
+
 async function runGit(cwd, args) {
   return execFile("git", args, { cwd, maxBuffer: 10 * 1024 * 1024 });
 }
@@ -38,15 +42,6 @@ async function worktreeBranch(dir) {
     if (error.code === 128) return null;
     throw error;
   }
-}
-
-function exclusionPathspecs() {
-  return EXCLUDED_PATHS.flatMap((path) => [
-    `:(exclude)${path}`,
-    `:(exclude)${path}/**`,
-    `:(exclude)**/${path}`,
-    `:(exclude)**/${path}/**`
-  ]);
 }
 
 function escapedExpression(value) {
@@ -140,7 +135,10 @@ export async function findCommitWithTrailer(dir, base, trailer, value) {
  * @returns {Promise<string | null>} New commit SHA, or null when unchanged.
  */
 export async function commitAll(dir, message) {
-  await runGit(dir, ["add", "--all", "--", ".", ...exclusionPathspecs()]);
+  await runGit(dir, ["add", "--all"]);
+  const { stdout } = await runGit(dir, ["diff", "--cached", "--name-only", "-z"]);
+  const excluded = stdout.split("\0").filter(isExcludedPath);
+  if (excluded.length) await runGit(dir, ["restore", "--staged", "--", ...excluded]);
   try {
     await runGit(dir, ["diff", "--cached", "--quiet"]);
     return null;

@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 import { runShellCommand, tailOutput } from "../command.mjs";
 import { outputSecrets, redact } from "../redact.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import * as Fixer from "../agents/fixer.mjs";
 import * as Gatekeeper from "../agents/gatekeeper.mjs";
@@ -28,6 +29,17 @@ const stripHtml = (text) =>
     .replace(/\s+/g, " ")
     .trim();
 const lineOf = (issue) => issue.textRange?.startLine ?? issue.line ?? 1;
+
+export function worktreeName(slug) {
+  return `w-${createHash("sha1").update(slug).digest("hex").slice(0, 8)}`;
+}
+
+function approvedBrief(brief, item) {
+  const header = `File: ${item.file}; Rule: ${item.rule}`;
+  const constraint =
+    "Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.";
+  return `${header}\n\n${brief}\n\n${constraint}`;
+}
 async function issueContext(ctx, item) {
   const info = await ctx.sonar.ruleInfo(item.rule);
   const rows = (await readFile(join(ctx.config.targetRepo, item.file), "utf8")).split(/\r?\n/);
@@ -70,7 +82,7 @@ async function testWorktree(command, cwd, config) {
 
 export async function runFixIssue(ctx, item) {
   const branch = `nightshift/${item.slug}`;
-  const worktree = join(ctx.config.worktreesDir, item.slug);
+  const worktree = join(ctx.config.worktreesDir, worktreeName(item.slug));
   const attempt = Number(item.attempt ?? 1);
   const tools = [
     tool({
@@ -97,8 +109,9 @@ export async function runFixIssue(ctx, item) {
         const existing = await findCommitWithTrailer(worktree, baseSha, "Nightshift-Issue", item.slug);
         if (existing) return { skipped: true, sha: existing };
         const briefFile = join(ctx.shiftDir, "briefs", `${item.slug}.md`);
+        const completeBrief = approvedBrief(brief, item);
         await mkdir(join(ctx.shiftDir, "briefs"), { recursive: true });
-        await writeFile(briefFile, brief, "utf8");
+        await writeFile(briefFile, completeBrief, "utf8");
         await writeFile(
           `${briefFile}.json`,
           JSON.stringify({ file: item.file, lines: item.issues.map(lineOf) }),
@@ -110,7 +123,8 @@ export async function runFixIssue(ctx, item) {
             dir: worktree,
             briefFile,
             transcriptFile: join(ctx.shiftDir, "tirion", `${item.slug}.log`),
-            log: ctx.log
+            log: ctx.log,
+            slug: item.slug
           })
         );
       }

@@ -39,8 +39,9 @@ export async function runOrResume({
     if (next) {
       const steps = stepOrder ?? (workflow.steps ?? []).map((step) => step.id);
       const stepIndex = steps.indexOf(next) + 1;
+      if (stepIndex < 1) return;
       const stepTotal = steps.length || 8;
-      await log("workflow", "step.start", `step ${stepIndex}/${stepTotal} ${next}`, {
+      await log("workflow", "step.start", `step ${stepIndex}/${stepTotal} ${next}${slug ? ` ${slug}` : ""}`, {
         node: next,
         stepIndex,
         stepTotal,

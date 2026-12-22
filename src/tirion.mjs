@@ -11,12 +11,13 @@ function emptySummary() {
     toolCalls: null,
     filesTouched: [],
     durationSec: null,
+    outcome: "unknown",
     answer: ""
   };
 }
 
 function summaryLine(output) {
-  return output.split(/\r?\n/).find((line) => line.startsWith("tirion:"));
+  return output.split(/\r?\n/).findLast((line) => /^tirion:\s+(completed|incomplete)\b/i.test(line));
 }
 
 function numberAfter(expression, text) {
@@ -145,6 +146,7 @@ async function fakeTirion({ dir, briefFile, transcriptFile, command, secrets }) 
     toolCalls: (fixture.lines ?? []).length,
     filesTouched: [fixture.file],
     durationSec: 0,
+    outcome: "completed",
     answer
   };
 }
@@ -152,15 +154,18 @@ async function fakeTirion({ dir, briefFile, transcriptFile, command, secrets }) 
 /**
  * Extract the useful fields from Tirion's text output without requiring every field to be present.
  * @param {string} output Tirion standard output.
- * @returns {{sessionId: string | null, costUsd: number | null, toolCalls: number | null, filesTouched: string[], durationSec: number | null, answer: string}} Parsed output.
+ * @param {string} [stderr=""] Tirion standard error, which contains its summary.
+ * @returns {{sessionId: string | null, costUsd: number | null, toolCalls: number | null, filesTouched: string[], durationSec: number | null, outcome: "completed" | "incomplete" | "unknown", answer: string}} Parsed output.
  */
-export function parseTirionOutput(output) {
+export function parseTirionOutput(output, stderr = "") {
   const result = emptySummary();
-  const summary = summaryLine(output);
-  result.filesTouched = filesFromOutput(output);
+  const metadata = `${output}\n${stderr}`;
+  const summary = summaryLine(metadata);
+  result.filesTouched = filesFromOutput(metadata);
   result.answer = answerFromOutput(output);
   if (!summary) return result;
 
+  result.outcome = /^tirion:\s+completed\b/i.test(summary) ? "completed" : "incomplete";
   result.durationSec = numberAfter(/completed in\s+([\d.]+)s/i, summary);
   result.toolCalls = numberAfter(/([\d,]+)\s+tool calls?/i, summary);
   result.costUsd = numberAfter(/\$([\d,.]+)/, summary);
@@ -174,7 +179,7 @@ export function parseTirionOutput(output) {
  * @param {{config: {tirionBin: string, tirionModel?: string, tirionTimeoutMin?: number, fakeTirion?: boolean}, dir: string, briefFile: string, transcriptFile: string, log?: Function}} options Tirion invocation settings.
  * @returns {Promise<{exitCode: number | null, timedOut: boolean, sessionId: string | null, costUsd: number | null, toolCalls: number | null, filesTouched: string[], durationSec: number | null, answer: string}>} Tirion result summary.
  */
-export async function runTirion({ config, dir, briefFile, transcriptFile, log }) {
+export async function runTirion({ config, dir, briefFile, transcriptFile, log, slug }) {
   const args = ["-C", dir, "--prompt", `@${briefFile}`, "--access", "workspace"];
   const secrets = outputSecrets(config);
   if (config.tirionModel) args.push("--build-base-model", config.tirionModel);
@@ -183,7 +188,12 @@ export async function runTirion({ config, dir, briefFile, transcriptFile, log })
 
   if (config.fakeTirion) {
     const result = await fakeTirion({ dir, briefFile, transcriptFile, command, secrets });
-    await logEvent(log, "tirion.done", "Tirion completed.", result);
+    await logEvent(
+      log,
+      "tirion.done",
+      `Tirion finished ${slug ?? "unknown"}: completed, ${result.filesTouched.length} lines, $0.00, fake.`,
+      result
+    );
     return result;
   }
 
@@ -205,8 +215,14 @@ export async function runTirion({ config, dir, briefFile, transcriptFile, log })
     `stdout:\n${output}\n\nstderr:\n${stderr}\n`,
     secrets
   );
-  const parsed = parseTirionOutput(output);
+  const parsed = parseTirionOutput(output, stderr);
   const result = { ...parsed, exitCode: processResult.exitCode, timedOut: processResult.timedOut };
-  await logEvent(log, "tirion.done", "Tirion finished.", result);
+  const cost = result.costUsd === null ? "unknown" : `$${result.costUsd.toFixed(2)}`;
+  await logEvent(
+    log,
+    "tirion.done",
+    `Tirion finished ${slug ?? "unknown"}: ${result.outcome}, ${result.filesTouched.length} lines, ${cost}, ${result.sessionId ?? "unknown"}.`,
+    result
+  );
   return result;
 }

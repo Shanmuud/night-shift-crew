@@ -35,6 +35,7 @@ export async function main(args = process.argv.slice(2), env = process.env) {
   } else {
     console.log(`Reusing existing target at ${destination}.`);
   }
+  await command("git", ["checkout", "-B", "main", ref], destination);
   await command(
     process.platform === "win32" ? "npm.cmd" : "npm",
     ["install", "--ignore-scripts"],

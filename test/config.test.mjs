@@ -5,6 +5,7 @@ import { loadConfig, requireSecret } from "../src/config.mjs";
 
 test("loadConfig applies defaults, types values, and resolves paths", () => {
   const config = loadConfig({
+    TARGET_BASE: "main",
     SHIFT_HOURS: "7.5",
     GITHUB_ENABLED: "true",
     FAKE_TIRION: "0",
@@ -23,9 +24,10 @@ test("loadConfig applies defaults, types values, and resolves paths", () => {
 });
 
 test("loadConfig names invalid variables and defers secret validation", () => {
-  assert.throws(() => loadConfig({ MAX_ISSUES: "many" }), /MAX_ISSUES/);
-  assert.throws(() => loadConfig({ GITHUB_ENABLED: "yes" }), /GITHUB_ENABLED/);
-  assert.throws(() => loadConfig({ SONAR_MODE: "remote" }), /SONAR_MODE/);
-  assert.throws(() => requireSecret(loadConfig({}), "OPENAI_API_KEY"), /OPENAI_API_KEY/);
+  const env = { TARGET_BASE: "main" };
+  assert.throws(() => loadConfig({ ...env, MAX_ISSUES: "many" }), /MAX_ISSUES/);
+  assert.throws(() => loadConfig({ ...env, GITHUB_ENABLED: "yes" }), /GITHUB_ENABLED/);
+  assert.throws(() => loadConfig({ ...env, SONAR_MODE: "remote" }), /SONAR_MODE/);
+  assert.throws(() => requireSecret(loadConfig(env), "OPENAI_API_KEY"), /OPENAI_API_KEY/);
   assert.equal(requireSecret({ sonarToken: "token" }, "SONAR_TOKEN"), "token");
 });

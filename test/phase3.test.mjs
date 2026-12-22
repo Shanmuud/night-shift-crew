@@ -13,7 +13,7 @@ import { createLogger } from "../src/log.mjs";
 import { createModel } from "../src/model.mjs";
 import { createSonar } from "../src/sonar.mjs";
 import { readJson, readJsonl } from "../src/store.mjs";
-import { runFixIssue } from "../src/workflows/fix-issue.mjs";
+import { runFixIssue, worktreeName } from "../src/workflows/fix-issue.mjs";
 import { runScoutSweep } from "../src/workflows/scout-sweep.mjs";
 
 const exec = promisify(execFileCallback);
@@ -97,6 +97,10 @@ async function fixture(t) {
     baseline: issues
   };
 }
+
+test("worktree names are compact and deterministic", () => {
+  assert.equal(worktreeName("js-r1-src-a.js"), "w-a9987bdf");
+});
 
 test("sweep queues safe items and records deterministic skips", async (t) => {
   const ctx = await fixture(t);

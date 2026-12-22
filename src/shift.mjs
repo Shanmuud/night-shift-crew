@@ -7,6 +7,7 @@ import { createLogger } from "./log.mjs";
 import { createModel } from "./model.mjs";
 import { createSonar } from "./sonar.mjs";
 import { readJson, readJsonl, writeJsonAtomic } from "./store.mjs";
+import { outputSecrets, redact } from "./redact.mjs";
 import { runFixIssue } from "./workflows/fix-issue.mjs";
 import { runScoutSweep } from "./workflows/scout-sweep.mjs";
 import { writeMorningReport } from "./report.mjs";
@@ -94,16 +95,39 @@ function sweepDue(state, config, now) {
   return !state.lastSweepAt || now() - new Date(state.lastSweepAt) >= config.rescanMinutes * MINUTE;
 }
 
+export function workflowFailure(result, config, stepTotal = 8) {
+  const failed = result.steps?.find((step) => step.error) ?? {};
+  const node = failed.nodeId ?? failed.id ?? "unknown";
+  const stepIndex = Math.max(1, result.steps?.findIndex((step) => step === failed) + 1 || 1);
+  const error = redact(
+    String(failed.error?.message ?? failed.error ?? result.error?.message ?? "Issue workflow failed."),
+    outputSecrets(config)
+  ).slice(0, 300);
+  return { error, failedStep: { node, stepIndex, stepTotal } };
+}
+
 async function runItem(ctx, state, item, now) {
   const started = now().getTime();
   try {
     const result = await runFixIssue(ctx, item);
-    if (result.status !== "succeeded") throw new Error(result.error?.message ?? "Issue workflow failed.");
+    if (result.status !== "succeeded") {
+      const failure = workflowFailure(result, ctx.config);
+      throw Object.assign(
+        new Error(
+          `Issue ${item.slug} failed at step ${failure.failedStep.stepIndex}/8 ${failure.failedStep.node}: ${failure.error}`
+        ),
+        failure
+      );
+    }
   } catch (error) {
+    const failure = error.failedStep ? error : { error: error.message, failedStep: null };
     await ctx.log("shift", "item.error", error.message, { slug: item.slug });
     const current = await ctx.ledger.get(item.slug);
     const retry = isTransient(error) && current.attempt < ctx.config.maxAttempts;
-    await ctx.ledger.setStatus(item.slug, retry ? "queued" : "failed", retry ? {} : { error: error.message });
+    await ctx.ledger.setStatus(item.slug, retry ? "queued" : "failed", {
+      error: failure.error,
+      failedStep: failure.failedStep
+    });
   }
   state.attempted += 1;
   if (ctx.hooks?.afterItem) await ctx.hooks.afterItem({ item, state });

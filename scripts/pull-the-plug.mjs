@@ -80,6 +80,7 @@ function shiftEnvironment(base, fixture, runsDir) {
     NIGHTSHIFT_MODEL: "scripted",
     FAKE_TIRION: "1",
     FAKE_SONAR: "1",
+    FAKE_SONAR_DELAY_MS: "1000",
     TARGET_REPO: fixture.target,
     TARGET_BASE: "master",
     TARGET_TEST_CMD: `${JSON.stringify(process.execPath)} -e "process.exit(0)"`,
@@ -101,13 +102,30 @@ function startShift(env) {
     detached: true,
     windowsHide: true
   });
+  const output = [];
+  for (const stream of [child.stdout, child.stderr]) {
+    stream?.setEncoding("utf8");
+    stream?.on("data", (chunk) => {
+      output.push(...chunk.split(/\r?\n/).filter(Boolean));
+      if (output.length > 20) output.splice(0, output.length - 20);
+    });
+  }
+  child.nightshiftOutput = output;
   prefixedOutput(child, "[crew]");
   return child;
 }
 
-async function waitForStep(logFile, node, occurrence, timeoutMs = 60_000) {
-  const deadline = Date.now() + timeoutMs;
+function childFailure(child) {
+  return `Shift exited early with code ${child.exitCode}: ${(child.nightshiftOutput ?? []).join("\n") || "no output"}`;
+}
+
+function ensureRunning(child) {
+  if (child.exitCode !== null) throw new Error(childFailure(child));
+}
+
+async function waitForStep(logFile, node, occurrence, child, deadline) {
   while (Date.now() < deadline) {
+    ensureRunning(child);
     const entries = await readJsonl(logFile);
     if (entries.filter((entry) => entry.event === "step.start" && entry.node === node).length >= occurrence)
       return entries;
@@ -116,9 +134,9 @@ async function waitForStep(logFile, node, occurrence, timeoutMs = 60_000) {
   throw new Error(`Timed out waiting for ${node} to start.`);
 }
 
-async function waitForFinal(ledgerFile, timeoutMs = 90_000) {
-  const deadline = Date.now() + timeoutMs;
+async function waitForFinal(ledgerFile, child, deadline) {
   while (Date.now() < deadline) {
+    ensureRunning(child);
     const entries = Object.values(await readJson(ledgerFile, {}));
     if (entries.some((item) => FINAL.has(item.status))) return entries.find((item) => FINAL.has(item.status));
     await sleep(100);
@@ -126,13 +144,15 @@ async function waitForFinal(ledgerFile, timeoutMs = 90_000) {
   throw new Error("Timed out waiting for a final ledger status.");
 }
 
-async function waitForExit(child, timeoutMs = 90_000) {
-  return Promise.race([
-    new Promise((resolve) => child.on("close", resolve)),
-    sleep(timeoutMs).then(() => {
-      throw new Error("Resumed shift did not finish in time.");
-    })
-  ]);
+async function waitForExit(child, deadline) {
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      if (child.exitCode !== 0) throw new Error(childFailure(child));
+      return child.exitCode;
+    }
+    await sleep(100);
+  }
+  throw new Error("Resumed shift did not finish in time.");
 }
 
 export async function main(args = process.argv.slice(2), env = process.env) {
@@ -140,19 +160,24 @@ export async function main(args = process.argv.slice(2), env = process.env) {
   const after = Number(argument(args, "--after", "1"));
   const fake = args.includes("--fake");
   if (!fake) throw new Error("This operator test currently requires --fake to avoid changing a real target.");
+  const deadline = Date.now() + (fake ? 120_000 : 30 * 60_000);
   const fixture = await fakeFixture();
   const runsDir = resolve(argument(args, "--runs-dir", fixture.runsDir));
   const childEnv = shiftEnvironment(env, fixture, runsDir);
+  const children = [];
   try {
     const currentFile = join(runsDir, "current.json");
     const first = startShift(childEnv);
+    children.push(first);
     let shiftId;
     const logFile = () => join(runsDir, shiftId, "log.jsonl");
-    while (!shiftId) {
+    while (!shiftId && Date.now() < deadline) {
+      ensureRunning(first);
       shiftId = (await readJson(currentFile, null))?.shiftId;
       if (!shiftId) await sleep(50);
     }
-    const before = await waitForStep(logFile(), node, after);
+    if (!shiftId) throw new Error("Timed out waiting for the shift to start.");
+    const before = await waitForStep(logFile(), node, after, first, deadline);
     const item = before.findLast((entry) => entry.event === "step.start" && entry.node === node);
     console.log(
       `PULLING THE PLUG at ${new Date().toISOString()}: ${item.slug} step ${item.stepIndex}/8 ${node}`
@@ -160,9 +185,10 @@ export async function main(args = process.argv.slice(2), env = process.env) {
     await killTree(first);
     await sleep(3_000);
     const resumed = startShift(childEnv);
+    children.push(resumed);
     const ledgerFile = join(runsDir, shiftId, "ledger.json");
-    const finalItem = await waitForFinal(ledgerFile);
-    await waitForExit(resumed);
+    const finalItem = await waitForFinal(ledgerFile, resumed, deadline);
+    await waitForExit(resumed, deadline);
     const all = await readJsonl(logFile());
     const resume = all.findLast((entry) => entry.event === "shift.resume");
     const resumeIndex = all.lastIndexOf(resume);
@@ -192,6 +218,7 @@ export async function main(args = process.argv.slice(2), env = process.env) {
     if (!passed) process.exitCode = 1;
     return { passed, rows, shiftId };
   } finally {
+    await Promise.all(children.filter((child) => child.exitCode === null).map((child) => killTree(child)));
     await rm(fixture.root, { recursive: true, force: true });
   }
 }
