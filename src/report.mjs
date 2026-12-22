@@ -92,7 +92,11 @@ function duplicateEffects(effects) {
   const done = effects.filter((entry) => entry.status === "done");
   const counts = new Map();
   for (const entry of done) counts.set(entry.key, (counts.get(entry.key) ?? 0) + 1);
-  return [...counts.values()].reduce((total, count) => total + Math.max(0, count - 1), 0);
+  const duplicates = [...counts.entries()].filter(([, count]) => count > 1);
+  return {
+    count: duplicates.reduce((total, [, count]) => total + count - 1, 0),
+    keys: duplicates.map(([key]) => key)
+  };
 }
 
 function shortest(values) {
@@ -183,7 +187,12 @@ function gatekeeperNote(item) {
   );
 }
 
-function restartFacts(log, shift, duplicateCount) {
+function restartRedoSentence(duplicateCount, duplicateKeys) {
+  if (!duplicateCount) return "Completed steps redone: none (0 duplicate effects).";
+  return `Completed steps redone: ${duplicateCount} (duplicate effects: ${duplicateKeys.join(", ")}).`;
+}
+
+function restartFacts(log, shift, duplicateEffects) {
   const resumes = log
     .map((entry, index) => ({ entry, index }))
     .filter(({ entry }) => entry.event === "shift.resume");
@@ -196,7 +205,8 @@ function restartFacts(log, shift, duplicateCount) {
         slug: entry.slug ?? "the active item",
         step: entry.step ?? "the current step",
         gap,
-        duplicateCount
+        duplicateCount: duplicateEffects.count,
+        duplicateKeys: duplicateEffects.keys
       };
     });
   }
@@ -208,7 +218,8 @@ function restartFacts(log, shift, duplicateCount) {
       restart.at && restart.resumedAt
         ? Math.round((new Date(restart.resumedAt) - new Date(restart.at)) / 1000)
         : 0,
-    duplicateCount
+    duplicateCount: duplicateEffects.count,
+    duplicateKeys: duplicateEffects.keys
   }));
 }
 
@@ -246,8 +257,8 @@ async function factsFor(config, shiftDir) {
   const skipped = items.filter((item) => item.status === "skipped");
   const tirionRuns = log.filter((entry) => entry.event === "tirion.done");
   const tirionCost = tirionRuns.reduce((total, entry) => total + Number(entry.costUsd ?? 0), 0);
-  const duplicateCount = duplicateEffects(effects);
-  const restarts = restartFacts(log, shift, duplicateCount);
+  const duplicates = duplicateEffects(effects);
+  const restarts = restartFacts(log, shift, duplicates);
   const sonarScanned = items.filter((item) => item.sonar?.gateStatus);
   return {
     log,
@@ -260,7 +271,7 @@ async function factsFor(config, shiftDir) {
     skippedGroups: skippedGroups(skipped),
     tirionRuns: tirionRuns.length,
     tirionCost,
-    duplicateCount,
+    duplicateCount: duplicates.count,
     restarts,
     sonarScanned,
     longestGap: longestGap(log),
@@ -275,7 +286,10 @@ function reporterFacts(facts) {
     "fixes ready": facts.ready.length,
     "issues cleared": facts.ready.reduce((total, item) => total + (item.issues?.length ?? 0), 0),
     "refused by the gate": facts.rejected.length,
-    restarts: facts.restarts.map(({ step, gap }) => `Restarted during ${step} after ${gap} seconds.`),
+    restarts: facts.restarts.map(
+      ({ step, gap, duplicateCount, duplicateKeys }) =>
+        `Restarted during ${step} after ${gap} seconds; the cut-off ${step} ran again from its start. ${restartRedoSentence(duplicateCount, duplicateKeys)}`
+    ),
     failures: facts.failed.map((item) => item.error ?? "Unknown failure."),
     "Tirion cost": `$${facts.tirionCost.toFixed(2)}`,
     "Tirion runs": facts.tirionRuns
@@ -346,8 +360,14 @@ function readyLine(facts, item) {
 
 function restartLine(restart) {
   const stopped = `- Killed at ${timeLabel(restart.at)} during ${restart.step} of ${restart.slug}.`;
-  const resumed = ` Back in ${restart.gap} s, resumed at the same step.`;
-  return `${stopped}${resumed} Work redone: none (${restart.duplicateCount} duplicate effects).`;
+  return `${stopped} Back in ${restart.gap} s and resumed at that step; the cut-off ${restart.step} ran again from its start. ${restartRedoSentence(restart.duplicateCount, restart.duplicateKeys)}`;
+}
+
+function restartHtmlLine(restart) {
+  const sentence = restartRedoSentence(restart.duplicateCount, restart.duplicateKeys);
+  const line = restartLine(restart);
+  if (!restart.duplicateCount) return `<p>${escapeHtml(line)}</p>`;
+  return `<p>${escapeHtml(line.slice(0, -sentence.length))}<span class="bad">${escapeHtml(sentence)}</span></p>`;
 }
 
 function skippedLine(group) {
@@ -513,7 +533,10 @@ async function htmlReport(facts, narrativeText) {
   ].join("");
   const gateSummary = `${facts.sonarScanned.length} ${plural(facts.sonarScanned.length, "fix", "fixes")} scanned by SonarQube: ${gateOk} gate OK, ${gateError} gate ERROR`;
   const failures = restarts.length
-    ? restarts.map((line) => `<p>${escapeHtml(line)}</p>`).join("")
+    ? [
+        ...failureLines.map((line) => `<p>${escapeHtml(line)}</p>`),
+        ...facts.restarts.map(restartHtmlLine)
+      ].join("")
     : '<p class="calm">No crashes, no restarts.</p>';
   const skippedHtml = skipped.length
     ? skipped.map((line) => `<p>${escapeHtml(line)}</p>`).join("")

@@ -1,0 +1,46 @@
+# Tirion build transcript: 10g-duplicate-honesty
+# started 2026-12-23T00:14:05+05:30
+# command: tirion -C <report-polish worktree> --prompt @prompts/10g-duplicate-honesty.md --access workspace
+
+tirion: repo profile refreshed: C:\nswr; languages: JavaScript 51, Markdown 29; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: JavaScript=supported, Markdown=supported; ignored: build_output 1 paths, hidden 1 paths, lockfile 1 paths, vcs_metadata 1 paths
+tirion: session sess_e88118481303f4a7
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, src/report.mjs
+tool: read_slice, test/report.test.mjs
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, test/report.test.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npm.cmd run format -- src/report.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npm.cmd run format -- src/report.mjs test/report.test.mjs && node --test test/report.test.mjs, failed: exit 1
+tool: apply_patch, src/report.mjs, completed
+tool: read_slice, src/report.mjs
+tool: read_slice, src/report.mjs
+tool: read_slice, src/report.mjs
+tool: read_slice, test/report.test.mjs
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, test/report.test.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npm.cmd run format -- src/report.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npm.cmd run format -- src/report.mjs test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, src/report.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+Implemented the restart duplicate-effects report fix.
+
+- Added shared `restartRedoSentence` helper for reporter facts and restart lines.
+- Reports duplicate counts and effect keys honestly; zero remains “none.”
+- Styled nonzero duplicate sentence red in HTML.
+- Added two-key duplicate test, including no “none” assertion.
+
+Verified with:
+`npm.cmd run format -- src/report.mjs test/report.test.mjs && node --test test/report.test.mjs` — 4 passed.
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+cost: $0.123859 estimated for 157,761 input and 2,725 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 7 of 7 calls priced
+cost: 82.7% of input served from cache, 130,449 cached tokens read, 26,459 tokens written to cache
+cost: 7 requests sent, retries included
+tirion: completed in 1m 10s, 11 tool calls, 2 files, gpt-5.6-terra, 157,761 input and 2,725 output tokens, $0.12, session sess_e88118481303f4a7
+# finished 2026-12-23T00:15:20+05:30 exit 0

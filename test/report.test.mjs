@@ -6,7 +6,7 @@ import test from "node:test";
 import { createModel } from "../src/model.mjs";
 import { validNarrative, writeMorningReport } from "../src/report.mjs";
 
-async function fixture() {
+async function fixture(effects = "") {
   const root = await mkdtemp(join(tmpdir(), "nightshift-report-"));
   const targetRepo = join(root, "target");
   const runsDir = join(root, "runs");
@@ -98,7 +98,7 @@ async function fixture() {
     { ts: "2025-12-23T03:44:00.000Z", event: "shift.end", message: "Ended." }
   ];
   await writeFile(join(shiftDir, "log.jsonl"), `${log.map(JSON.stringify).join("\n")}\n`);
-  await writeFile(join(shiftDir, "effects.jsonl"), "");
+  await writeFile(join(shiftDir, "effects.jsonl"), effects);
   return { root, runsDir, shiftId, targetRepo };
 }
 
@@ -153,7 +153,11 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.ok(!html.includes(homedir()));
   assert.match(
     report,
-    /Killed at .* during sonar_check of sensitive\. Back in 15 s, resumed at the same step\./
+    /Killed at .* during sonar_check of sensitive\. Back in 15 s and resumed at that step; the cut-off sonar_check ran again from its start\. Completed steps redone: none \(0 duplicate effects\)\./
+  );
+  assert.match(
+    html,
+    /Killed at .* during sonar_check of sensitive\. Back in 15 s and resumed at that step; the cut-off sonar_check ran again from its start\. Completed steps redone: none \(0 duplicate effects\)\./
   );
   assert.match(report, /- No eval \(javascript:S4\): 2 skipped\. e\.g\. "Public API needs review\."/);
   assert.match(
@@ -173,6 +177,44 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.equal((html.match(/class="rule-group"/g) ?? []).length, 2);
   assert.match(html, /Avoid confusing names <code>javascript:S1<\/code> <small>\(1\)<\/small>/);
   assert.match(html, /Prefer const <code>javascript:S2<\/code> <small>\(1\)<\/small>/);
+});
+
+test("morning report identifies duplicate effects by key in restart facts", async () => {
+  const effects = [
+    { key: "sensitive:commit:1", status: "done" },
+    { key: "sensitive:commit:1", status: "done" },
+    { key: "ordinary:commit:1", status: "done" },
+    { key: "ordinary:commit:1", status: "done" }
+  ]
+    .map(JSON.stringify)
+    .join("\n");
+  const { runsDir, shiftId, targetRepo } = await fixture(`${effects}\n`);
+  let request;
+  const model = createModel(
+    { model: "scripted" },
+    {
+      scriptedResponder: (received) => {
+        request = received;
+        return "The shift resumed safely.";
+      }
+    }
+  );
+  const { markdownFile, htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main" },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+  const sentence = "Completed steps redone: 2 (duplicate effects: sensitive:commit:1, ordinary:commit:1).";
+
+  assert.match(report, new RegExp(sentence.replaceAll(/[().]/g, "\\$&")));
+  assert.doesNotMatch(sentence, /none/);
+  assert.match(request.messages.at(-1).content, new RegExp(sentence.replaceAll(/[().]/g, "\\$&")));
+  assert.match(
+    html,
+    /<span class="bad">Completed steps redone: 2 \(duplicate effects: sensitive:commit:1, ordinary:commit:1\)\.<\/span>/
+  );
 });
 
 test("morning report replaces invalid Reporter prose with the deterministic handover", async () => {
