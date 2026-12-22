@@ -1,0 +1,187 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
+import { isAbsolute, join } from "node:path";
+import test from "node:test";
+import { createModel } from "../src/model.mjs";
+import { writeMorningReport } from "../src/report.mjs";
+
+async function fixture() {
+  const root = await mkdtemp(join(tmpdir(), "nightshift-report-"));
+  const targetRepo = join(root, "target");
+  const runsDir = join(root, "runs");
+  const shiftId = "coffee";
+  const shiftDir = join(runsDir, shiftId);
+  await mkdir(join(shiftDir, "ready"), { recursive: true });
+  await mkdir(targetRepo);
+  await writeFile(join(targetRepo, "package.json"), '{"name":"moment","version":"2.30.1"}\n');
+  const patch = join(shiftDir, "ready", "sensitive.patch");
+  await writeFile(patch, "diff --git a/src/a.js b/src/a.js\n+const fixed = true;\n");
+  const ledger = {
+    sensitive: {
+      slug: "sensitive",
+      status: "ready",
+      rule: "javascript:S1",
+      ruleName: "Avoid confusing names",
+      file: "src/a.js",
+      risk: "behaviour-sensitive",
+      branch: "nightshift/sensitive",
+      patch,
+      issues: [{ key: "one" }],
+      sonar: { gateStatus: "OK" }
+    },
+    ordinary: {
+      slug: "ordinary",
+      status: "ready",
+      rule: "javascript:S2",
+      ruleName: "Prefer const",
+      file: "src/b.js",
+      branch: "nightshift/ordinary",
+      patch,
+      issues: [{ key: "two" }, { key: "three" }],
+      sonar: { gateStatus: "OK" }
+    },
+    rejected: {
+      slug: "javascript-s7773-src-lib-moment-get-set.js",
+      status: "rejected",
+      rule: "javascript:S7773",
+      file: "src/lib/moment/get-set.js",
+      reasons: [
+        "tests failed",
+        "Gatekeeper rejected: The diff matches src/lib/moment/get-set.js. No extra files were touched."
+      ],
+      sonar: { targetGone: false, gateStatus: "ERROR" }
+    },
+    failed: { slug: "failed", status: "failed", error: "Timed out while editing." },
+    skippedOne: {
+      slug: "skipped-one",
+      status: "skipped",
+      rule: "javascript:S4",
+      ruleName: "No eval",
+      reason: "Public API needs review."
+    },
+    skippedTwo: {
+      slug: "skipped-two",
+      status: "skipped",
+      rule: "javascript:S4",
+      ruleName: "No eval",
+      reason: "Scout did not return a valid verdict."
+    },
+    skippedThree: {
+      slug: "skipped-three",
+      status: "skipped",
+      rule: "javascript:S5",
+      reason: "BLOCKER severity is never unattended."
+    }
+  };
+  await writeFile(join(shiftDir, "ledger.json"), JSON.stringify(ledger));
+  await writeFile(
+    join(shiftDir, "shift.json"),
+    JSON.stringify({ startedAt: "2025-12-22T21:14:00.000Z", endedAt: "2025-12-23T03:44:00.000Z" })
+  );
+  const log = [
+    {
+      ts: "2025-12-22T21:14:00.000Z",
+      event: "shift.start",
+      message: `Starting shift for ${targetRepo.replaceAll("\\", "/")}; home ${homedir().replaceAll("\\", "/")}.`
+    },
+    { ts: "2025-12-22T22:00:00.000Z", event: "tirion.done", costUsd: 0.2, message: "First run." },
+    { ts: "2025-12-22T23:59:45.000Z", event: "supervisor.restart", message: "Restarting.", delaySeconds: 15 },
+    {
+      ts: "2025-12-23T00:00:00.000Z",
+      event: "shift.resume",
+      message: "Resuming.",
+      slug: "sensitive",
+      step: "sonar_check"
+    },
+    { ts: "2025-12-23T01:00:00.000Z", event: "tirion.done", costUsd: 0.22, message: "Second run." },
+    { ts: "2025-12-23T03:44:00.000Z", event: "shift.end", message: "Ended." }
+  ];
+  await writeFile(join(shiftDir, "log.jsonl"), `${log.map(JSON.stringify).join("\n")}\n`);
+  await writeFile(join(shiftDir, "effects.jsonl"), "");
+  return { root, runsDir, shiftId, targetRepo };
+}
+
+test("morning report presents audited facts and survives a Reporter failure", async () => {
+  const { root, runsDir, shiftId, targetRepo } = await fixture();
+  const elsewhere = await mkdtemp(join(tmpdir(), "nightshift-elsewhere-"));
+  const originalCwd = process.cwd();
+  process.chdir(elsewhere);
+  const model = createModel(
+    { model: "scripted" },
+    {
+      scriptedResponder: () => {
+        throw new Error("offline");
+      }
+    }
+  );
+  let markdownFile;
+  let htmlFile;
+  try {
+    ({ markdownFile, htmlFile } = await writeMorningReport({
+      config: { runsDir, targetRepo, targetBase: "main" },
+      shiftId,
+      model
+    }));
+  } finally {
+    process.chdir(originalCwd);
+  }
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+
+  assert.match(report, /# Night Shift: moment 2\.30\.1/);
+  assert.match(report, /Good morning\. While you slept, the crew worked through moment for 6\.5 h\./);
+  const headline = [
+    "2 fixes ready · 3 Sonar issues cleared · 1 refused by the gate",
+    "· 1 failed · 1 restart · \\$0\\.42 Tirion · nothing merged"
+  ].join(" ");
+  assert.match(report, new RegExp(headline));
+  assert.match(report, /- \[ \] src\/a\.js: Avoid confusing names ⚠ behaviour-sensitive/);
+  assert.match(report, /git -C <target> diff main\.\.\.ready\/sensitive/);
+  assert.match(report, /<runs>\/coffee\/ready\/sensitive\.patch/);
+  assert.doesNotMatch(report, /(?:^|\s)\.\.\//m);
+  assert.ok(!report.split(/\s+/).some(isAbsolute));
+  assert.doesNotMatch(report, new RegExp(root.replaceAll("\\", "\\\\")));
+  assert.match(html, /Starting shift for &lt;target&gt;; home ~\./);
+  assert.ok(!html.includes(targetRepo));
+  assert.ok(!html.includes(homedir()));
+  assert.match(
+    report,
+    /Killed at .* during sonar_check of sensitive\. Back in 15 s, resumed at the same step\./
+  );
+  assert.match(report, /- No eval \(javascript:S4\): 2 skipped\. e\.g\. "Public API needs review\."/);
+  assert.match(
+    report,
+    /- BLOCKER severity is never unattended\. \(javascript:S5\): 1 skipped\. e\.g\. "BLOCKER severity is never unattended\."/
+  );
+  assert.match(report, /3 fixes scanned by SonarQube: 2 gate OK, 1 gate ERROR/);
+  assert.match(report, /## Rejected by the gate/);
+  assert.match(
+    report,
+    /the test suite failed; the Sonar issue was still there after the fix; the quality gate failed\. Gatekeeper: "The diff matches src\/lib\/moment\/get-set\.js\."/
+  );
+  assert.doesNotMatch(report, /the diff touched files outside src\/lib\/moment\/get-set\.js/);
+  assert.match(report, /## Failures and restarts/);
+  assert.match(report, /The crew left 2 fixes ready and cleared 3 issues/);
+  assert.ok(html.indexOf("Refused by the gate (1)") < html.indexOf("Needs you (2)"));
+  assert.equal((html.match(/class="rule-group"/g) ?? []).length, 2);
+  assert.match(html, /Avoid confusing names <code>javascript:S1<\/code> <small>\(1\)<\/small>/);
+  assert.match(html, /Prefer const <code>javascript:S2<\/code> <small>\(1\)<\/small>/);
+});
+
+test("morning report replaces invalid Reporter prose with the deterministic handover", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "The camelCase summary is wrong. One. Two. Three." }
+  );
+  const { markdownFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main" },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+
+  assert.match(report, /The crew left 2 fixes ready and cleared 3 issues/);
+  assert.doesNotMatch(report, /camelCase/);
+});

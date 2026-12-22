@@ -5,11 +5,16 @@ export function spec(model) {
     name: "Reporter",
     model: model.id,
     tools: [],
-    instructions: `ROLE: reporter\nWrite an honest, slightly playful morning handover from the supplied facts in at most 120 words. Mention every failure and restart supplied; never invent numbers; end with what the human needs.`
+    instructions: [
+      "ROLE: reporter",
+      "Write 2 or 3 natural handover sentences a teammate would say, using only the supplied facts.",
+      "Use plain words: no field names, camelCase, or lists. Use only numbers present in those facts.",
+      "Mention every restart and failure, do not repeat the headline verbatim, and never advise anything absent from Needs you."
+    ].join("\\n")
   };
 }
 export function buildInput(facts) {
-  return String(facts);
+  return JSON.stringify(facts);
 }
 export function scriptedReply() {
   return "The night shift has left its factual handover. Please review the ready branches and any recorded failures.";

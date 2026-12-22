@@ -1,0 +1,136 @@
+# Tirion build transcript: 10-morning-report
+# started 2026-12-22T22:23:35+05:30
+# command: tirion -C <report-polish worktree> --prompt @prompts/10-morning-report.md --access workspace
+
+tirion: repo profile created: C:\nswr; languages: JavaScript 50, Markdown 23; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: JavaScript=supported, Markdown=supported; ignored: lockfile 1 paths, vcs_metadata 1 paths
+tirion: session sess_27545804c81ec519
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, src/report.mjs
+tool: read_slice, src/agents/reporter.mjs
+tool: glob, test/**/*.test.mjs
+tool: read_slice, package.json
+tool: glob, test/**/*.test.mjs, completed
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, package.json, completed
+tool: read_slice, src/agents/reporter.mjs, completed
+tool: grep, morning-report|factsFor|reporter
+tool: grep, morning-report|factsFor|reporter, completed
+tool: read_slice, test/sonar.test.mjs
+tool: read_slice, test/supervisor.test.mjs
+tool: read_slice, test/model.test.mjs
+tool: read_slice, test/sonar.test.mjs, completed
+tool: read_slice, test/supervisor.test.mjs, completed
+tool: read_slice, test/model.test.mjs, completed
+tool: grep, targetBase|targetRepo|targetDir|targetPath|runsDir
+tool: grep, targetBase|targetRepo|targetDir|targetPath|runsDir, completed
+tool: read_slice, src/agents/gatekeeper.mjs
+tool: read_slice, src/agents/gatekeeper.mjs, completed
+tool: grep, shift.resume|supervisor\.
+tool: grep, shift.resume|supervisor\., completed
+tool: read_slice, src/workflows/fix-issue.mjs
+tool: read_slice, src/shift.mjs
+tool: read_slice, src/log.mjs
+tool: read_slice, src/store.mjs
+tool: read_slice, src/workflows/fix-issue.mjs, completed
+tool: read_slice, src/shift.mjs, completed
+tool: read_slice, src/log.mjs, completed
+tool: read_slice, src/store.mjs, completed
+tool: grep, tirion.done|tirion
+tool: grep, tirion.done|tirion, completed
+tool: grep, supervisor.child-exit|supervisor.restart
+tool: grep, supervisor.child-exit|supervisor.restart, completed
+tool: read_slice, src/workflows/scout-sweep.mjs
+tool: read_slice, src/tirion.mjs
+tool: read_slice, src/ledger.mjs
+tool: read_slice, scripts/supervise.mjs
+tool: read_slice, src/tirion.mjs, completed
+tool: read_slice, src/workflows/scout-sweep.mjs, completed
+tool: read_slice, src/ledger.mjs, completed
+tool: read_slice, scripts/supervise.mjs, completed
+tool: read_slice, src/agents/scout.mjs
+tool: read_slice, src/agents/scout.mjs, completed
+tool: write_file, src/report.mjs
+tool: write_file, src/report.mjs, completed
+tool: apply_patch, src/agents/reporter.mjs
+tool: apply_patch, src/agents/reporter.mjs, completed
+tool: apply_patch, test/report.test.mjs
+tool: apply_patch, test/report.test.mjs, completed
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs; node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs; node --test test/report.test.mjs, failed: exit 1
+tool: apply_patch, src/report.mjs
+tool: apply_patch, src/report.mjs, failed: file changed since the model last saw it; call read_slice first
+tool: read_slice, src/report.mjs
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, src/report.mjs
+tool: read_slice, src/report.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: apply_patch, src/report.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, src/report.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | ForEach-Object { "{0}: {1}" -f $_.Length, $_ }
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | ForEach-Object { "{0}: {1}" -f $_.Length, $_ }, completed
+tool: read_slice, src/report.mjs
+tool: read_slice, src/report.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: apply_patch, src/report.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, src/report.mjs, completed
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | ForEach-Object { "{0}: {1}" -f $_.Length, $_ }
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | ForEach-Object { "{0}: {1}" -f $_.Length, $_ }, completed
+tool: apply_patch, src/report.mjs
+tool: apply_patch, src/report.mjs, completed
+tool: read_slice, src/report.mjs
+tool: read_slice, src/report.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: apply_patch, src/report.mjs, completed
+tool: apply_patch, test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, test/report.test.mjs, completed
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | Measure-Object | Select-Object -ExpandProperty Count
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | Measure-Object | Select-Object -ExpandProperty Count, completed
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | ForEach-Object { "{0}: {1}" -f $_.Length, $_ }
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | ForEach-Object { "{0}: {1}" -f $_.Length, $_ }, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, src/report.mjs, completed
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | Measure-Object | Select-Object -ExpandProperty Count
+tool: shell, Get-Content src/report.mjs,src/agents/reporter.mjs,test/report.test.mjs | Where-Object { $_.Length -gt 120 } | Measure-Object | Select-Object -ExpandProperty Count, completed
+tool: apply_patch, test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, test/report.test.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+Implemented the morning-report overhaul.
+
+- Correct Tirion cost/runs from all `tirion.done` log events.
+- Added audit-focused Markdown and phone/print-ready self-contained HTML.
+- Ready fixes now use `ready/<slug>`, relative patch paths, and target-base diff commands.
+- Grouped skips, condensed quality-gate reporting, factual gate rejection explanations, and restart summaries.
+- Updated Omega Reporter to receive compact JSON and safely degrade on model failure.
+- Added fixture-based `test/report.test.mjs`.
+
+Verified with:
+
+```text
+npx.cmd prettier --write src/report.mjs src/agents/reporter.mjs test/report.test.mjs
+node --test test/report.test.mjs
+```
+
+Focused test passes.
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+cost: $0.727655 estimated for 1,672,827 input and 20,437 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 32 of 32 calls priced
+cost: 95.9% of input served from cache, 1,604,609 cached tokens read, 65,807 tokens written to cache
+cost: 32 requests sent, retries included
+tirion: completed in 7m 23s, 52 tool calls, 18 files, gpt-5.6-terra, 1,672,827 input and 20,437 output tokens, $0.73, session sess_27545804c81ec519
+# finished 2026-12-22T22:31:04+05:30 exit 0
