@@ -88,6 +88,22 @@ function longestGap(log) {
   return Math.round(largest / 60_000);
 }
 
+function idleTimeSentence(log, shift, config) {
+  const start = shift.startedAt ?? log[0]?.ts;
+  const end = shift.endedAt ?? log.at(-1)?.ts;
+  const lastItemWork = log.findLast(
+    (entry) =>
+      ["tirion.start", "tirion.done", "item.error", "workflow.resume"].includes(entry.event) ||
+      (entry.event === "step.start" && Boolean(entry.slug))
+  );
+  if (!start || !end || !lastItemWork?.ts) return "";
+
+  const idleMinutes = (new Date(end) - new Date(lastItemWork.ts)) / 60_000;
+  if (idleMinutes < 15) return "";
+
+  return `Worked for ${durationHours(start, lastItemWork.ts)} h; idle for the last ${durationHours(lastItemWork.ts, end)} h: nothing left that the Scout judged safe to try unattended. The crew kept its heartbeat and rescanned every ${config.rescanMinutes} min.`;
+}
+
 function duplicateEffects(effects) {
   const done = effects.filter((entry) => entry.status === "done");
   const counts = new Map();
@@ -275,6 +291,7 @@ async function factsFor(config, shiftDir) {
     restarts,
     sonarScanned,
     longestGap: longestGap(log),
+    idleTime: idleTimeSentence(log, shift, config),
     invalidScout: items.filter((item) =>
       /Scout (did not return|output was not valid)/.test(item.reason ?? "")
     )
@@ -292,7 +309,8 @@ function reporterFacts(facts) {
     ),
     failures: facts.failed.map((item) => item.error ?? "Unknown failure."),
     "Tirion cost": `$${facts.tirionCost.toFixed(2)}`,
-    "Tirion runs": facts.tirionRuns
+    "Tirion runs": facts.tirionRuns,
+    "idle time": facts.idleTime || undefined
   };
 }
 
@@ -443,6 +461,7 @@ function markdownReport(facts, narrativeText) {
       "",
       "## Cost and time",
       `- ${timing}.`,
+      ...(facts.idleTime ? [`- ${facts.idleTime}`] : []),
       "",
       "## Reporter's note",
       narrativeText
@@ -557,7 +576,10 @@ async function htmlReport(facts, narrativeText) {
     card(`Needs you (${facts.ready.length})`, needs),
     card("Skipped", skippedHtml),
     card("Quality gate", quality),
-    card("Cost and time", `<p>${escapeHtml(cost)}</p>`),
+    card(
+      "Cost and time",
+      `<p>${escapeHtml(cost)}</p>${facts.idleTime ? `<p>${escapeHtml(facts.idleTime)}</p>` : ""}`
+    ),
     `<details class="card"><summary>Timeline</summary><ol>${timeline(facts)}</ol></details></main></html>`
   ].join("");
 }

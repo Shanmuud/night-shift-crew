@@ -6,7 +6,7 @@ import test from "node:test";
 import { createModel } from "../src/model.mjs";
 import { validNarrative, writeMorningReport } from "../src/report.mjs";
 
-async function fixture(effects = "") {
+async function fixture(effects = "", { lastWorkAt = "2025-12-23T01:00:00.000Z", idleTail = [] } = {}) {
   const root = await mkdtemp(join(tmpdir(), "nightshift-report-"));
   const targetRepo = join(root, "target");
   const runsDir = join(root, "runs");
@@ -94,7 +94,8 @@ async function fixture(effects = "") {
       slug: "sensitive",
       step: "sonar_check"
     },
-    { ts: "2025-12-23T01:00:00.000Z", event: "tirion.done", costUsd: 0.22, message: "Second run." },
+    { ts: lastWorkAt, event: "tirion.done", costUsd: 0.22, message: "Second run." },
+    ...idleTail,
     { ts: "2025-12-23T03:44:00.000Z", event: "shift.end", message: "Ended." }
   ];
   await writeFile(join(shiftDir, "log.jsonl"), `${log.map(JSON.stringify).join("\n")}\n`);
@@ -125,7 +126,7 @@ test("morning report presents audited facts and survives a Reporter failure", as
   let htmlFile;
   try {
     ({ markdownFile, htmlFile } = await writeMorningReport({
-      config: { runsDir, targetRepo, targetBase: "main" },
+      config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
       shiftId,
       model
     }));
@@ -177,6 +178,79 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.equal((html.match(/class="rule-group"/g) ?? []).length, 2);
   assert.match(html, /Avoid confusing names <code>javascript:S1<\/code> <small>\(1\)<\/small>/);
   assert.match(html, /Prefer const <code>javascript:S2<\/code> <small>\(1\)<\/small>/);
+});
+
+test("morning report reports an idle tail after item work ends", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture("", { lastWorkAt: "2025-12-23T01:44:00.000Z" });
+  let request;
+  const model = createModel(
+    { model: "scripted" },
+    {
+      scriptedResponder: (received) => {
+        request = received;
+        return "The shift ended safely.";
+      }
+    }
+  );
+  const { markdownFile, htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+  const sentence =
+    "Worked for 4.5 h; idle for the last 2 h: nothing left that the Scout judged safe to try unattended. The crew kept its heartbeat and rescanned every 10 min.";
+
+  assert.match(report, new RegExp(sentence.replaceAll(/[.]/g, "\\$&")));
+  assert.match(html, new RegExp(sentence.replaceAll(/[.]/g, "\\$&")));
+  assert.equal(JSON.parse(request.messages.at(-1).content)["idle time"], sentence);
+});
+
+test("morning report keeps an idle tail through Scout sweeps and heartbeats", async () => {
+  const idleTail = [
+    { ts: "2025-12-23T02:29:00.000Z", event: "heartbeat", message: "Still watching." },
+    {
+      ts: "2025-12-23T02:30:00.000Z",
+      event: "step.start",
+      message: "step 1/5 fetch_issues",
+      node: "fetch_issues"
+    },
+    { ts: "2025-12-23T02:31:00.000Z", event: "step.start", message: "step 2/5 prefilter", node: "prefilter" },
+    { ts: "2025-12-23T02:32:00.000Z", event: "step.start", message: "step 3/5 facts", node: "facts" },
+    { ts: "2025-12-23T02:33:00.000Z", event: "step.start", message: "step 4/5 scout", node: "scout" },
+    { ts: "2025-12-23T02:34:00.000Z", event: "step.start", message: "step 5/5 enqueue", node: "enqueue" },
+    { ts: "2025-12-23T02:35:00.000Z", event: "item.skipped", slug: "skipped-one", message: "Skipped." },
+    { ts: "2025-12-23T03:29:00.000Z", event: "heartbeat", message: "Still watching." }
+  ];
+  const { runsDir, shiftId, targetRepo } = await fixture("", {
+    lastWorkAt: "2025-12-23T01:44:00.000Z",
+    idleTail
+  });
+  const model = createModel({ model: "scripted" }, { scriptedResponder: () => "The shift ended safely." });
+  const { markdownFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 45 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const sentence =
+    "Worked for 4.5 h; idle for the last 2 h: nothing left that the Scout judged safe to try unattended. The crew kept its heartbeat and rescanned every 45 min.";
+
+  assert.match(report, new RegExp(sentence.replaceAll(/[.]/g, "\\$&")));
+});
+
+test("morning report omits idle time when item work reaches the shift end", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture("", { lastWorkAt: "2025-12-23T03:44:00.000Z" });
+  const model = createModel({ model: "scripted" }, { scriptedResponder: () => "The shift ended safely." });
+  const { markdownFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+
+  assert.doesNotMatch(report, /idle for the last/);
 });
 
 test("morning report identifies duplicate effects by key in restart facts", async () => {
