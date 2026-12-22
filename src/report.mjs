@@ -101,6 +101,19 @@ function shortest(values) {
     .sort((left, right) => left.length - right.length || left.localeCompare(right))[0];
 }
 
+function trimTrailingPunctuation(value) {
+  let end = value.length;
+  while (end > 0) {
+    let start = end - 1;
+    if (start > 0 && /[\uD800-\uDBFF]/.test(value[start - 1]) && /[\uDC00-\uDFFF]/.test(value[start])) {
+      start -= 1;
+    }
+    if (!/\p{P}/u.test(value.slice(start, end))) break;
+    end = start;
+  }
+  return value.slice(0, end);
+}
+
 function skippedGroups(items) {
   const groups = new Map();
   for (const item of items) {
@@ -123,10 +136,8 @@ function skippedGroups(items) {
         shortest(
           group.reasons.filter(
             (reason) =>
-              String(reason)
-                .trim()
-                .replace(/[\p{P}]+$/u, "")
-                .toLowerCase() !== "scout did not return a valid verdict"
+              trimTrailingPunctuation(String(reason).trim()).toLowerCase() !==
+              "scout did not return a valid verdict"
           )
         ) ?? "No other reason recorded."
     }))
@@ -308,9 +319,16 @@ function fallbackNarrative(facts) {
     .concat(".");
 }
 
-function validNarrative(text) {
-  const sentences = text.match(/[.!?]+(?=\s|$)/g)?.length ?? 1;
-  return sentences <= 3 && !/\b[a-z]+[A-Z]\w*\b/.test(text);
+export function validNarrative(text) {
+  let sentences = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] !== "." && text[index] !== "!" && text[index] !== "?") continue;
+    while (text[index + 1] === "." || text[index + 1] === "!" || text[index + 1] === "?") {
+      index += 1;
+    }
+    if (index + 1 === text.length || /\s/u.test(text[index + 1])) sentences += 1;
+  }
+  return (sentences || 1) <= 3 && !/\b[a-z]+[A-Z]\w*\b/.test(text);
 }
 
 function readyBranch(item) {

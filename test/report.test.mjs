@@ -4,7 +4,7 @@ import { homedir, tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import test from "node:test";
 import { createModel } from "../src/model.mjs";
-import { writeMorningReport } from "../src/report.mjs";
+import { validNarrative, writeMorningReport } from "../src/report.mjs";
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "nightshift-report-"));
@@ -101,6 +101,12 @@ async function fixture() {
   await writeFile(join(shiftDir, "effects.jsonl"), "");
   return { root, runsDir, shiftId, targetRepo };
 }
+
+test("validNarrative preserves sentence-count validation", () => {
+  for (const text of ["ok.", "ok...", "verdict.\n", "a. b! c?", "3.5 is fine", "", "no end"]) {
+    assert.equal(validNarrative(text), true, text);
+  }
+});
 
 test("morning report presents audited facts and survives a Reporter failure", async () => {
   const { root, runsDir, shiftId, targetRepo } = await fixture();
