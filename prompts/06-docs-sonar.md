@@ -45,3 +45,12 @@ Plan first, then build.
 House rules: normal multi-line code, `npm run format` before you finish, small functions, no
 secrets on command lines or in logs, `process.execPath` for Node scripts, `npm.cmd` if `npm` is
 blocked. Finish by listing the files and the test and coverage results.
+
+Important: a real overnight shift is running from this repo right now. **Do not modify anything
+under `src/`**, and do not run the shift, the supervisor or the plug test. Only add or change
+`README.md`, `sonar-project.properties`, `scripts/sonar-scan.mjs`, `package.json` scripts,
+`.gitignore` and docs. The README may describe the supervisor (`npm run night`) and the Scout's
+facts step and `attempt` verdict (read `src/` to describe them accurately). It should also say,
+under "Limits and honest notes", that Omega's `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` warning appears on
+purpose: the crew's own effects journal reconciles in-flight side effects by checking the world
+(git, SonarQube) on resume, which is what the Omega docs recommend after a hard kill.

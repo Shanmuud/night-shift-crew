@@ -1,5 +1,100 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# wemakewebdev hack
+# Night Shift Crew
 
-Created in [T3 Code](https://t3.codes).
+Night Shift Crew turns a SonarQube backlog into small, reviewable overnight candidates: it scouts issues, has Tirion make isolated fixes, and accepts nothing until deterministic tests, a fresh scan, and the quality gate pass. The morning result is trustworthy because the crew never merges, records every effect, and reports rejection and failure as plainly as success.
+
+## How it works
+
+```mermaid
+flowchart LR
+  Scout[Scout] --> Fixer[Fixer]
+  Fixer --> Tirion[Tirion]
+  Tirion --> Gatekeeper[Gatekeeper]
+  Gatekeeper --> Sonar[SonarQube gate]
+  Sonar -->|all deterministic checks pass| Ready[ready branch]
+  Sonar -->|any check fails| Rejected[rejected]
+  Ready --> Reporter[Reporter]
+  Rejected --> Reporter
+
+  subgraph Durable recovery
+    Effects[effects journal]
+    Checkpoints[Omega checkpoints]
+  end
+  Scout -. records side effects .-> Effects
+  Tirion -. checkpointed .-> Checkpoints
+  Gatekeeper -. reconciles on resume .-> Effects
+```
+
+Scout fetches and prefilters SonarQube issues, adds deterministic source facts, then returns a `safe`, `attempt`, or `unsafe` verdict. Fixer turns one eligible issue into a constrained brief for Tirion in an isolated worktree. Gatekeeper runs tests, the diff guard, a fresh scan, and the quality gate; it can veto but cannot override a failed deterministic check. Reporter writes the final morning report.
+
+## Trust rules
+
+- The crew never merges or commits to the target base branch; passing candidates become `ready/<slug>` branches and patches for human review.
+- Only Tirion edits target code. Every work item is one rule in one file.
+- Ready requires passing target tests, diff guard, issue removal, no new Sonar issues, quality gate `OK`, and Gatekeeper approval.
+- Unsafe work is skipped with a reason; failures and rejections remain in the log and report.
+- GitHub is off by default. When enabled, the crew opens draft PRs only.
+
+## Built with Tirion, runs on Omega
+
+Tirion built this repository from the prompts in [`prompts/`](prompts/) and preserved its build transcripts in [`tirion-log/`](tirion-log/); commits retain `Tirion-Session:` trailers. At runtime, the crew invokes Tirion for each approved Fixer brief, rather than editing the target through another path.
+
+The workflows use Omega's `defineWorkflow`, `agentStep` and `toolStep`, then run through `AgentWorkflowRunner` with a checkpoint saver and resume support. `FileMemoryStore` retains lessons between shifts, while a scripted model keeps offline tests deterministic. See the checked API notes in [`docs/reference/omega-notes.md`](docs/reference/omega-notes.md).
+
+## Quick start
+
+Prerequisites: Node.js 22.18+, Docker, the Tirion CLI, and an OpenAI API key for real agents.
+
+1. `npm install`
+2. `cp .env.example .env` (on PowerShell: `Copy-Item .env.example .env`), then add `OPENAI_API_KEY` and the required Sonar settings.
+3. `node scripts/sonar-up.mjs --token`
+4. `node scripts/seed-target.mjs`
+5. `npm run shift`
+6. `npm run status`
+7. `npm run report`
+
+For a supervised overnight process that restarts the crew after a crash, use `npm run night`.
+
+## The pull-the-plug test
+
+`npm run plug` exercises the configured target by hard-killing the crew mid-step and verifying resume, completed-step non-repetition, and no duplicated side effects. `npm run plug -- --fake` performs the same offline check with fake Tirion, fake SonarQube, and a scripted model; it takes about a minute. Do not run either against a shift you need to preserve.
+
+## Morning report
+
+The report is written under `runs/<shift-id>/morning-report.md` and `.html`, with the current report available as [`runs/latest-report.html`](runs/latest-report.html) when a run creates it. It lists scanned, ready, rejected, skipped, and failed work; gate results; restart evidence; costs; and the Reporter narrative.
+
+## Measuring it
+
+`npm run judge` scores the repository against the hackathon criteria and writes its evidence to `runs/judge-check.json`. It measures workflow/checkpoint evidence, ready-item proof, Tirion and Sonar setup, trust constraints, and demo evidence; consult its output and `runs/` for run-dependent scores.
+
+## Configuration
+
+See [`.env.example`](.env.example) for every setting.
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` / `NIGHTSHIFT_MODEL` | Select and authorize the Omega agent model; use `scripted` for offline tests. |
+| `TARGET_REPO` / `TARGET_BASE` / `TARGET_TEST_CMD` | Select the protected target, its base branch, and its worktree test command. |
+| `SONAR_MODE` / `SONAR_HOST_URL` / `SONAR_TOKEN` / `SONAR_PROJECT_KEY` | Configure local or Cloud SonarQube analysis. |
+| `MAX_ISSUES`, `MAX_EFFORT_MIN`, `MAX_DIFF_LINES`, `MAX_DIFF_FILES` | Bound unattended work and its diff. |
+| `SHIFT_HOURS`, `RESCAN_MINUTES`, `HEARTBEAT_MINUTES` | Set shift duration, rescan cadence, and liveness logs. |
+| `GITHUB_ENABLED` | Set to `1` only to publish ready candidates as draft PRs. |
+
+## Repository map
+
+- `assets/` — project artwork.
+- `docs/` — design, demo, and Omega reference notes.
+- `prompts/` — Tirion build prompts.
+- `runs/` — shift logs, checkpoints, evidence, and morning reports.
+- `scripts/` — Sonar setup, target seeding, supervision, recovery, and judging commands.
+- `src/` — crew CLI, agents, workflows, guards, persistence, and integrations.
+- `test/` — Node test suites and fixtures.
+- `tirion-log/` — Tirion build transcripts.
+- `workspace/` — the seeded target repository and isolated worktrees.
+
+## Limits and honest notes
+
+Local SonarQube Community has no branch analysis, so candidate commits are scanned into a separate project key; Cloud mode uses branch analysis. The Gatekeeper model can only veto. GitHub PRs are off by default.
+
+Omega's `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` warning appears deliberately. The crew's own effects journal reconciles in-flight side effects by checking the world (including git and SonarQube) on resume after a hard kill, which is the recovery approach recommended by the Omega documentation.

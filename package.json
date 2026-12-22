@@ -8,6 +8,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "coverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\" && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs",
+    "sonar": "npm run coverage && node scripts/sonar-scan.mjs",
     "shift": "node --env-file-if-exists=.env src/cli.mjs shift",
     "night": "node --env-file-if-exists=.env scripts/supervise.mjs",
     "report": "node --env-file-if-exists=.env src/cli.mjs report",
