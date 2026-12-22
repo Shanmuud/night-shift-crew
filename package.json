@@ -13,7 +13,7 @@
     "status": "node --env-file-if-exists=.env src/cli.mjs status",
     "plug": "node --env-file-if-exists=.env scripts/pull-the-plug.mjs",
     "judge": "node --env-file-if-exists=.env scripts/judge-check.mjs",
-    "format": "prettier --write src scripts test"
+    "format": "prettier --write src test"
   },
   "dependencies": {
     "@future-agi/omega-core": "latest",

@@ -78,7 +78,7 @@ export async function runFixIssue(ctx, item) {
       description: "Create an isolated worktree.",
       inputSchema: {},
       execute: async () =>
-        ctx.effects.once(`${item.slug}:worktree`, async () => {
+        ctx.effects.once(`${item.slug}:worktree:${attempt}`, async () => {
           const state = await ensureWorktree({
             repo: ctx.config.targetRepo,
             base: ctx.config.targetBase || "HEAD",
@@ -211,12 +211,27 @@ export async function runFixIssue(ctx, item) {
               branch,
               patch,
               tirion: value.tirion,
-              gate: review
+              gatekeeper: { verdict: review.verdict, note: review.note },
+              sonar: {
+                targetGone: value.sonar.targetGone,
+                introduced: value.sonar.introduced,
+                remaining: value.sonar.remaining,
+                gateStatus: value.sonar.gate?.status
+              }
             });
-            return { ready: true, branch, patch, gate: review };
+            return { ready: true, branch, patch, gatekeeper: review };
           }
-          await ctx.ledger.setStatus(item.slug, "rejected", { reasons, gate: review });
-          return { ready: false, reasons, gate: review };
+          await ctx.ledger.setStatus(item.slug, "rejected", {
+            reasons,
+            gatekeeper: { verdict: review.verdict, note: review.note },
+            sonar: {
+              targetGone: value.sonar.targetGone,
+              introduced: value.sonar.introduced,
+              remaining: value.sonar.remaining,
+              gateStatus: value.sonar.gate?.status
+            }
+          });
+          return { ready: false, reasons, gatekeeper: review };
         });
         await ctx.lessons.remember({
           rule: item.rule,
@@ -224,7 +239,9 @@ export async function runFixIssue(ctx, item) {
           outcome: result.ready ? "ready" : "rejected",
           reason: result.ready ? review.note : result.reasons.join("; ")
         });
-        await ctx.effects.once(`${item.slug}:cleanup`, () => removeWorktree(ctx.config.targetRepo, worktree));
+        await ctx.effects.once(`${item.slug}:cleanup:${attempt}`, () =>
+          removeWorktree(ctx.config.targetRepo, worktree)
+        );
         return result;
       }
     })
@@ -258,7 +275,7 @@ export async function runFixIssue(ctx, item) {
       }),
       agentStep("review", gatekeeper, {
         input:
-          "{{nodes.brief.content}}\n{{nodes.verify.content.diff.text}}\n{{nodes.verify.content.tests}}\n{{nodes.verify.content.guard}}\n{{nodes.sonar_check.content}}"
+          "## Brief\n{{nodes.brief.content}}\n\n## Diff\n{{nodes.verify.content.diff.text}}\n\n## Tests\nPassed: {{nodes.verify.content.tests.passed}}\nOutput tail: {{nodes.verify.content.tests.stdout}}\n{{nodes.verify.content.tests.stderr}}\n\n## Diff guard\n{{nodes.verify.content.guard}}\n\n## SonarQube\nTarget gone: {{nodes.sonar_check.content.targetGone}}\nIntroduced issues: {{nodes.sonar_check.content.introduced}}\nGate status: {{nodes.sonar_check.content.gate.status}}"
       }),
       toolStep("decide", "decide", {
         arguments: {
