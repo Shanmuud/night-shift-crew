@@ -28,10 +28,12 @@ function sleepUntil(now, target, sleep) {
   return sleep(Math.max(0, target - now().getTime()));
 }
 
-async function loadShift(config, now) {
+export async function loadShift(config, now) {
   const currentFile = join(config.runsDir, "current.json");
   const current = await readJson(currentFile, null);
-  if (current?.status === "running" && new Date(current.endsAt) > now()) return { ...current, resumed: true };
+  if (current?.status === "running") {
+    return { ...current, resumed: true, afterEnd: new Date(current.endsAt) <= now() };
+  }
   const startedAt = now().toISOString();
   return {
     shiftId: shiftIdFor(new Date(startedAt)),
@@ -162,6 +164,23 @@ async function chooseWork(ctx, state, now) {
   return { type: "idle" };
 }
 
+export async function finishPastEndWork(ctx, state, now, stop, execute = runItem) {
+  const items = (await ctx.ledger.all()).filter((item) => item.status === "in_progress");
+  for (const item of items) {
+    let current = item;
+    while (!stop.requested && ["in_progress", "queued"].includes(current.status)) {
+      if (current.status === "queued") {
+        current = await ctx.ledger.setStatus(current.slug, "in_progress", {
+          attempt: Number(current.attempt ?? 0) + 1
+        });
+      }
+      await execute(ctx, state, current, now);
+      await persistShift(ctx, state);
+      current = await ctx.ledger.get(current.slug);
+    }
+  }
+}
+
 async function executeTurn(ctx, state, now) {
   const work = await chooseWork(ctx, state, now);
   if (work.type === "sweep") {
@@ -208,8 +227,16 @@ export async function runShift({
     restarts: (await readJson(join(ctx.shiftDir, "shift.json"), {})).restarts ?? []
   };
   await writeJsonAtomic(join(config.runsDir, "current.json"), current);
-  if (current.resumed) await resumeLog(ctx, state);
-  else
+  if (current.resumed) {
+    await resumeLog(ctx, state);
+    if (current.afterEnd) {
+      const item = await ctx.ledger.inProgress();
+      const message = item
+        ? `Restarted after the shift's end time: finishing ${item.slug} before wrapping up.`
+        : "Restarted after the shift's end time: no in-progress work remains; wrapping up.";
+      await log("shift", "shift.after_end", message, { slug: item?.slug });
+    }
+  } else
     await log(
       "shift",
       "shift.start",
@@ -222,7 +249,8 @@ export async function runShift({
   process.once("SIGINT", requestStop);
   process.once("SIGTERM", requestStop);
   ctx.baseline = await ensureBaseline(ctx);
-  while (!stop.requested && now() < new Date(state.endsAt)) {
+  if (current.afterEnd) await finishPastEndWork(ctx, state, now, stop);
+  while (!current.afterEnd && !stop.requested && now() < new Date(state.endsAt)) {
     try {
       if (
         !state.lastHeartbeatAt ||

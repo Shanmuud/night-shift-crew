@@ -1,15 +1,39 @@
 import assert from "node:assert/strict";
+import { execFile as execFileCallback } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { promisify } from "node:util";
 import {
   entriesAfterRestart,
   evaluatePlugEvidence,
+  fakeFixture,
   stepStarts,
   waitForFinal
 } from "../scripts/pull-the-plug.mjs";
 import { scoreOmega, scoreWorkTogether } from "../scripts/judge-check.mjs";
+
+const exec = promisify(execFileCallback);
+
+test("fake fixture always creates a committed main branch", async () => {
+  for (const defaultBranch of ["main", "master"]) {
+    const fixture = await fakeFixture({
+      ...process.env,
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "init.defaultBranch",
+      GIT_CONFIG_VALUE_0: defaultBranch
+    });
+    try {
+      const branch = await exec("git", ["branch", "--show-current"], { cwd: fixture.target });
+      const commits = await exec("git", ["rev-list", "--count", "HEAD"], { cwd: fixture.target });
+      assert.equal(branch.stdout.trim(), "main");
+      assert.equal(commits.stdout.trim(), "1");
+    } finally {
+      await rm(fixture.root, { recursive: true, force: true });
+    }
+  }
+});
 
 test("pull-the-plug helpers compare completed nodes around a resumed kill target", () => {
   const before = [

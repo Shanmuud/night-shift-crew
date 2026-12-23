@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import { platform, tmpdir } from "node:os";
+import { devNull, platform, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJson, readJsonl, writeJsonAtomic } from "../src/store.mjs";
@@ -58,22 +58,25 @@ function printTable(rows) {
   }
 }
 
-async function git(cwd, args) {
-  const result = await run("git", args, { cwd });
+async function git(cwd, args, env) {
+  const result = await run("git", args, { cwd, env });
   if (result.code !== 0) throw new Error(result.stderr || "git failed");
 }
 
-async function fakeFixture() {
+export async function fakeFixture(env = process.env) {
+  const globalConfig = platform() === "win32" ? "NUL" : devNull;
+  const fixtureEnv = { ...env, GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: "1" };
   const root = await mkdtemp(join(tmpdir(), "nightshift-plug-"));
   const target = join(root, "target");
   await mkdir(join(target, "src"), { recursive: true });
-  await git(root, ["init", target]);
-  await git(target, ["config", "user.name", "Night Shift Test"]);
-  await git(target, ["config", "user.email", "test@example.invalid"]);
+  await git(root, ["-c", "init.defaultBranch=main", "init", target], fixtureEnv);
+  await git(target, ["symbolic-ref", "HEAD", "refs/heads/main"], fixtureEnv);
+  await git(target, ["config", "user.name", "Night Shift Test"], fixtureEnv);
+  await git(target, ["config", "user.email", "test@example.invalid"], fixtureEnv);
   await writeFile(join(target, "src", "target.js"), "const target = 1;\n", "utf8");
   await writeFile(join(target, ".gitignore"), "node_modules/\n", "utf8");
-  await git(target, ["add", "."]);
-  await git(target, ["commit", "-m", "base"]);
+  await git(target, ["add", "."], fixtureEnv);
+  await git(target, ["-c", "commit.gpgsign=false", "commit", "-m", "base"], fixtureEnv);
   await mkdir(join(target, "node_modules"));
   const issues = [
     {
@@ -100,7 +103,7 @@ function shiftEnvironment(base, fixture, runsDir) {
     FAKE_SONAR_DELAY_MS: "0",
     FAKE_STEP_DELAY_MS: "1500",
     TARGET_REPO: fixture.target,
-    TARGET_BASE: "master",
+    TARGET_BASE: "main",
     TARGET_TEST_CMD: 'node -e "process.exit(0)"',
     FAKE_SONAR_ISSUES: fixture.issueFile,
     RUNS_DIR: runsDir,
@@ -178,7 +181,7 @@ export async function main(args = process.argv.slice(2), env = process.env) {
   const after = Number(argument(args, "--after", "1"));
   const fake = args.includes("--fake");
   const deadline = Date.now() + (fake ? 120_000 : 30 * 60_000);
-  const fixture = fake ? await fakeFixture() : null;
+  const fixture = fake ? await fakeFixture(env) : null;
   const stamp = runStamp();
   const runsDir = resolve(argument(args, "--runs-dir", fixture?.runsDir ?? join("runs", `plug-${stamp}`)));
   const childEnv = fake

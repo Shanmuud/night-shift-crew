@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
-import { runShift, workflowFailure } from "../src/shift.mjs";
+import { finishPastEndWork, loadShift, runShift, workflowFailure } from "../src/shift.mjs";
 import { readJson, readJsonl } from "../src/store.mjs";
 
 const exec = promisify(execFileCallback);
@@ -18,7 +18,7 @@ async function fixture(t) {
   t.after(() => rm(root, { recursive: true, force: true }));
   const repo = join(root, "target");
   await mkdir(join(repo, "src"), { recursive: true });
-  await git(root, ["init", repo]);
+  await git(root, ["-c", "init.defaultBranch=main", "init", repo]);
   await git(repo, ["config", "user.name", "Test"]);
   await git(repo, ["config", "user.email", "test@example.invalid"]);
   await mkdir(join(repo, "node_modules"), { recursive: true });
@@ -40,7 +40,7 @@ async function fixture(t) {
   await writeFile(issueFile, JSON.stringify(issues), "utf8");
   return {
     targetRepo: repo,
-    targetBase: "master",
+    targetBase: "main",
     targetTestCmd: 'node -e "process.exit(0)"',
     worktreesDir: join(root, "worktrees"),
     runsDir: join(root, "runs"),
@@ -85,6 +85,70 @@ test("workflow failures identify and redact their failed step", () => {
     {}
   );
   assert.deepEqual(sonarFailure.failedStep, { node: "sonar_check", stepIndex: 6, stepTotal: 8 });
+});
+
+test("expired running shift keeps its id and finishes only checkpointed work", async (t) => {
+  const root = await mkdtemp(join(process.cwd(), ".nightshift-expired-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const runsDir = join(root, "runs");
+  const shiftId = "2026-01-01-0000";
+  const endsAt = "2026-01-01T00:00:00.000Z";
+  await mkdir(join(runsDir, shiftId, "checkpoints"), { recursive: true });
+  await writeFile(join(runsDir, "current.json"), JSON.stringify({ shiftId, status: "running", endsAt }));
+  await writeFile(join(runsDir, shiftId, "checkpoints", "cut-off.json"), JSON.stringify({ checkpoint: {} }));
+  const current = await loadShift({ runsDir, shiftHours: 1 }, () => new Date("2026-01-01T00:01:00Z"));
+  assert.deepEqual(current, { shiftId, status: "running", endsAt, resumed: true, afterEnd: true });
+
+  const entries = { "cut-off": { slug: "cut-off", status: "in_progress", attempt: 1 } };
+  const ctx = {
+    shiftDir: join(runsDir, shiftId),
+    ledger: {
+      all: async () => Object.values(entries),
+      get: async (slug) => entries[slug],
+      setStatus: async (slug, status, extra) => {
+        entries[slug] = { ...entries[slug], ...extra, status };
+        return entries[slug];
+      }
+    }
+  };
+  const state = { shiftId };
+  const resumed = [];
+  await finishPastEndWork(
+    ctx,
+    state,
+    () => new Date("2026-01-01T00:01:00Z"),
+    { requested: false },
+    async (_ctx, _state, item) => {
+      resumed.push(item.slug);
+      await ctx.ledger.setStatus(item.slug, "ready");
+    }
+  );
+  assert.deepEqual(resumed, ["cut-off"]);
+  assert.equal(entries["cut-off"].status, "ready");
+});
+
+test("expired shift with no in-progress work writes its report and completes", async (t) => {
+  const config = await fixture(t);
+  const shiftId = "2026-01-01-0000";
+  const shiftDir = join(config.runsDir, shiftId);
+  await mkdir(shiftDir, { recursive: true });
+  await writeFile(
+    join(config.runsDir, "current.json"),
+    JSON.stringify({
+      shiftId,
+      startedAt: "2025-12-31T23:00:00.000Z",
+      endsAt: "2026-01-01T00:00:00.000Z",
+      status: "running"
+    })
+  );
+  await runShift({ config, now: () => new Date("2026-01-01T00:01:00Z"), sleep: async () => undefined });
+  const current = await readJson(join(config.runsDir, "current.json"), null);
+  const log = await readJsonl(join(shiftDir, "log.jsonl"));
+  assert.equal(current.shiftId, shiftId);
+  assert.equal(current.status, "ended");
+  await readFile(join(shiftDir, "morning-report.md"), "utf8");
+  assert.ok(log.some((entry) => entry.event === "shift.after_end"));
+  assert.ok(!log.some((entry) => entry.event === "scout.sweep"));
 });
 
 test("short shift writes a complete morning report", async (t) => {
