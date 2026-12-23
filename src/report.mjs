@@ -168,30 +168,66 @@ function lineOf(issue) {
   return issue?.textRange?.startLine ?? issue?.line ?? "?";
 }
 
-function rejectedReason(item) {
+function gatekeeperFirstSentence(item) {
+  const rejected = (item.reasons ?? []).find((reason) => String(reason).startsWith("Gatekeeper rejected:"));
+  return String(item.gatekeeper?.note ?? rejected?.replace(/^Gatekeeper rejected:\s*/, "") ?? "")
+    .split(/(?<=[.!?])\s/)[0]
+    .trim();
+}
+
+function rejectionKind(item) {
   const reasons = item.reasons ?? [];
+  const introduced = Array.isArray(item.sonar?.introduced) ? item.sonar.introduced : [];
+  if (reasons.includes("tests failed")) return "tests";
+  if (introduced.length || item.sonar?.gateStatus === "ERROR" || item.sonar?.targetGone === false)
+    return "sonar";
+  if (reasons.includes("Diff exceeded the allowed files, lines, or paths.")) return "guard";
+  if (reasons.includes("No change was committed.")) return "no-change";
+  if (gatekeeperFirstSentence(item)) return "gatekeeper";
+  return "other";
+}
+
+function rejectedReason(item) {
   const facts = [];
-  if (reasons.includes("tests failed")) facts.push("the test suite failed");
-  if (reasons.includes("Diff exceeded the allowed files, lines, or paths.")) {
+  const reasons = item.reasons ?? [];
+  if (reasons.includes("tests failed")) facts.push("The test suite failed");
+  if (reasons.includes("Diff exceeded the allowed files, lines, or paths."))
     facts.push(`the change was bigger than allowed or touched files outside ${item.file}`);
-  }
+  if (reasons.includes("No change was committed."))
+    facts.push("Tirion made no change, so there was nothing to check");
   if (item.sonar?.targetGone === false) facts.push("the Sonar issue was still there after the fix");
   const introduced = Array.isArray(item.sonar?.introduced) ? item.sonar.introduced : [];
   if (introduced.length) {
-    const first = introduced[0];
-    facts.push(
-      `Sonar found ${introduced.length} new ${plural(introduced.length, "issue")} (${first.rule ?? "unknown rule"}, line ${lineOf(first)})`
-    );
+    const details = introduced
+      .map((issue) => `${issue.rule ?? "unknown rule"}, line ${lineOf(issue)}`)
+      .join("; ");
+    facts.push(`Sonar found ${introduced.length} new ${plural(introduced.length, "issue")} (${details})`);
   }
   if (item.sonar?.gateStatus === "ERROR") facts.push("the quality gate failed");
-  if (!facts.length) facts.push("the recorded checks did not accept the fix");
-  const gatekeeperReason = reasons.find((reason) => String(reason).startsWith("Gatekeeper rejected:"));
-  const note = String(
-    item.gatekeeper?.note ?? gatekeeperReason?.replace(/^Gatekeeper rejected:\s*/, "") ?? ""
-  )
-    .split(/(?<=[.!?])\s/)[0]
-    .trim();
-  return `${facts.join("; ")}.${note ? ` Gatekeeper: "${note}"` : ""}`;
+  if (!facts.length && rejectionKind(item) === "gatekeeper")
+    facts.push(
+      "Every automatic check passed (tests, Sonar issue gone, gate OK), but the Gatekeeper agent caught a behaviour change"
+    );
+  const note = gatekeeperFirstSentence(item) || "No Gatekeeper note recorded.";
+  return `${facts.join("; ") || "The recorded checks did not accept the fix"}. Gatekeeper: "${note}"`;
+}
+
+function rejectionSummary(items) {
+  const labels = {
+    tests: "by the test suite",
+    sonar: "with a new Sonar issue or failed gate",
+    guard: "by the change guard",
+    "no-change": "where Tirion made no change",
+    gatekeeper: "by the Gatekeeper after every automatic check passed",
+    other: "for another recorded reason"
+  };
+  const counts = new Map();
+  for (const item of items) {
+    const kind = rejectionKind(item);
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  }
+  const parts = [...counts].map(([kind, count]) => `${count} ${labels[kind]}`);
+  return `${items.length} refused: ${parts.join(", ")}. Nothing refused was shipped.`;
 }
 
 function gatekeeperNote(item) {
@@ -208,7 +244,33 @@ function restartRedoSentence(duplicateCount, duplicateKeys) {
   return `Completed steps redone: ${duplicateCount} (duplicate effects: ${duplicateKeys.join(", ")}).`;
 }
 
-function restartFacts(log, shift, duplicateEffects) {
+function localTimestamp(value) {
+  const match = String(value).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (!match) return Number.NaN;
+  const [, year, month, day, hour, minute, second = "0"] = match;
+  return new Date(year, Number(month) - 1, day, hour, minute, second).getTime();
+}
+
+async function operatorNotes(runsDir) {
+  try {
+    return (await readFile(join(runsDir, "operator-notes.md"), "utf8"))
+      .split(/\r?\n/)
+      .map((line) => ({ line, at: localTimestamp(line) }))
+      .filter(({ at }) => Number.isFinite(at));
+  } catch {
+    return [];
+  }
+}
+
+function deliberateRestart(restart, notes) {
+  const killedAt = new Date(restart.at).getTime();
+  return notes.some(
+    ({ line, at }) =>
+      /chaos test|pull-the-plug|hard-killed/i.test(line) && at <= killedAt && killedAt - at <= 3 * 60_000
+  );
+}
+
+function restartFacts(log, shift, duplicateEffects, notes) {
   const resumes = log
     .map((entry, index) => ({ entry, index }))
     .filter(({ entry }) => entry.event === "shift.resume");
@@ -216,7 +278,7 @@ function restartFacts(log, shift, duplicateEffects) {
     return resumes.map(({ entry, index }) => {
       const previous = log[index - 1] ?? {};
       const gap = Math.max(0, Math.round((new Date(entry.ts) - new Date(previous.ts)) / 1000));
-      return {
+      const restart = {
         at: previous.ts ?? entry.ts,
         slug: entry.slug ?? "the active item",
         step: entry.step ?? "the current step",
@@ -224,25 +286,32 @@ function restartFacts(log, shift, duplicateEffects) {
         duplicateCount: duplicateEffects.count,
         duplicateKeys: duplicateEffects.keys
       };
+      return { ...restart, deliberate: deliberateRestart(restart, notes) };
     });
   }
-  return (shift.restarts ?? []).map((restart) => ({
-    at: restart.at ?? restart.resumedAt,
-    slug: restart.slug ?? "the active item",
-    step: restart.step ?? "the current step",
-    gap:
-      restart.at && restart.resumedAt
-        ? Math.round((new Date(restart.resumedAt) - new Date(restart.at)) / 1000)
-        : 0,
-    duplicateCount: duplicateEffects.count,
-    duplicateKeys: duplicateEffects.keys
-  }));
+  return (shift.restarts ?? []).map((restart) => {
+    const facts = {
+      at: restart.at ?? restart.resumedAt,
+      slug: restart.slug ?? "the active item",
+      step: restart.step ?? "the current step",
+      gap:
+        restart.at && restart.resumedAt
+          ? Math.round((new Date(restart.resumedAt) - new Date(restart.at)) / 1000)
+          : 0,
+      duplicateCount: duplicateEffects.count,
+      duplicateKeys: duplicateEffects.keys
+    };
+    return { ...facts, deliberate: deliberateRestart(facts, notes) };
+  });
 }
 
 async function patchPreview(item) {
   if (!item.patch) return "Patch unavailable.";
   try {
-    return (await readFile(item.patch, "utf8")).split(/\r?\n/).slice(0, 60).join("\n");
+    const lines = (await readFile(item.patch, "utf8")).split(/\r?\n/);
+    const diffStart = lines.findIndex((line) => line.startsWith("diff --git"));
+    if (diffStart === -1) return "Patch unavailable.";
+    return lines.slice(diffStart, diffStart + 40).join("\n");
   } catch {
     return "Patch unavailable.";
   }
@@ -259,12 +328,13 @@ async function targetDetails(config) {
 }
 
 async function factsFor(config, shiftDir) {
-  const [log, ledgerObject, shift, effects, target] = await Promise.all([
+  const [log, ledgerObject, shift, effects, target, notes] = await Promise.all([
     readJsonl(join(shiftDir, "log.jsonl")),
     readJson(join(shiftDir, "ledger.json"), {}),
     readJson(join(shiftDir, "shift.json"), {}),
     readJsonl(join(shiftDir, "effects.jsonl")),
-    targetDetails(config)
+    targetDetails(config),
+    operatorNotes(config.runsDir)
   ]);
   const items = Object.values(ledgerObject);
   const ready = items.filter((item) => item.status === "ready");
@@ -274,7 +344,7 @@ async function factsFor(config, shiftDir) {
   const tirionRuns = log.filter((entry) => entry.event === "tirion.done");
   const tirionCost = tirionRuns.reduce((total, entry) => total + Number(entry.costUsd ?? 0), 0);
   const duplicates = duplicateEffects(effects);
-  const restarts = restartFacts(log, shift, duplicates);
+  const restarts = restartFacts(log, shift, duplicates, notes);
   const sonarScanned = items.filter((item) => item.sonar?.gateStatus);
   return {
     log,
@@ -304,9 +374,14 @@ function reporterFacts(facts) {
     "issues cleared": facts.ready.reduce((total, item) => total + (item.issues?.length ?? 0), 0),
     "refused by the gate": facts.rejected.length,
     restarts: facts.restarts.map(
-      ({ step, gap, duplicateCount, duplicateKeys }) =>
-        `Restarted during ${step} after ${gap} seconds; the cut-off ${step} ran again from its start. ${restartRedoSentence(duplicateCount, duplicateKeys)}`
+      ({ step, gap, duplicateCount, duplicateKeys, deliberate }) =>
+        `${deliberate ? "Operator's deliberate pull-the-plug test" : "Restarted"} during ${step} after ${gap} seconds; the cut-off ${step} ran again from its start. ${restartRedoSentence(duplicateCount, duplicateKeys)}`
     ),
+    "refusal summary": rejectionSummary(facts.rejected),
+    "idle time": facts.idleTime || undefined,
+    "first human action": facts.ready.some((item) => item.risk === "behaviour-sensitive")
+      ? "Review the behaviour-sensitive fixes first."
+      : undefined,
     failures: facts.failed.map((item) => item.error ?? "Unknown failure."),
     "Tirion cost": `$${facts.tirionCost.toFixed(2)}`,
     "Tirion runs": facts.tirionRuns,
@@ -335,32 +410,59 @@ async function narrative(model, facts) {
 }
 
 function fallbackNarrative(facts) {
-  const issuesCleared = facts.ready.reduce((total, item) => total + (item.issues?.length ?? 0), 0);
-  const failures = facts.failed.map((item) => item.error ?? "Unknown failure.").join("; ");
-  const restarts = facts.restarts.map(({ step, gap }) => `${step} after ${gap} seconds`).join("; ");
-  return [
-    `The crew left ${facts.ready.length} ${plural(facts.ready.length, "fix", "fixes")} ready and cleared ${issuesCleared} ${plural(issuesCleared, "issue")}`,
-    facts.rejected.length
-      ? `${facts.rejected.length} ${plural(facts.rejected.length, "fix", "fixes")} refused by the gate`
-      : "",
-    failures ? `the crew could not finish ${failures}` : "",
-    restarts ? `it restarted during ${restarts}` : ""
-  ]
-    .filter(Boolean)
-    .join(", ")
-    .concat(".");
+  const sensitive = facts.ready.filter((item) => item.risk === "behaviour-sensitive").length;
+  const automaticPasses = facts.rejected.filter(
+    (item) =>
+      gatekeeperFirstSentence(item) &&
+      testsPassed(item) &&
+      item.sonar?.targetGone === true &&
+      item.sonar?.gateStatus === "OK"
+  ).length;
+  const restart = facts.restarts[0];
+  const readySentence = sensitive
+    ? `${facts.ready.length} fixes are ready; read the ${sensitive} marked ⚠ first.`
+    : `${facts.ready.length} fixes are ready.`;
+  const refusalSentence = facts.rejected.length
+    ? `The gate refused ${facts.rejected.length}${automaticPasses ? `, including ${automaticPasses} that passed every automatic check but changed behaviour` : ""}.`
+    : "";
+  const restartLabel = facts.restarts.length === 1 ? "one restart" : `${facts.restarts.length} restarts`;
+  const restartEvent = restart?.deliberate
+    ? facts.restarts.length === 1
+      ? "was the deliberate pull-the-plug test"
+      : "included deliberate pull-the-plug tests"
+    : facts.restarts.length === 1
+      ? "was a crash"
+      : "were crashes";
+  const restartSentence = restart
+    ? `The ${restartLabel} ${restartEvent}: back in ${restart.gap} s, ${restart.duplicateCount ? `${restart.duplicateCount} finished ${plural(restart.duplicateCount, "step")} redone` : "no finished work redone"}.`
+    : "";
+  const failureSentence = facts.failed.length
+    ? `${facts.failed.length} ${plural(facts.failed.length, "crash")} stopped work.`
+    : "";
+  return [readySentence, refusalSentence, restartSentence || failureSentence].filter(Boolean).join(" ");
+}
+
+function narrativeSentences(text) {
+  return (
+    String(text)
+      .trim()
+      .match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/gu) ?? []
+  );
+}
+
+function wordCount(text) {
+  return text.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
 }
 
 export function validNarrative(text) {
-  let sentences = 0;
-  for (let index = 0; index < text.length; index += 1) {
-    if (text[index] !== "." && text[index] !== "!" && text[index] !== "?") continue;
-    while (text[index + 1] === "." || text[index + 1] === "!" || text[index + 1] === "?") {
-      index += 1;
-    }
-    if (index + 1 === text.length || /\s/u.test(text[index + 1])) sentences += 1;
-  }
-  return (sentences || 1) <= 3 && !/\b[a-z]+[A-Z]\w*\b/.test(text);
+  const sentences = narrativeSentences(text);
+  return (
+    wordCount(text) <= 70 &&
+    sentences.length >= 2 &&
+    sentences.length <= 3 &&
+    sentences.every((sentence) => wordCount(sentence) <= 30) &&
+    !/\b[a-z]+[A-Z]\w*\b/.test(text)
+  );
 }
 
 function readyBranch(item) {
@@ -372,20 +474,58 @@ function diffCommand(facts, item) {
 }
 
 function readyLine(facts, item) {
-  const risk = item.risk === "behaviour-sensitive" ? " ⚠ behaviour-sensitive" : "";
-  return `- [ ] ${item.file}: ${item.ruleName ?? item.rule}${risk}\n  \`${diffCommand(facts, item)}\`\n  ${patchPath(facts.config, item)}`;
+  return `- [ ] ${item.file}: ${item.ruleName ?? item.rule} ⚠\n  \`${diffCommand(facts, item)}\``;
+}
+
+function testsPassed(item) {
+  return item.tests?.passed === true || item.gatekeeper?.testsPassed === true;
+}
+
+function readyRuleLine(group) {
+  const allVerified = group.items.every(
+    (item) => item.sonar?.targetGone === true && item.sonar?.gateStatus === "OK"
+  );
+  const verified = group.items.filter(
+    (item) => item.sonar?.targetGone === true && item.sonar?.gateStatus === "OK"
+  ).length;
+  const result = allVerified
+    ? `tests passed, Sonar issue gone and gate OK for all ${group.items.length}`
+    : `${verified} of ${group.items.length} have the Sonar issue gone and gate OK`;
+  return `- ${group.name} (${group.key}): ${group.items.length} fixes; ${result}.`;
 }
 
 function restartLine(restart) {
-  const stopped = `- Killed at ${timeLabel(restart.at)} during ${restart.step} of ${restart.slug}.`;
-  return `${stopped} Back in ${restart.gap} s and resumed at that step; the cut-off ${restart.step} ran again from its start. ${restartRedoSentence(restart.duplicateCount, restart.duplicateKeys)}`;
+  const detail = `Killed at ${timeLabel(restart.at)} during ${restart.step} of ${restart.slug}. Back in ${restart.gap} s and resumed at that step; the cut-off ${restart.step} ran again from its start. ${restartRedoSentence(restart.duplicateCount, restart.duplicateKeys)}`;
+  return `- ${restart.deliberate ? "Deliberate pull-the-plug test (see operator notes): " : ""}${detail}`;
+}
+
+function readyFixesMarkdown(facts) {
+  return [
+    "# Ready fixes",
+    "",
+    ...facts.ready.map((item) =>
+      [
+        `## ${item.file}`,
+        `- Rule: ${item.ruleName ?? item.rule} (${item.rule ?? "unknown rule"})`,
+        `- Branch: ${readyBranch(item)}`,
+        `- Diff: \`${diffCommand(facts, item)}\``,
+        `- Patch: ${patchPath(facts.config, item)}`,
+        `- Gatekeeper note: ${gatekeeperNote(item)}`,
+        ""
+      ].join("\n")
+    )
+  ].join("\n");
+}
+
+function htmlText(line) {
+  return escapeHtml(String(line).replace(/^- /, ""));
 }
 
 function restartHtmlLine(restart) {
   const sentence = restartRedoSentence(restart.duplicateCount, restart.duplicateKeys);
-  const line = restartLine(restart);
-  if (!restart.duplicateCount) return `<p>${escapeHtml(line)}</p>`;
-  return `<p>${escapeHtml(line.slice(0, -sentence.length))}<span class="bad">${escapeHtml(sentence)}</span></p>`;
+  const line = restartLine(restart).replace(/^- /, "");
+  if (!restart.duplicateCount) return `<p>${htmlText(line)}</p>`;
+  return `<p>${htmlText(line.slice(0, -sentence.length))}<span class="bad">${escapeHtml(sentence)}</span></p>`;
 }
 
 function skippedLine(group) {
@@ -425,25 +565,35 @@ function markdownReport(facts, narrativeText) {
       "",
       "## Needs you",
       facts.ready.length
-        ? facts.ready
-            .sort(
-              (a, b) => Number(b.risk === "behaviour-sensitive") - Number(a.risk === "behaviour-sensitive")
+        ? `Review ${facts.ready.length} ready fixes (${issuesCleared} Sonar issues). Nothing is merged; you decide.`
+        : "Nothing needs your attention.",
+      ...(facts.ready.some((item) => item.risk === "behaviour-sensitive")
+        ? [
+            `Read these first (${facts.ready.filter((item) => item.risk === "behaviour-sensitive").length} behaviour-sensitive, marked ⚠):`,
+            ...facts.ready
+              .filter((item) => item.risk === "behaviour-sensitive")
+              .map((item) => readyLine(facts, item))
+          ]
+        : []),
+      ...(facts.ready.some((item) => item.risk !== "behaviour-sensitive")
+        ? [
+            "The rest are mechanical:",
+            ...readyGroups(facts.ready.filter((item) => item.risk !== "behaviour-sensitive")).map(
+              readyRuleLine
             )
-            .map((item) => readyLine(facts, item))
-            .join("\n")
-        : facts.failed.length || facts.invalidScout.length
-          ? ""
-          : "Nothing needs your attention.",
-      ...facts.failed.map(
-        (item) => `- The crew could not finish **${item.slug}**: ${item.error ?? "Unknown failure."}`
-      ),
+          ]
+        : []),
+      facts.ready.length
+        ? `\`git -C ${facts.target.repo} for-each-ref --format='%(refname:short)' refs/heads/ready/ | xargs -I{} git -C ${facts.target.repo} diff --stat ${facts.targetBase}...{}\``
+        : "",
+      facts.ready.length ? `[all ${facts.ready.length} fixes](ready-fixes.md)` : "",
       ...facts.invalidScout.map((item) => `- Scout returned no valid verdict for **${item.slug}**.`),
       "",
       "## Rejected by the gate",
-      facts.rejected.length
-        ? facts.rejected.map((item) => `- **${item.slug}**: ${rejectedReason(item)}`).join("\n")
-        : "- None.",
-      "Nothing rejected was shipped.",
+      facts.rejected.length ? rejectionSummary(facts.rejected) : "- None.",
+      ...(facts.rejected.length
+        ? facts.rejected.map((item) => `- **${item.slug}**: ${rejectedReason(item)}`)
+        : []),
       "",
       "## Failures and restarts",
       ...facts.failed.map((item) => `- **${item.slug}**: ${item.error ?? "Unknown failure."}`),
@@ -495,22 +645,21 @@ function readyGroups(items) {
 }
 
 async function readyChecklist(facts) {
-  const groups = readyGroups(facts.ready);
-  return (
-    await Promise.all(
-      groups.map(async (group) => {
-        const rows = await Promise.all(
-          group.items.map(async (item) => {
-            const preview = await patchPreview(item);
-            const risk =
-              item.risk === "behaviour-sensitive" ? '<span class="risk">behaviour-sensitive</span>' : "";
-            return `<details class="ready-row"><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code>${escapeHtml(item.file)}</code>${risk}</summary><div class="ready-detail"><p><code>${escapeHtml(diffCommand(facts, item))}</code></p><p>Patch: <code>${escapeHtml(patchPath(facts.config, item))}</code></p><p>Gatekeeper's note: ${escapeHtml(item.gatekeeper?.note ?? "No note recorded.")}</p><pre>${escapeHtml(preview)}</pre></div></details>`;
-          })
-        );
-        return `<section class="rule-group"><h3>${escapeHtml(group.name)} <code>${escapeHtml(group.key)}</code> <small>(${group.items.length})</small></h3>${rows.join("")}</section>`;
-      })
-    )
-  ).join("");
+  const sensitive = facts.ready.filter((item) => item.risk === "behaviour-sensitive");
+  const mechanical = readyGroups(facts.ready.filter((item) => item.risk !== "behaviour-sensitive"));
+  const row = async (item, open = false) => {
+    const preview = await patchPreview(item);
+    const file = escapeHtml(item.file).replaceAll("/", "/<wbr>");
+    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${open ? '<span class="risk">behaviour-sensitive</span>' : ` — ${escapeHtml(item.ruleName ?? item.rule)}`}</summary><div class="ready-detail">${open ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
+  };
+  const sensitiveRows = await Promise.all(sensitive.map((item) => row(item, true)));
+  const mechanicalGroups = await Promise.all(
+    mechanical.map(async (group) => {
+      const rows = await Promise.all(group.items.map((item) => row(item)));
+      return `<details class="rule-group"><summary>${htmlText(readyRuleLine(group))}</summary>${rows.join("")}</details>`;
+    })
+  );
+  return `${sensitiveRows.join("")}${mechanicalGroups.join("")}`;
 }
 
 function card(title, content, className = "") {
@@ -524,21 +673,26 @@ async function htmlReport(facts, narrativeText) {
   const gateOk = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "OK").length;
   const gateError = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "ERROR").length;
   const checklist = await readyChecklist(facts);
-  const needs =
-    [
-      checklist,
-      ...facts.invalidScout.map(
-        (item) => `<p>Scout returned no valid verdict for ${escapeHtml(item.slug)}.</p>`
-      )
-    ].join("") || "<p>Nothing needs your attention.</p>";
+  const needs = [
+    facts.ready.length
+      ? `<p>Review ${facts.ready.length} ready fixes (${issuesCleared} Sonar issues). Nothing is merged; you decide.</p>`
+      : "<p>Nothing needs your attention.</p>",
+    checklist,
+    facts.ready.length
+      ? `<p><code>git -C ${escapeHtml(facts.target.repo)} for-each-ref --format='%(refname:short)' refs/heads/ready/ | xargs -I{} git -C ${escapeHtml(facts.target.repo)} diff --stat ${escapeHtml(facts.targetBase)}...{}</code></p><p><a href="ready-fixes.md">all ${facts.ready.length} fixes</a></p>`
+      : "",
+    ...facts.invalidScout.map(
+      (item) => `<p>Scout returned no valid verdict for ${escapeHtml(item.slug)}.</p>`
+    )
+  ].join("");
   const rejected = facts.rejected.length
-    ? facts.rejected
+    ? `<p>${escapeHtml(rejectionSummary(facts.rejected))}</p>${facts.rejected
         .map((item) => {
           const reason = rejectedReason(item).replace(/ Gatekeeper: ".*"$/, "");
           const note = gatekeeperNote(item);
           return `<details class="compact-line"><summary><code>${escapeHtml(item.file)}</code> — ${escapeHtml(reason)}</summary><p>Gatekeeper's quote: ${escapeHtml(note)}</p></details>`;
         })
-        .join("")
+        .join("")}`
     : "<p>None.</p>";
   const restartLines = [...facts.restarts.map(restartLine)];
   const failureLines = facts.failed.map((item) => `${item.slug}: ${item.error ?? "Unknown failure."}`);
@@ -548,7 +702,7 @@ async function htmlReport(facts, narrativeText) {
   const title = `${facts.target.name}${facts.target.version ? ` ${facts.target.version}` : ""}`;
   const css = [
     ":root{color-scheme:dark;--bg:#101525;--card:#1d2740;--ink:#e9edf7;--muted:#aab5d1;--green:#75d69b;--amber:#ffc857;--red:#ff7b7b}*{box-sizing:border-box}",
-    "body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;line-height:1.35}header{padding:1.2rem max(1rem,calc((100% - 900px)/2));background:#172244}main{max-width:900px;margin:auto;padding:.7rem 1rem}h1{margin:0;font-size:1.5rem}h2{font-size:1.1rem;margin:0 0 .45rem}h3{font-size:.9rem;margin:.5rem 0}p{margin:.35rem 0}.greeting{margin:.35rem 0 .7rem}.tiles{display:flex;gap:.45rem;flex-wrap:wrap}.tile,.card,.reporter-note{background:var(--card);border-radius:.45rem;padding:.65rem}.tile{min-width:92px;flex:1}.tile b{display:block;font-size:1.45rem}.badge,.risk{display:inline-block;border-radius:99px;padding:.08rem .38rem;font-size:.78rem}.badge{background:#33415f}.risk{margin-left:.45rem;background:#624d17;color:#fff0bf}.green{color:var(--green)}.amber{color:var(--amber)}.bad{color:var(--red)}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}pre{overflow:auto;white-space:pre-wrap;background:var(--bg);padding:.55rem;border-radius:.3rem}.reporter-note{margin:.7rem 0;font-style:italic;border-left:.25rem solid var(--green)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.card{margin:.7rem 0}.refused{border-top:.25rem solid var(--red)}.restarts{border-top:.25rem solid var(--amber)}.compact-line,.ready-row{display:block;border-top:1px solid #53607c;padding:.35rem 0}.compact-line summary,.ready-row summary{cursor:pointer}.ready-row summary{display:flex;align-items:center;gap:.35rem}.ready-row input{margin:0}.ready-detail{padding:.2rem .2rem 0 1.45rem}.rule-group{margin:.45rem 0}.rule-group h3 small{color:var(--muted)}time{color:var(--muted)}@media(max-width:500px){header{padding:1rem}.pair{grid-template-columns:1fr}}@media print{body{background:#fff;color:#111}header,.tile,.card,.reporter-note,pre{background:#f4f5f7;color:#111}details>*{display:block!important}details>summary{display:list-item!important}}@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#172033;--muted:#526079}}"
+    "body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;line-height:1.35}header{padding:1.2rem max(1rem,calc((100% - 900px)/2));background:#172244}main{max-width:900px;margin:auto;padding:.7rem 1rem}h1{margin:0;font-size:1.5rem}h2{font-size:1.1rem;margin:0 0 .45rem}h3{font-size:.9rem;margin:.5rem 0}p{margin:.35rem 0}.greeting{margin:.35rem 0 .7rem}.tiles{display:flex;gap:.45rem;flex-wrap:wrap}.tile,.card,.reporter-note{background:var(--card);border-radius:.45rem;padding:.65rem}.tile{min-width:92px;flex:1}.tile b{display:block;font-size:1.45rem}.badge,.risk{display:inline-block;border-radius:99px;padding:.08rem .38rem;font-size:.78rem}.badge{background:#33415f}.risk{margin-left:.45rem;background:#624d17;color:#fff0bf}.green{color:var(--green)}.amber{color:var(--amber)}.bad{color:var(--red)}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.ready-file{word-break:normal;overflow-wrap:anywhere}.ready-rule{color:var(--muted);font-size:.85rem}pre{overflow:auto;white-space:pre-wrap;background:var(--bg);padding:.55rem;border-radius:.3rem}.reporter-note{margin:.7rem 0;font-style:italic;border-left:.25rem solid var(--green)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.card{margin:.7rem 0}.refused{border-top:.25rem solid var(--red)}.restarts{border-top:.25rem solid var(--amber)}.compact-line,.ready-row{display:block;border-top:1px solid #53607c;padding:.35rem 0}.compact-line summary,.ready-row summary{cursor:pointer}.ready-row summary{display:flex;align-items:center;gap:.35rem}.ready-row input{margin:0}.ready-detail{padding:.2rem .2rem 0 1.45rem}.rule-group{margin:.45rem 0}.rule-group h3 small{color:var(--muted)}time{color:var(--muted)}@media(max-width:500px){header{padding:1rem}.pair{grid-template-columns:1fr}}@media print{body{background:#fff;color:#111}header,.tile,.card,.reporter-note,pre{background:#f4f5f7;color:#111}details>*{display:block!important}details>summary{display:list-item!important}}@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#172033;--muted:#526079}}"
   ].join("");
   const gateSummary = `${facts.sonarScanned.length} ${plural(facts.sonarScanned.length, "fix", "fixes")} scanned by SonarQube: ${gateOk} gate OK, ${gateError} gate ERROR`;
   const failures = restarts.length
@@ -558,7 +712,7 @@ async function htmlReport(facts, narrativeText) {
       ].join("")
     : '<p class="calm">No crashes, no restarts.</p>';
   const skippedHtml = skipped.length
-    ? skipped.map((line) => `<p>${escapeHtml(line)}</p>`).join("")
+    ? skipped.map((line) => `<p>${htmlText(line)}</p>`).join("")
     : "<p>None.</p>";
   const quality = `<p>${escapeHtml(gateSummary)}</p>${gateErrors.map((item) => `<p class="bad">${escapeHtml(item.slug)}: gate ERROR</p>`).join("")}`;
   const cost = `$${facts.tirionCost.toFixed(2)} across ${facts.tirionRuns} Tirion ${plural(facts.tirionRuns, "run")}; ${facts.log.filter((entry) => entry.event === "heartbeat").length} heartbeats; longest log gap ${facts.longestGap} minutes.`;
@@ -601,6 +755,7 @@ export async function writeMorningReport({ config, shiftId, model }) {
   const markdownFile = join(shiftDir, "morning-report.md");
   const htmlFile = join(shiftDir, "morning-report.html");
   await writeFile(markdownFile, markdown, "utf8");
+  await writeFile(join(shiftDir, "ready-fixes.md"), readyFixesMarkdown(facts), "utf8");
   await writeFile(htmlFile, html, "utf8");
   await copyFile(htmlFile, join(config.runsDir, "latest-report.html"));
   return { markdownFile, htmlFile, facts };

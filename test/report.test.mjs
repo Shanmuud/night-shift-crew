@@ -16,7 +16,18 @@ async function fixture(effects = "", { lastWorkAt = "2025-12-23T01:00:00.000Z", 
   await mkdir(targetRepo);
   await writeFile(join(targetRepo, "package.json"), '{"name":"moment","version":"2.30.1"}\n');
   const patch = join(shiftDir, "ready", "sensitive.patch");
-  await writeFile(patch, "diff --git a/src/a.js b/src/a.js\n+const fixed = true;\n");
+  await writeFile(
+    patch,
+    [
+      "From 1234567890abcdef Mon Sep 17 00:00:00 2001",
+      "From: Example Author <author@example.com>",
+      "Date: Tue, 23 Dec 2025 00:00:00 +0000",
+      "Subject: [PATCH] Fix a",
+      "",
+      "diff --git a/src/a.js b/src/a.js",
+      ...Array.from({ length: 45 }, (_, index) => `+const fixed${index} = true;`)
+    ].join("\n")
+  );
   const ledger = {
     sensitive: {
       slug: "sensitive",
@@ -50,7 +61,11 @@ async function fixture(effects = "", { lastWorkAt = "2025-12-23T01:00:00.000Z", 
         "tests failed",
         "Gatekeeper rejected: The diff matches src/lib/moment/get-set.js. No extra files were touched."
       ],
-      sonar: { targetGone: false, gateStatus: "ERROR" }
+      sonar: {
+        targetGone: false,
+        introduced: [{ rule: "javascript:S3500", line: 50 }],
+        gateStatus: "ERROR"
+      }
     },
     failed: { slug: "failed", status: "failed", error: "Timed out while editing." },
     skippedOne: {
@@ -103,10 +118,17 @@ async function fixture(effects = "", { lastWorkAt = "2025-12-23T01:00:00.000Z", 
   return { root, runsDir, shiftId, targetRepo };
 }
 
-test("validNarrative preserves sentence-count validation", () => {
-  for (const text of ["ok.", "ok...", "verdict.\n", "a. b! c?", "3.5 is fine", "", "no end"]) {
-    assert.equal(validNarrative(text), true, text);
-  }
+test("validNarrative requires concise, plain two- or three-sentence prose", () => {
+  assert.equal(validNarrative("The crew finished safely. Review the ready fixes first."), true);
+  assert.equal(validNarrative("One sentence only."), false);
+  assert.equal(validNarrative("The camelCase summary is wrong. Review the ready fixes first."), false);
+  assert.equal(validNarrative(`${"Word ".repeat(71)}. Review the ready fixes first.`), false);
+  assert.equal(
+    validNarrative(
+      "The crew left 42 fixes ready and cleared 57 issues, review the behaviour-sensitive fixes first, the one restart was the operator's deliberate pull-the-plug test, 8 fixes refused by the gate, it restarted during tirion_fix after 17 seconds."
+    ),
+    false
+  );
 });
 
 test("morning report presents audited facts and survives a Reporter failure", async () => {
@@ -143,9 +165,10 @@ test("morning report presents audited facts and survives a Reporter failure", as
     "· 1 failed · 1 restart · \\$0\\.42 Tirion · nothing merged"
   ].join(" ");
   assert.match(report, new RegExp(headline));
-  assert.match(report, /- \[ \] src\/a\.js: Avoid confusing names ⚠ behaviour-sensitive/);
+  assert.match(report, /- \[ \] src\/a\.js: Avoid confusing names ⚠/);
   assert.match(report, /git -C <target> diff main\.\.\.ready\/sensitive/);
-  assert.match(report, /<runs>\/coffee\/ready\/sensitive\.patch/);
+  const readyFixes = await readFile(join(runsDir, shiftId, "ready-fixes.md"), "utf8");
+  assert.match(readyFixes, /<runs>\/coffee\/ready\/sensitive\.patch/);
   assert.doesNotMatch(report, /(?:^|\s)\.\.\//m);
   assert.ok(!report.split(/\s+/).some(isAbsolute));
   assert.doesNotMatch(report, new RegExp(root.replaceAll("\\", "\\\\")));
@@ -169,15 +192,141 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.match(report, /## Rejected by the gate/);
   assert.match(
     report,
-    /the test suite failed; the Sonar issue was still there after the fix; the quality gate failed\. Gatekeeper: "The diff matches src\/lib\/moment\/get-set\.js\."/
+    /\*\*javascript-s7773-src-lib-moment-get-set\.js\*\*: The test suite failed; the Sonar issue was still there after the fix; Sonar found 1 new issue \(javascript:S3500, line 50\); the quality gate failed\. Gatekeeper: "The diff matches src\/lib\/moment\/get-set\.js\."/
   );
+  assert.match(report, /Read these first \(1 behaviour-sensitive, marked ⚠\):/);
+  assert.match(report, /The rest are mechanical:/);
   assert.doesNotMatch(report, /the diff touched files outside src\/lib\/moment\/get-set\.js/);
   assert.match(report, /## Failures and restarts/);
-  assert.match(report, /The crew left 2 fixes ready and cleared 3 issues/);
+  assert.match(report, /2 fixes are ready; read the 1 marked ⚠ first\./);
+  assert.match(report, /The gate refused 1\./);
+  assert.match(report, /The one restart was a crash: back in 15 s, no finished work redone\./);
   assert.ok(html.indexOf("Refused by the gate (1)") < html.indexOf("Needs you (2)"));
-  assert.equal((html.match(/class="rule-group"/g) ?? []).length, 2);
-  assert.match(html, /Avoid confusing names <code>javascript:S1<\/code> <small>\(1\)<\/small>/);
-  assert.match(html, /Prefer const <code>javascript:S2<\/code> <small>\(1\)<\/small>/);
+  assert.equal((html.match(/class="rule-group"/g) ?? []).length, 1);
+  assert.match(
+    html,
+    /<details class="ready-row" open><summary><input type="checkbox" aria-label="Review src\/a\.js"> <code class="ready-file">src\/<wbr>a\.js<\/code><span class="risk">behaviour-sensitive<\/span><\/summary><div class="ready-detail"><p class="ready-rule">Avoid confusing names<\/p><p><code>git -C &lt;target&gt; diff main\.\.\.ready\/sensitive<\/code><\/p>/
+  );
+  assert.match(
+    html,
+    /<details class="patch-preview"><summary>Gatekeeper's note and patch<\/summary><p>Gatekeeper's note: No Gatekeeper note recorded\.<\/p><pre>diff --git a\/src\/a\.js b\/src\/a\.js/
+  );
+  assert.doesNotMatch(html, /<details class="patch-preview" open/);
+  assert.doesNotMatch(html, /From: /);
+  assert.doesNotMatch(html, /From 1234567890abcdef/);
+  assert.doesNotMatch(html, />\s*- /);
+  const preview = html.match(
+    /<details class="patch-preview"><summary>Gatekeeper's note and patch<\/summary><p>Gatekeeper's note: No Gatekeeper note recorded\.<\/p><pre>([\s\S]*?)<\/pre>/
+  )?.[1];
+  assert.equal(preview?.split("\n").length, 40);
+  assert.match(
+    html,
+    /<details class="rule-group"><summary>Prefer const \(javascript:S2\): 1 fixes; 0 of 1 have the Sonar issue gone and gate OK\./
+  );
+});
+
+test("morning report makes ready work concise and distinguishes refusal and restart facts", async () => {
+  const { root, runsDir, shiftId, targetRepo } = await fixture();
+  const shiftDir = join(runsDir, shiftId);
+  const ledgerFile = join(shiftDir, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  for (const item of Object.values(ledger)) {
+    if (item.status === "ready") {
+      item.sonar.targetGone = true;
+      item.tests = { passed: true };
+    }
+  }
+  ledger.sensitiveTwo = {
+    ...ledger.sensitive,
+    slug: "sensitive-two",
+    file: "src/c.js",
+    patch: join(shiftDir, "ready", "sensitive-two.patch")
+  };
+  ledger.mechanicalTwo = {
+    ...ledger.ordinary,
+    slug: "mechanical-two",
+    file: "src/d.js",
+    issues: [{ key: "four" }],
+    tests: { passed: true },
+    sonar: { targetGone: true, gateStatus: "OK" }
+  };
+  ledger.mechanicalThree = {
+    ...ledger.ordinary,
+    slug: "mechanical-three",
+    rule: "javascript:S3",
+    ruleName: "Use strict equality",
+    file: "src/e.js",
+    issues: [{ key: "five" }],
+    tests: { passed: true },
+    sonar: { targetGone: true, gateStatus: "OK" }
+  };
+  ledger.noChange = {
+    slug: "no-change",
+    status: "rejected",
+    file: "src/no-change.js",
+    reasons: ["No change was committed."]
+  };
+  ledger.gatekeeperOnly = {
+    slug: "gatekeeper-only",
+    status: "rejected",
+    file: "src/gatekeeper.js",
+    reasons: ["Gatekeeper rejected: This changes the public result for empty input. Keep the old result."],
+    sonar: { targetGone: true, introduced: [], gateStatus: "OK" },
+    tests: { passed: true }
+  };
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  const logFile = join(shiftDir, "log.jsonl");
+  const log = (await readFile(logFile, "utf8")).trim().split("\n").map(JSON.parse);
+  log.pop();
+  log.push(
+    { ts: "2025-12-23T01:00:00.000Z", event: "supervisor.restart", message: "Restarting." },
+    { ts: "2025-12-23T01:00:15.000Z", event: "shift.resume", slug: "ordinary", step: "verify" },
+    { ts: "2025-12-23T03:44:00.000Z", event: "shift.end", message: "Ended." }
+  );
+  await writeFile(logFile, `${log.map(JSON.stringify).join("\n")}\n`);
+  await writeFile(
+    join(runsDir, "operator-notes.md"),
+    "- 2025-12-23 05:19:45 operator: hard-killed a chaos test too early.\n" +
+      "- 2025-12-23 05:28:45 operator: ran the chaos test and hard-killed the crew process.\n"
+  );
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the sensitive fixes first." }
+  );
+  const { markdownFile, htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+  const readyFixes = await readFile(join(shiftDir, "ready-fixes.md"), "utf8");
+
+  assert.match(report, /Review 5 ready fixes \(6 Sonar issues\)\. Nothing is merged; you decide\./);
+  assert.match(
+    report,
+    /- Prefer const \(javascript:S2\): 2 fixes; tests passed, Sonar issue gone and gate OK for all 2\./
+  );
+  assert.match(
+    report,
+    /- Use strict equality \(javascript:S3\): 1 fixes; tests passed, Sonar issue gone and gate OK for all 1\./
+  );
+  assert.match(report, /\[all 5 fixes\]\(ready-fixes\.md\)/);
+  assert.match(html, /href="ready-fixes\.md">all 5 fixes/);
+  assert.equal((report.match(/src\/a\.js/g) ?? []).length, 1);
+  assert.match(readyFixes, /Branch: ready\/sensitive/);
+  assert.match(readyFixes, /Gatekeeper note:/);
+  assert.match(
+    report,
+    /3 refused: 1 by the test suite, 1 where Tirion made no change, 1 by the Gatekeeper after every automatic check passed\. Nothing refused was shipped\./
+  );
+  assert.match(report, /Tirion made no change, so there was nothing to check\./);
+  assert.match(
+    report,
+    /Every automatic check passed \(tests, Sonar issue gone, gate OK\), but the Gatekeeper agent caught a behaviour change\./
+  );
+  assert.match(report, /Deliberate pull-the-plug test \(see operator notes\):/);
+  assert.equal((report.match(/Deliberate pull-the-plug test/g) ?? []).length, 1);
 });
 
 test("morning report reports an idle tail after item work ends", async () => {
@@ -291,6 +440,67 @@ test("morning report identifies duplicate effects by key in restart facts", asyn
   );
 });
 
+test("morning report falls back to concise facts for a run-on Reporter note", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const shiftDir = join(runsDir, shiftId);
+  const ledgerFile = join(shiftDir, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  ledger.ordinary.risk = "behaviour-sensitive";
+  for (const item of Object.values(ledger)) {
+    if (item.status === "ready") {
+      item.tests = { passed: true };
+      item.sonar = { targetGone: true, gateStatus: "OK" };
+    }
+  }
+  for (let index = 3; index <= 42; index += 1) {
+    ledger[`ready-${index}`] = {
+      ...ledger.ordinary,
+      slug: `ready-${index}`,
+      file: `src/${index}.js`,
+      risk: index <= 13 ? "behaviour-sensitive" : undefined,
+      tests: { passed: true },
+      sonar: { targetGone: true, gateStatus: "OK" }
+    };
+  }
+  for (let index = 2; index <= 8; index += 1) {
+    ledger[`rejected-${index}`] = {
+      slug: `rejected-${index}`,
+      status: "rejected",
+      file: `src/rejected-${index}.js`,
+      reasons: index <= 3 ? ["Gatekeeper rejected: This changes behaviour."] : ["No change was committed."],
+      tests: index <= 3 ? { passed: true } : undefined,
+      sonar: index <= 3 ? { targetGone: true, gateStatus: "OK" } : undefined
+    };
+  }
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  await writeFile(
+    join(runsDir, "operator-notes.md"),
+    "- 2025-12-23 05:29:00 operator: deliberate pull-the-plug test.\n"
+  );
+  const logFile = join(shiftDir, "log.jsonl");
+  const log = (await readFile(logFile, "utf8")).trim().split("\n").map(JSON.parse);
+  log.find((entry) => entry.event === "shift.resume").ts = "2025-12-23T00:00:02.000Z";
+  await writeFile(logFile, `${log.map(JSON.stringify).join("\n")}\n`);
+  const model = createModel(
+    { model: "scripted" },
+    {
+      scriptedResponder: () =>
+        "The crew left 42 fixes ready and cleared 57 issues, review the behaviour-sensitive fixes first, the one restart was the operator's deliberate pull-the-plug test, 8 fixes refused by the gate, it restarted during tirion_fix after 17 seconds."
+    }
+  );
+  const { markdownFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+
+  assert.match(
+    report,
+    /42 fixes are ready; read the 13 marked ⚠ first\. The gate refused 8, including 2 that passed every automatic check but changed behaviour\. The one restart was the deliberate pull-the-plug test: back in 17 s, no finished work redone\./
+  );
+});
+
 test("morning report replaces invalid Reporter prose with the deterministic handover", async () => {
   const { runsDir, shiftId, targetRepo } = await fixture();
   const model = createModel(
@@ -304,6 +514,8 @@ test("morning report replaces invalid Reporter prose with the deterministic hand
   });
   const report = await readFile(markdownFile, "utf8");
 
-  assert.match(report, /The crew left 2 fixes ready and cleared 3 issues/);
+  assert.match(report, /2 fixes are ready; read the 1 marked ⚠ first\./);
+  assert.match(report, /The gate refused 1\./);
+  assert.match(report, /The one restart was a crash: back in 15 s, no finished work redone\./);
   assert.doesNotMatch(report, /camelCase/);
 });
