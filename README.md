@@ -18,7 +18,7 @@ Run `runs/2026-12-22-2114` worked unattended on Moment.js 2.30.1 for **6.50 hour
 | Errors               | 1 transient `fetch failed`, recovered by retry                            |
 
 Morning report: [`runs/2026-12-22-2114/morning-report.html`](runs/2026-12-22-2114/morning-report.html) ·
-fix details: [`docs/sonar-fixes.md`](docs/sonar-fixes.md) · SonarQube Cloud: _link added when the repo is published_.
+fix details: [`docs/sonar-fixes.md`](docs/sonar-fixes.md) · SonarQube Cloud: [quality gate on `main`](https://sonarcloud.io/project/overview?id=Shanmuud_night-shift-crew).
 
 ## Run the pull-the-plug test yourself
 
