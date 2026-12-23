@@ -168,23 +168,24 @@ First analysis: **18 open issues** (1 BLOCKER, 14 MAJOR, 3 MINOR), gate OK. The 
 the local branch `sonar-manual` and held back from master until the overnight shift ended, so a
 restart could not load untested code. `sonar-manual` was merged into master on 2026-12-23.
 
-Later work on master (report polish, judge honesty, crash safety: prompts 10–16b) brought in 4 new
-issues (S1534, S8786 ×2, S2310). Tirion fixed all of them in prompts 12e, 12f and 14b.
+Later work on master (report polish, judge honesty, crash safety: prompts 10–16f) brought in 5 new
+issues (S1534, S8786 ×2, S2310, S4036). Tirion fixed all of them in prompts 12e, 12f, 14b and 16f.
 
 Final scan of master (project `nightshift-crew`, 2026-12-23): **0 open issues, 0 new issues,
-gate OK**. Coverage is 90.7% on new code and 83.7% overall. Duplication is 0.7%. `npm test` passes 80/80.
+gate OK**. Coverage is 90.4% on new code and 83.9% overall. Duplication is 0.7%. `npm test` passes 85/85.
 
-| Rule                       | Where                                              | Count              | Fixed by                              | Evidence                             |
-| -------------------------- | -------------------------------------------------- | ------------------ | ------------------------------------- | ------------------------------------ |
-| `javascript:S2189` BLOCKER | `src/shift.mjs:207`                                | 1                  | Tirion, prompt 07                     | gone in rescan                       |
-| `javascript:S5850`         | `scout-sweep.mjs` ×2, `sonar.mjs`, `fix-issue.mjs` | 4                  | Tirion, prompts 07/07b                | gone in rescan                       |
-| `javascript:S8786`         | `src/workflows/fix-issue.mjs:28`                   | 1                  | **the crew, unattended** (self-shift) | its own gate: target gone, 0 new, OK |
-| `javascript:S8786`         | gatekeeper, scout, ledger, sonar ×2, tirion ×2     | 9                  | Tirion, prompt 09                     | gone in rescan                       |
-| `javascript:S4036`         | `config.mjs`, `command.mjs`, `tirion.mjs`          | 3                  | Tirion, prompt 09                     | gone in rescan                       |
-| `javascript:S2310`         | `src/text.mjs` ×2                                  | 2 (added by 09)    | Tirion, prompt 09b                    | gone in rescan                       |
-| `javascript:S1534`         | `src/report.mjs` (duplicate key)                   | 1 (added by 12)    | Tirion, prompt 12e                    | gone in rescan                       |
-| `javascript:S8786`         | `src/report.mjs` ×2                                | 2 (added by 12/14) | Tirion, prompts 12e/14b               | gone in rescan                       |
-| `javascript:S2310`         | `src/report.mjs`                                   | 1 (added by 12e)   | Tirion, prompt 12f                    | gone in rescan                       |
+| Rule                       | Where                                              | Count                | Fixed by                              | Evidence                             |
+| -------------------------- | -------------------------------------------------- | -------------------- | ------------------------------------- | ------------------------------------ |
+| `javascript:S2189` BLOCKER | `src/shift.mjs:207`                                | 1                    | Tirion, prompt 07                     | gone in rescan                       |
+| `javascript:S5850`         | `scout-sweep.mjs` ×2, `sonar.mjs`, `fix-issue.mjs` | 4                    | Tirion, prompts 07/07b                | gone in rescan                       |
+| `javascript:S8786`         | `src/workflows/fix-issue.mjs:28`                   | 1                    | **the crew, unattended** (self-shift) | its own gate: target gone, 0 new, OK |
+| `javascript:S8786`         | gatekeeper, scout, ledger, sonar ×2, tirion ×2     | 9                    | Tirion, prompt 09                     | gone in rescan                       |
+| `javascript:S4036`         | `config.mjs`, `command.mjs`, `tirion.mjs`          | 3                    | Tirion, prompt 09                     | gone in rescan                       |
+| `javascript:S2310`         | `src/text.mjs` ×2                                  | 2 (added by 09)      | Tirion, prompt 09b                    | gone in rescan                       |
+| `javascript:S1534`         | `src/report.mjs` (duplicate key)                   | 1 (added by 12)      | Tirion, prompt 12e                    | gone in rescan                       |
+| `javascript:S8786`         | `src/report.mjs` ×2                                | 2 (added by 12/14)   | Tirion, prompts 12e/14b               | gone in rescan                       |
+| `javascript:S2310`         | `src/report.mjs`                                   | 1 (added by 12e)     | Tirion, prompt 12f                    | gone in rescan                       |
+| `javascript:S4036`         | `scripts/redact-paths.mjs` (`cmd` via PATH)        | 1 (added by 16d/16e) | Tirion, prompt 16f                    | gone in rescan                       |
 
 ### The crew on its own code
 

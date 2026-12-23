@@ -4,3 +4,8 @@ import { join } from "node:path";
 export function taskkillPath() {
   return join(process.env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe");
 }
+
+/** Return the fixed system command processor executable. */
+export function cmdPath() {
+  return join(process.env.SystemRoot ?? "C:\\Windows", "System32", "cmd.exe");
+}

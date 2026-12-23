@@ -5,11 +5,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
-import { main, redactText } from "../scripts/redact-paths.mjs";
+import { isValidShortHomeSpelling, main, redactText } from "../scripts/redact-paths.mjs";
 
 const execFile = promisify(execFileCallback);
 
 const home = "C:\\Users\\Name";
+
+test("isValidShortHomeSpelling rejects quoted and wrong-drive command output", () => {
+  assert.equal(isValidShortHomeSpelling(home, "C:\\Users\\ABCDEF~1"), true);
+  assert.equal(isValidShortHomeSpelling(home, 'C:"\\Users\\ABCDEF~1"'), false);
+  assert.equal(isValidShortHomeSpelling(home, "D:\\Users\\ABCDEF~1"), false);
+});
 
 test("redactText replaces every home path spelling used in evidence", () => {
   const text = [
@@ -27,6 +33,23 @@ test("redactText replaces a path inside a sentence", () => {
     redactText("See C:\\Users\\Name\\evidence.json for details.", home),
     "See ~\\evidence.json for details."
   );
+});
+
+test("redactText replaces explicitly supplied Windows short home spellings", () => {
+  const shortHome = "C:\\Users\\ABCDEF~1";
+  const text = [
+    "c:\\users\\abcdef~1\\AppData\\Local\\Temp\\plug.log",
+    "C:/Users/ABCDEF~1/AppData/Local/Temp/plug.log",
+    "/c/Users/ABCDEF~1/AppData/Local/Temp/plug.log",
+    '{"cwd":"C:\\\\Users\\\\ABCDEF~1\\\\AppData"}'
+  ].join("\n");
+  const expected = [
+    "~\\AppData\\Local\\Temp\\plug.log",
+    "~/AppData/Local/Temp/plug.log",
+    "~/AppData/Local/Temp/plug.log",
+    '{"cwd":"~\\\\AppData"}'
+  ].join("\n");
+  assert.equal(redactText(text, home, shortHome), expected);
 });
 
 test("redactText leaves text without a matching path byte-for-byte unchanged", () => {
