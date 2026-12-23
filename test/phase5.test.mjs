@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { evaluatePlugEvidence, stepStarts } from "../scripts/pull-the-plug.mjs";
+import {
+  entriesAfterRestart,
+  evaluatePlugEvidence,
+  stepStarts,
+  waitForFinal
+} from "../scripts/pull-the-plug.mjs";
 import { scoreOmega, scoreWorkTogether } from "../scripts/judge-check.mjs";
 
 test("pull-the-plug helpers compare completed nodes around a resumed kill target", () => {
@@ -37,6 +45,57 @@ test("pull-the-plug helpers compare completed nodes around a resumed kill target
     status: "ready"
   });
   assert.equal(failing[1][1], false);
+});
+
+test("pull-the-plug ignores final statuses from other ledger items", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "nightshift-plug-test-"));
+  const ledgerFile = join(directory, "ledger.json");
+  const child = { exitCode: null };
+  await writeFile(
+    ledgerFile,
+    JSON.stringify({ skipped: { status: "skipped" }, killed: { status: "in_progress" } })
+  );
+  try {
+    let resolved = false;
+    const finalItem = waitForFinal(ledgerFile, "killed", child, Date.now() + 2_000);
+    finalItem.then(() => {
+      resolved = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    assert.equal(resolved, false);
+    await writeFile(
+      ledgerFile,
+      JSON.stringify({ skipped: { status: "skipped" }, killed: { status: "ready" } })
+    );
+    assert.deepEqual(await finalItem, { status: "ready" });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("pull-the-plug checks only post-restart entries when resume is missing", () => {
+  const { after, resume } = entriesAfterRestart(
+    [
+      { event: "step.start", slug: "item", node: "commit", ts: "2026-01-01T00:00:00.000Z" },
+      { event: "step.start", slug: "item", node: "sonar_check", ts: "2026-01-01T00:01:01.000Z" }
+    ],
+    "2026-01-01T00:01:00.000Z"
+  );
+  const rows = evaluatePlugEvidence({
+    before: [
+      { event: "step.start", slug: "item", node: "prepare_worktree" },
+      { event: "step.start", slug: "item", node: "commit" },
+      { event: "step.start", slug: "item", node: "sonar_check" }
+    ],
+    after,
+    resume,
+    slug: "item",
+    node: "sonar_check",
+    duplicates: [],
+    status: "ready"
+  });
+  assert.equal(rows[0][1], false);
+  assert.equal(rows[1][1], true);
 });
 
 test("Omega scoring covers passing and failing evidence", () => {

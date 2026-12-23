@@ -23,6 +23,14 @@ export function stepStarts(entries, slug) {
   return entries.filter((entry) => entry.event === "step.start" && entry.slug === slug);
 }
 
+export function entriesAfterRestart(entries, restartAt) {
+  const restartTime = Date.parse(restartAt);
+  const afterRestart = entries.filter((entry) => Date.parse(entry.ts) >= restartTime);
+  const resume = afterRestart.findLast((entry) => entry.event === "shift.resume");
+  const after = resume ? afterRestart.slice(afterRestart.lastIndexOf(resume) + 1) : afterRestart;
+  return { after, resume };
+}
+
 export function evaluatePlugEvidence({ before, after, resume, slug, node, duplicates, status }) {
   const startsBefore = stepStarts(before, slug);
   const startsAfter = stepStarts(after, slug);
@@ -144,14 +152,14 @@ async function waitForStep(logFile, node, occurrence, child, deadline) {
   throw new Error(`Timed out waiting for ${node} to start.`);
 }
 
-async function waitForFinal(ledgerFile, child, deadline) {
+export async function waitForFinal(ledgerFile, slug, child, deadline) {
   while (Date.now() < deadline) {
     ensureRunning(child);
-    const entries = Object.values(await readJson(ledgerFile, {}));
-    if (entries.some((item) => FINAL.has(item.status))) return entries.find((item) => FINAL.has(item.status));
+    const item = (await readJson(ledgerFile, {}))[slug];
+    if (item && FINAL.has(item.status)) return item;
     await sleep(100);
   }
-  throw new Error("Timed out waiting for a final ledger status.");
+  throw new Error(`Timed out waiting for ${slug} to reach a final ledger status.`);
 }
 
 async function waitForExit(child, deadline, allowNonZero = false) {
@@ -203,10 +211,11 @@ export async function main(args = process.argv.slice(2), env = process.env) {
     );
     await killTree(first);
     await sleep(3_000);
+    const restartedAt = new Date().toISOString();
     const resumed = startShift(childEnv);
     children.push(resumed);
     const ledgerFile = join(runsDir, shiftId, "ledger.json");
-    const finalItem = await waitForFinal(ledgerFile, resumed, deadline);
+    const finalItem = await waitForFinal(ledgerFile, item.slug, resumed, deadline);
     if (fake) await waitForExit(resumed, deadline);
     else {
       if (platform() === "win32") await killTree(resumed);
@@ -223,9 +232,7 @@ export async function main(args = process.argv.slice(2), env = process.env) {
       if (report.code !== 0) throw new Error(report.stderr || "Could not write the real-mode report.");
     }
     const all = await readJsonl(logFile());
-    const resume = all.findLast((entry) => entry.event === "shift.resume");
-    const resumeIndex = all.lastIndexOf(resume);
-    const afterResume = all.slice(resumeIndex + 1);
+    const { after: afterResume, resume } = entriesAfterRestart(all, restartedAt);
     const effects = createEffects({
       file: join(runsDir, shiftId, "effects.jsonl"),
       log: async () => undefined
