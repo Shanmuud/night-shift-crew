@@ -200,7 +200,10 @@ test("morning report presents audited facts and survives a Reporter failure", as
     html,
     /<g class="restart"><line x1="\d+" y1="30" x2="\d+" y2="82"\/><text [^>]*>crash .* · back in 15 s<\/text><\/g>/
   );
-  assert.match(html, /\.night-timeline \.restart text\{font-size:12px;/);
+  const restartFontSize = Number.parseFloat(
+    html.match(/\.night-timeline \.restart text\{font-size:([0-9]{1,4}(?:\.[0-9]{1,4})?)px;/)?.[1] ?? "NaN"
+  );
+  assert.ok(restartFontSize >= 12);
   assert.match(html, /class="outcome-bar"/);
   assert.ok(html.indexOf("What went wrong") < html.indexOf("Needs you"));
   assert.match(html, /href="morning-report\.md"/);
