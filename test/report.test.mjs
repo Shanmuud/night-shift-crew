@@ -187,10 +187,24 @@ test("morning report presents audited facts and survives a Reporter failure", as
     "· 1 failure · 1 restart · \\$0\\.42 Tirion · nothing merged"
   ].join(" ");
   assert.match(report, new RegExp(headline));
-  assert.match(html, /<b>2<\/b>fixes ready/);
-  assert.match(html, /<b>3<\/b>Sonar issues cleared/);
-  assert.match(html, /<b>1<\/b>refusal by the gate/);
-  assert.match(html, /<b>1<\/b>restart/);
+  assert.match(html, /Good morning\. 2 fixes are waiting for you\./);
+  assert.match(html, /<div class="tile"><b>2<\/b>fixes ready<\/div>/);
+  assert.match(html, /<div class="tile"><b>1<\/b>refused<\/div>/);
+  assert.match(html, /<div class="tile"><b>0<\/b>new Sonar issues from ready fixes<\/div>/);
+  assert.match(html, /<div class="tile"><b>\$0\.42<\/b>Tirion cost<\/div>/);
+  assert.match(html, /<svg class="night-timeline"/);
+  assert.equal((html.match(/class="timeline-dot /g) ?? []).length, 4);
+  assert.match(html, /class="timeline-dot [^"]+"[^>]*cy="56" r="4\.5"/);
+  assert.match(html, /class="timeline-dot [^"]+"[^>]*cy="74" r="4\.5"/);
+  assert.match(
+    html,
+    /<g class="restart"><line x1="\d+" y1="30" x2="\d+" y2="82"\/><text [^>]*>crash .* · back in 15 s<\/text><\/g>/
+  );
+  assert.match(html, /\.night-timeline \.restart text\{font-size:12px;/);
+  assert.match(html, /class="outcome-bar"/);
+  assert.ok(html.indexOf("What went wrong") < html.indexOf("Needs you"));
+  assert.match(html, /href="morning-report\.md"/);
+  assert.match(html, /href="\.\.\/operator-notes\.md"/);
   assert.match(report, /- \[ \] src\/a\.js: Avoid confusing names ⚠/);
   assert.match(report, /git -C <target> diff main\.\.\.ready\/sensitive/);
   const readyFixes = await readFile(join(runsDir, shiftId, "ready-fixes.md"), "utf8");
@@ -198,7 +212,6 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.doesNotMatch(report, /(?:^|\s)\.\.\//m);
   assert.ok(!report.split(/\s+/).some(isAbsolute));
   assert.doesNotMatch(report, new RegExp(root.replaceAll("\\", "\\\\")));
-  assert.match(html, /Starting shift for &lt;target&gt;; home ~\./);
   assert.ok(!html.includes(targetRepo));
   assert.ok(!html.includes(homedir()));
   assert.match(
@@ -232,12 +245,13 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.match(report, /2 fixes are ready; read the 1 marked ⚠ first\./);
   assert.match(report, /The gate refused 1\./);
   assert.match(report, /The one restart was a crash: back in 15 s, no finished work redone\./);
-  assert.ok(html.indexOf("Refused by the gate (1)") < html.indexOf("Needs you (2)"));
+  assert.ok(html.indexOf("What went wrong") < html.indexOf("Needs you"));
   assert.equal((html.match(/class="rule-group"/g) ?? []).length, 1);
   assert.match(
     html,
-    /<details class="ready-row" open><summary><input type="checkbox" aria-label="Review src\/a\.js"> <code class="ready-file">src\/<wbr>a\.js<\/code><span class="risk">behaviour-sensitive<\/span><\/summary><div class="ready-detail"><p class="ready-rule">Avoid confusing names<\/p><p><code>git -C &lt;target&gt; diff main\.\.\.ready\/sensitive<\/code><\/p><p>Patch: &lt;runs&gt;\/coffee\/ready\/sensitive\.patch<\/p>/
+    /<div class="ready-row"><input type="checkbox" aria-label="Review src\/a\.js"> <code class="ready-file">src\/<wbr>a\.js<\/code><span class="plain-rule">Avoid confusing names<\/span><span class="risk">⚠ behaviour-sensitive<\/span><details><summary>details<\/summary><div class="ready-detail"><p><code>git -C &lt;target&gt; diff main\.\.\.ready\/sensitive<\/code><\/p><p>Patch: <a href="ready\/sensitive\.patch">ready\/sensitive\.patch<\/a><\/p>/
   );
+  assert.doesNotMatch(html, /<runs>|Patch: [A-Z]:|Patch: ~\\/);
   assert.match(
     html,
     /<details class="patch-preview"><summary>Gatekeeper's note and patch<\/summary><p>Gatekeeper's note: No Gatekeeper note recorded\.<\/p><pre>diff --git a\/src\/a\.js b\/src\/a\.js/
@@ -341,7 +355,8 @@ test("morning report exposes recovered errors and uses fallback patch paths", as
   assert.match(html, /git -C &lt;target&gt; branch --list &quot;ready\/\*&quot;/);
   assert.match(readyFixes, /git -C <target> diff --stat main\.\.\.ready\/<slug>/);
   assert.match(readyFixes, /Patch: <runs>\/coffee\/ready\/sensitive\.patch/);
-  assert.match(html, /Patch: &lt;runs&gt;\/coffee\/ready\/sensitive\.patch/);
+  assert.match(html, /Patch: <a href="ready\/sensitive\.patch">ready\/sensitive\.patch<\/a>/);
+  assert.doesNotMatch(html, /Patch: &lt;runs&gt;|Patch: ~\\/);
   assert.match(html, /diff --git a\/src\/a\.js b\/src\/a\.js/);
   assert.doesNotMatch(report, /\n{3,}/);
   assert.match(report, /\n\n## Needs you/);
@@ -425,6 +440,7 @@ test("morning report makes ready work concise and distinguishes refusal and rest
   const html = await readFile(htmlFile, "utf8");
   const readyFixes = await readFile(join(shiftDir, "ready-fixes.md"), "utf8");
 
+  assert.match(html, /⚠ 1 failed the tests · 1 where Tirion made no change · 1 Gatekeeper veto\./);
   assert.match(report, /Review 5 ready fixes \(6 Sonar issues\)\. Nothing is merged; you decide\./);
   assert.match(
     report,
@@ -436,8 +452,9 @@ test("morning report makes ready work concise and distinguishes refusal and rest
   );
   assert.match(report, /\[all 5 fixes\]\(ready-fixes\.md\)/);
   assert.match(html, /href="ready-fixes\.md">all 5 fixes/);
-  assert.equal((html.match(/class="ready-row" open/g) ?? []).length, 2);
-  assert.equal((html.match(/<span class="risk">behaviour-sensitive<\/span>/g) ?? []).length, 2);
+  assert.equal((html.match(/class="ready-row" open/g) ?? []).length, 0);
+  assert.equal((html.match(/<div class="ready-row">/g) ?? []).length, 2);
+  assert.equal((html.match(/<span class="risk">⚠ behaviour-sensitive<\/span>/g) ?? []).length, 2);
   const needsYou = report.split("## Rejected by the gate")[0];
   const sensitiveFiles = ["src/a.js", "src/c.js"];
   const sensitiveCount = sensitiveFiles.reduce(
@@ -462,6 +479,50 @@ test("morning report makes ready work concise and distinguishes refusal and rest
   );
   assert.match(report, /Deliberate pull-the-plug test \(see operator notes\):/);
   assert.equal((report.match(/Deliberate pull-the-plug test/g) ?? []).length, 1);
+});
+
+test("HTML report uses natural singular and plural refusal labels", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const ledgerFile = join(runsDir, shiftId, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  for (let index = 2; index <= 3; index += 1) {
+    ledger[`tests-${index}`] = {
+      slug: `tests-${index}`,
+      status: "rejected",
+      file: `src/tests-${index}.js`,
+      reasons: ["tests failed"]
+    };
+  }
+  for (let index = 1; index <= 3; index += 1) {
+    ledger[`no-change-${index}`] = {
+      slug: `no-change-${index}`,
+      status: "rejected",
+      file: `src/no-change-${index}.js`,
+      reasons: ["No change was committed."]
+    };
+  }
+  for (let index = 1; index <= 2; index += 1) {
+    ledger[`gatekeeper-${index}`] = {
+      slug: `gatekeeper-${index}`,
+      status: "rejected",
+      file: `src/gatekeeper-${index}.js`,
+      reasons: ["Gatekeeper rejected: Behaviour needs review."]
+    };
+  }
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the ready fixes first." }
+  );
+  const { htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const html = await readFile(htmlFile, "utf8");
+
+  assert.match(html, /⚠ 3 failed the tests · 3 where Tirion made no change · 2 Gatekeeper vetoes\./);
+  assert.doesNotMatch(html, /faileds|vetos/);
 });
 
 test("morning report reports an idle tail after item work ends", async () => {
@@ -571,7 +632,7 @@ test("morning report identifies duplicate effects by key in restart facts", asyn
   assert.match(request.messages.at(-1).content, new RegExp(sentence.replaceAll(/[().]/g, "\\$&")));
   assert.match(
     html,
-    /<span class="bad">Completed steps redone: 2 \(duplicate effects: sensitive:commit:1, ordinary:commit:1\)\.<\/span>/
+    /Completed steps redone: 2 \(duplicate effects: sensitive:commit:1, ordinary:commit:1\)\./
   );
 });
 
@@ -734,6 +795,8 @@ test("morning report renders backticked Gatekeeper quote text as escaped code in
   const { runsDir, shiftId, targetRepo } = await fixture();
   const ledgerFile = join(runsDir, shiftId, "ledger.json");
   const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  ledger.rejected.file = "src/<script>alert(1)</script>.js";
+  ledger.failed.slug = "<script>alert(2)</script>";
   ledger.rejected.reasons = [
     "Gatekeeper rejected: Guard `isNaN(m[key])` and `<img src=x onerror=alert(1)>` before indexing."
   ];
@@ -755,6 +818,9 @@ test("morning report renders backticked Gatekeeper quote text as escaped code in
   assert.match(html, /<code>isNaN\(m\[key\]\)<\/code>/);
   assert.match(html, /<code>&lt;img src=x onerror=alert\(1\)&gt;<\/code>/);
   assert.doesNotMatch(html, /<img src=x onerror=alert\(1\)>/);
+  assert.match(html, /src\/&lt;script&gt;alert\(1\)&lt;\/script&gt;\.js/);
+  assert.match(html, /&lt;script&gt;alert\(2\)&lt;\/script&gt;: Timed out while editing\./);
+  assert.doesNotMatch(html, /(?:src|href)="https?:/);
 });
 
 test("morning report omits best catches when nothing was rejected", async () => {
@@ -840,8 +906,9 @@ test("morning report falls back to concise facts for a run-on Reporter note", as
     report,
     /42 fixes are ready; read the 13 marked ⚠ first\. The gate refused 8, including 2 Gatekeeper vetoes after every automatic check passed\. The one restart was the deliberate pull-the-plug test: back in 17 s, no finished work redone\./
   );
-  assert.equal((html.match(/class="ready-row" open/g) ?? []).length, 3);
-  assert.equal((html.match(/<span class="risk">behaviour-sensitive<\/span>/g) ?? []).length, 13);
+  assert.equal((html.match(/class="ready-row" open/g) ?? []).length, 0);
+  assert.equal((html.match(/<div class="ready-row">/g) ?? []).length, 13);
+  assert.equal((html.match(/<span class="risk">⚠ behaviour-sensitive<\/span>/g) ?? []).length, 13);
   assert.ok(report.indexOf("Sonar found 1 new issue") < report.indexOf("Gatekeeper veto after"));
 });
 

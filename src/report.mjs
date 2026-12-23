@@ -1,9 +1,9 @@
 import { access, readFile, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { agentStep, defineWorkflow, inputStep, outputStep } from "@future-agi/omega-core";
 import * as Reporter from "./agents/reporter.mjs";
+import { renderHtmlReport } from "./report-html.mjs";
 import { createRuntime } from "./workflows/runner.mjs";
 import { readJson, readJsonl } from "./store.mjs";
 
@@ -24,31 +24,6 @@ function relativePath(from, to, fallback) {
 
 function targetPath(config) {
   return relativePath(CREW_ROOT, config.targetRepo, "<target>");
-}
-
-function pathPattern(path) {
-  return new RegExp(
-    [...resolve(path)]
-      .map((character) => {
-        if (character === "\\" || character === "/") return "[\\\\/]";
-        return character.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      })
-      .join(""),
-    "gi"
-  );
-}
-
-function redactLogMessage(config, message) {
-  const replacements = [
-    [config.targetRepo, "<target>"],
-    [config.runsDir, "<runs>"],
-    [CREW_ROOT, "."],
-    [homedir(), "~"]
-  ];
-  return replacements.reduce(
-    (redacted, [path, replacement]) => redacted.replace(pathPattern(path), replacement),
-    String(message ?? "")
-  );
 }
 
 async function patchFile(shiftDir, item) {
@@ -681,10 +656,6 @@ function readyFixesMarkdown(facts) {
   ].join("\n");
 }
 
-function htmlText(line) {
-  return escapeHtml(String(line).replace(/^- /, ""));
-}
-
 function htmlWithCodeSpans(value) {
   const text = String(value ?? "");
   let html = "";
@@ -695,13 +666,6 @@ function htmlWithCodeSpans(value) {
     end = match.index + match[0].length;
   }
   return html + escapeHtml(text.slice(end));
-}
-
-function restartHtmlLine(restart) {
-  const sentence = restartRedoSentence(restart.duplicateCount, restart.duplicateKeys);
-  const line = restartLine(restart).replace(/^- /, "");
-  if (!restart.duplicateCount) return `<p>${htmlText(line)}</p>`;
-  return `<p>${htmlText(line.slice(0, -sentence.length))}<span class="bad">${escapeHtml(sentence)}</span></p>`;
 }
 
 function skippedLine(group) {
@@ -876,18 +840,6 @@ function markdownReport(facts, narrativeText) {
   );
 }
 
-function timeline(facts) {
-  return facts.log
-    .filter((entry) =>
-      /sweep|item|shift\.(resume|start|end|stop)|supervisor\.|tirion\.done/.test(entry.event)
-    )
-    .map(
-      (entry) =>
-        `<li><time>${escapeHtml(entry.ts)}</time> ${escapeHtml(redactLogMessage(facts.config, entry.message))}</li>`
-    )
-    .join("");
-}
-
 function readyGroups(items) {
   const groups = new Map();
   for (const item of items) {
@@ -899,117 +851,31 @@ function readyGroups(items) {
   return [...groups.values()];
 }
 
-async function readyChecklist(facts) {
-  const sensitive = facts.ready.filter((item) => item.risk === "behaviour-sensitive");
-  const mechanical = readyGroups(facts.ready.filter((item) => item.risk !== "behaviour-sensitive"));
-  const row = async (item, open = false) => {
-    const preview = await patchPreview(facts.shiftDir, item);
-    const file = escapeHtml(item.file).replaceAll("/", "/<wbr>");
-    const sensitive = item.risk === "behaviour-sensitive";
-    const label = sensitive
-      ? '<span class="risk">behaviour-sensitive</span>'
-      : ` — ${escapeHtml(item.ruleName ?? item.rule)}`;
-    const baseMoved = baseMovedLine(item);
-    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${label}</summary><div class="ready-detail">${sensitive ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><p>Patch: ${escapeHtml(item.reportPatchPath)}</p>${baseMoved ? `<p>${escapeHtml(baseMoved)}</p>` : ""}<details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
-  };
-  const sensitiveRows = await Promise.all(sensitive.map((item, index) => row(item, index < 3)));
-  const mechanicalGroups = await Promise.all(
-    mechanical.map(async (group) => {
-      const rows = await Promise.all(group.items.map((item) => row(item)));
-      return `<details class="rule-group"><summary>${htmlText(readyRuleLine(group))}</summary>${rows.join("")}</details>`;
-    })
-  );
-  return `${sensitiveRows.join("")}${mechanicalGroups.join("")}`;
-}
-
-function card(title, content, className = "") {
-  return `<section class="card ${className}"><h2>${escapeHtml(title)}</h2>${content}</section>`;
-}
-
 async function htmlReport(facts, narrativeText) {
-  const start = facts.shift.startedAt ?? facts.log[0]?.ts ?? new Date().toISOString();
-  const end = facts.shift.endedAt ?? facts.log.at(-1)?.ts ?? start;
-  const issuesCleared = facts.ready.reduce((total, item) => total + (item.issues?.length ?? 0), 0);
-  const gateOk = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "OK").length;
-  const gateError = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "ERROR").length;
-  const checklist = await readyChecklist(facts);
-  const commands = reviewCommands(facts);
-  const catches = bestCatches(facts);
-  const needs = [
-    facts.ready.length
-      ? `<p>Review ${facts.ready.length} ready fixes (${issuesCleared} Sonar issues). Nothing is merged; you decide.</p>`
-      : "<p>Nothing needs your attention.</p>",
-    checklist,
-    facts.ready.length
-      ? `<p><code>${escapeHtml(commands[0])}</code></p><p><code>${escapeHtml(commands[1])}</code></p><p><a href="ready-fixes.md">all ${facts.ready.length} fixes</a></p>`
-      : "",
-    ...facts.invalidScout.map(
-      (item) => `<p>Scout returned no valid verdict for ${escapeHtml(item.slug)}.</p>`
-    )
-  ].join("");
-  const rejectionReviewSummary = overCautiousSummary(facts);
-  const rejected = facts.rejected.length
-    ? `<p>${escapeHtml(rejectionSummary(facts.rejected))}</p>${rejectionReviewSummary ? `<p>${escapeHtml(rejectionReviewSummary)}</p>` : ""}${facts.rejected
-        .map((item) => {
-          const reason = rejectedReason(item).replace(/ Gatekeeper: ".*"$/, "");
-          const note = gatekeeperNote(item);
-          const review = operatorReview(facts, item);
-          const reviewHtml = review ? `<p>${escapeHtml(operatorReviewLine(review))}</p>` : "";
-          return `<details class="compact-line"><summary><code>${escapeHtml(item.file)}</code> — ${escapeHtml(reason)}</summary><p>Gatekeeper's quote: ${escapeHtml(note)}</p>${reviewHtml}</details>`;
-        })
-        .join("")}`
-    : "<p>None.</p>";
-  const restartLines = [...facts.restarts.map(restartLine)];
-  const failureLines = facts.failed.map((item) => `${item.slug}: ${item.error ?? "Unknown failure."}`);
-  const recoveredLines = facts.recoveredErrors.map(recoveredErrorLine);
-  const restarts = [...failureLines, ...recoveredLines, ...restartLines];
-  const skipped = facts.skippedGroups.map(skippedLine);
-  const gateErrors = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "ERROR");
-  const title = `${facts.target.name}${facts.target.version ? ` ${facts.target.version}` : ""}`;
-  const css = [
-    ":root{color-scheme:dark;--bg:#101525;--card:#1d2740;--ink:#e9edf7;--muted:#aab5d1;--green:#75d69b;--amber:#ffc857;--red:#ff7b7b}*{box-sizing:border-box}",
-    "body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;line-height:1.35}header{padding:1.2rem max(1rem,calc((100% - 900px)/2));background:#172244}main{max-width:900px;margin:auto;padding:.7rem 1rem}h1{margin:0;font-size:1.5rem}h2{font-size:1.1rem;margin:0 0 .45rem}h3{font-size:.9rem;margin:.5rem 0}p{margin:.35rem 0}.greeting{margin:.35rem 0 .7rem}.tiles{display:flex;gap:.45rem;flex-wrap:wrap}.tile,.card,.reporter-note{background:var(--card);border-radius:.45rem;padding:.65rem}.tile{min-width:92px;flex:1}.tile b{display:block;font-size:1.45rem}.badge,.risk{display:inline-block;border-radius:99px;padding:.08rem .38rem;font-size:.78rem}.badge{background:#33415f}.risk{margin-left:.45rem;background:#624d17;color:#fff0bf}.green{color:var(--green)}.amber{color:var(--amber)}.bad{color:var(--red)}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}.ready-file{word-break:normal;overflow-wrap:anywhere}.ready-rule{color:var(--muted);font-size:.85rem}pre{overflow:auto;white-space:pre-wrap;background:var(--bg);padding:.55rem;border-radius:.3rem}.reporter-note{margin:.7rem 0;font-style:italic;border-left:.25rem solid var(--green)}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.card{margin:.7rem 0}.refused{border-top:.25rem solid var(--red)}.restarts{border-top:.25rem solid var(--amber)}.compact-line,.ready-row{display:block;border-top:1px solid #53607c;padding:.35rem 0}.compact-line summary,.ready-row summary{cursor:pointer}.ready-row summary{display:flex;align-items:center;gap:.35rem}.ready-row input{margin:0}.ready-detail{padding:.2rem .2rem 0 1.45rem}.rule-group{margin:.45rem 0}.rule-group h3 small{color:var(--muted)}time{color:var(--muted)}@media(max-width:500px){header{padding:1rem}.pair{grid-template-columns:1fr}}@media print{body{background:#fff;color:#111}header,.tile,.card,.reporter-note,pre{background:#f4f5f7;color:#111}details>*{display:block!important}details>summary{display:list-item!important}}@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#172033;--muted:#526079}}"
-  ].join("");
-  const gateSummary = `${facts.sonarScanned.length} ${plural(facts.sonarScanned.length, "fix", "fixes")} scanned by SonarQube: ${gateOk} gate OK, ${gateError} gate ERROR`;
-  const failures = restarts.length
-    ? [
-        ...failureLines.map((line) => `<p>${escapeHtml(line)}</p>`),
-        ...recoveredLines.map((line) => `<p>${htmlText(line)}</p>`),
-        ...facts.restarts.map(restartHtmlLine)
-      ].join("")
-    : '<p class="calm">No crashes, no restarts.</p>';
-  const skippedHtml = skipped.length
-    ? skipped.map((line) => `<p>${htmlText(line)}</p>`).join("")
-    : "<p>None.</p>";
-  const quality = `<p>${escapeHtml(gateSummary)}</p>${gateErrors.map((item) => `<p class="bad">${escapeHtml(item.slug)}: gate ERROR</p>`).join("")}`;
-  const cost = `$${facts.tirionCost.toFixed(2)} across ${facts.tirionRuns} Tirion ${plural(facts.tirionRuns, "run")}; ${facts.log.filter((entry) => entry.event === "heartbeat").length} heartbeats; longest log gap ${facts.longestGap} minutes.`;
-  const restartTitle = `Failures and restarts (${restarts.length})`;
-  return [
-    '<!doctype html><html lang="en"><meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<title>${escapeHtml(title)} — Night Shift report</title><style>${css}</style>`,
-    `<header><h1>Night Shift: ${escapeHtml(title)}</h1><p>${escapeHtml(windowLabel(start, end))}</p><p class="greeting">Good morning. While you slept, the crew worked through ${escapeHtml(facts.target.name)} for ${escapeHtml(durationHours(start, end))} h.</p>`,
-    `<div class="tiles"><div class="tile green"><b>${facts.ready.length}</b>${plural(facts.ready.length, "fix", "fixes")} ready</div><div class="tile"><b>${issuesCleared}</b>Sonar ${plural(issuesCleared, "issue")} cleared</div><div class="tile bad"><b>${facts.rejected.length}</b>${plural(facts.rejected.length, "refusal")} by the gate</div>${facts.recoveredErrors.length ? `<div class="tile amber"><b>${facts.recoveredErrors.length}</b>transient ${plural(facts.recoveredErrors.length, "error")} recovered</div>` : ""}<div class="tile amber"><b>${facts.restarts.length}</b>${plural(facts.restarts.length, "restart")}</div><div class="tile"><b>$${facts.tirionCost.toFixed(2)}</b>Tirion</div></div><span class="badge">nothing merged: you decide</span>${facts.operatorCheck ? `<p>${escapeHtml(facts.operatorCheck)}</p>` : ""}</header><main>`,
-    ...(catches.length
-      ? [
-          card(
-            "Best catch of the night",
-            catches.map((line) => `<p>${htmlWithCodeSpans(line)}</p>`).join(""),
-            "refused"
-          )
-        ]
-      : []),
-    `<blockquote class="reporter-note"><b>Reporter's note</b> — ${escapeHtml(narrativeText)}</blockquote>`,
-    `<div class="pair">${card(`Refused by the gate (${facts.rejected.length})`, `${rejected}<p>Nothing rejected was shipped.</p>`, "refused")}${card(restartTitle, failures, "restarts")}</div>`,
-    card(`Needs you (${facts.ready.length})`, needs),
-    card("Skipped", skippedHtml),
-    card("Quality gate", quality),
-    card(
-      "Cost and time",
-      `<p>${escapeHtml(cost)}</p>${facts.idleTime ? `<p>${escapeHtml(facts.idleTime)}</p>` : ""}`
-    ),
-    `<details class="card"><summary>Timeline</summary><ol>${timeline(facts)}</ol></details></main></html>`
-  ].join("");
+  return renderHtmlReport(facts, narrativeText, {
+    escapeHtml,
+    plural,
+    durationHours,
+    windowLabel,
+    timeLabel,
+    rejectionKind,
+    rejectionSummary,
+    rejectedReason,
+    gatekeeperNote,
+    operatorReview,
+    operatorReviewLine,
+    overCautiousSummary,
+    bestCatches,
+    recoveredErrorLine,
+    restartLine,
+    skippedLine,
+    reviewCommands,
+    diffCommand,
+    patchPreview,
+    readyGroups,
+    readyRuleLine,
+    htmlWithCodeSpans
+  });
 }
 
 export async function writeMorningReport({ config, shiftId, model }) {

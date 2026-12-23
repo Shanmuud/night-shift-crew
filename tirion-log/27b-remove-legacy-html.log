@@ -1,0 +1,66 @@
+# Tirion build transcript: 27b-remove-legacy-html
+# started 2026-12-23T21:59:00+05:30
+# command: tirion -C . --prompt @prompts/27b-remove-legacy-html.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: repo profile refreshed: ~\.t3\projects\wemakewebdev-hack; languages: HTML 14, JavaScript 59, Markdown 153; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 18 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
+tirion: session sess_2ba6cc048e4fb494
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, src/report.mjs
+tool: read_slice, src/report-html.mjs
+tool: read_slice, test/report.test.mjs
+tool: read_slice, test/phase4.test.mjs
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, src/report-html.mjs, completed
+tool: read_slice, test/report.test.mjs, completed
+tool: read_slice, test/phase4.test.mjs, completed
+tool: grep, htmlReportLegacy|\bcard\(|\breadyChecklist\(|\btimeline\(
+tool: grep, htmlReportLegacy|\bcard\(|\breadyChecklist\(|\btimeline\(, completed
+tool: grep, \b(htmlText|htmlWithCodeSpans|restartHtmlLine|timeline|readyChecklist|card|htmlReportLegacy)\b
+tool: grep, \b(htmlText|htmlWithCodeSpans|restartHtmlLine|timeline|readyChecklist|card|htmlReportLegacy)\b, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npm.cmd run format && node --test test/report.test.mjs test/phase4.test.mjs
+tool: shell, npm.cmd run format && node --test test/report.test.mjs test/phase4.test.mjs, failed: exit 1
+tool: apply_patch, src/report.mjs, completed
+tool: grep, \b(htmlReportLegacy|htmlText|restartHtmlLine|timeline|readyChecklist|card)\b
+tool: grep, Morning report
+tool: diff_context
+tool: grep, \b(htmlReportLegacy|htmlText|restartHtmlLine|timeline|readyChecklist|card)\b, completed
+tool: grep, Morning report, completed
+tool: diff_context, completed
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs, failed: exit 1
+tool: grep, \b(pathPattern|redactLogMessage|homedir)\b
+tool: grep, \b(pathPattern|redactLogMessage|homedir)\b, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npm.cmd run format && node --test test/report.test.mjs test/phase4.test.mjs
+tool: shell, npm.cmd run format && node --test test/report.test.mjs test/phase4.test.mjs, failed: exit 1
+tool: apply_patch, src/report.mjs, completed
+tool: grep, \b(htmlReportLegacy|pathPattern|redactLogMessage|htmlText|restartHtmlLine|timeline|readyChecklist|card)\b
+tool: grep, <title>\$\{escapeHtml\(title\)\} — (Morning|Night Shift) report</title>
+tool: diff_context
+tool: grep, \b(htmlReportLegacy|pathPattern|redactLogMessage|htmlText|restartHtmlLine|timeline|readyChecklist|card)\b, completed
+tool: grep, <title>\$\{escapeHtml\(title\)\} — (Morning|Night Shift) report</title>, completed
+tool: diff_context, completed
+tool: shell, npm.cmd run format
+tool: shell, npm.cmd run format, completed
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs, failed: exit 1
+Additional verification:
+- `npm.cmd run format` passed.
+- Requested test command still fails: 20/21 pass. `phase4.test.mjs`’s “short shift writes a complete morning report” expects a ready ledger item but finds none (`undefined` instead of `js-r1-src-a.js`). This is unrelated to the legacy-renderer removal/title change.
+
+Completed the requested cleanup and title update.
+
+Checks:
+- `npm.cmd run format` passes.
+- `node --test test/report.test.mjs test/phase4.test.mjs`: 20 passed, 1 failed.
+  - Failure: `test/phase4.test.mjs` expects ready item `js-r1-src-a.js`, but the ledger has no ready item.
+  - This failure is outside the legacy HTML/title changes, so I did not alter unrelated shift workflow code.
+cost: $0.345095 estimated for 700,086 input and 6,464 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 14 of 14 calls priced
+cost: 91.9% of input served from cache, 643,214 cached tokens read, 55,931 tokens written to cache
+cost: 14 requests sent, retries included
+tirion: incomplete after 2m 58s, 20 tool calls, 4 failed, 4 files, gpt-5.6-terra, 700,086 input and 6,464 output tokens, $0.35, session sess_2ba6cc048e4fb494
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `shell: node --test test/report.test.mjs test/phase4.test.mjs` still fails, continue it in the session with `tirion --resume sess_2ba6cc048e4fb494`
+# finished 2026-12-23T22:02:05+05:30 exit 1

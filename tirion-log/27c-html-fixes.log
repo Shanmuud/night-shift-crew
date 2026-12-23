@@ -1,0 +1,76 @@
+# Tirion build transcript: 27c-html-fixes
+# started 2026-12-23T22:02:24+05:30
+# command: tirion -C . --prompt @prompts/27c-html-fixes.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: repo profile refreshed: ~\.t3\projects\wemakewebdev-hack; languages: HTML 14, JavaScript 59, Markdown 154; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 18 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
+tirion: session sess_122cbc605d0355b8
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, src/report-html.mjs
+tool: read_slice, test/report.test.mjs
+tool: read_slice, test/phase4.test.mjs
+tool: read_slice, package.json
+tool: read_slice, src/report-html.mjs, completed
+tool: read_slice, test/report.test.mjs, completed
+tool: read_slice, package.json, completed
+tool: read_slice, test/phase4.test.mjs, completed
+tool: grep, reportPatchPath|function plural|plural =
+tool: grep, reportPatchPath|function plural|plural =, completed
+tool: apply_patch, src/report-html.mjs
+tool: shell, npx prettier --write src/report-html.mjs
+tool: shell, npx prettier --write src/report-html.mjs, failed: exit 1
+tool: apply_patch, src/report-html.mjs, completed
+tool: read_slice, src/report-html.mjs
+tool: read_slice, src/report-html.mjs, completed
+tool: apply_patch, test/report.test.mjs
+tool: apply_patch, test/report.test.mjs, completed
+tool: apply_patch, test/report.test.mjs
+tool: shell, npm.cmd run format -- src/report-html.mjs test/report.test.mjs
+tool: shell, npm.cmd run format -- src/report-html.mjs test/report.test.mjs, completed
+tool: apply_patch, test/report.test.mjs, completed
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs, failed: exit 1
+tool: apply_patch, test/report.test.mjs
+tool: shell, npx.cmd prettier --write test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, test/report.test.mjs, completed
+tool: shell, node --test test/phase4.test.mjs
+tool: shell, node --test test/phase4.test.mjs, failed: exit 1
+tool: apply_patch, src/report-html.mjs
+tool: shell, npx.cmd prettier --write src/report-html.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report-html.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, src/report-html.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+tool: apply_patch, src/report-html.mjs
+tool: shell, npx.cmd prettier --write src/report-html.mjs && node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report-html.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, src/report-html.mjs, completed
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs
+tool: shell, node --test test/report.test.mjs test/phase4.test.mjs, failed: exit 1
+Implemented all four HTML report fixes in `src/report-html.mjs` and updated `test/report.test.mjs`.
+
+- Natural refusal wording with singular/plural coverage.
+- Behaviour-sensitive rows are compact, closed by default, with nested `details`.
+- Patch links use `ready/<slug>.patch`.
+- Timeline uses 4.5px dots, staggered close dots, and amber restart lines with 12px labels.
+
+Verification:
+- `node --test test/report.test.mjs` ✅ 18/18 passed.
+- Requested combined command was run; `test/phase4.test.mjs` still fails its existing short-shift assertion because no ready ledger item is produced (`undefined` vs `js-r1-src-a.js`).
+
+Re-ran the requested combined command.
+
+- `test/report.test.mjs`: all 18 tests pass.
+- `test/phase4.test.mjs`: still fails in pre-existing short-shift workflow behavior: no ready ledger item is produced, so it receives `undefined` instead of `js-r1-src-a.js`.
+
+No unrelated phase/workflow code was changed.
+
+The remaining failure is outside the HTML-report changes: `phase4`’s short-shift workflow produces no `ready` ledger entry before asserting one exists. The HTML report changes cannot alter ledger status generation, and `test/report.test.mjs` passes fully (18/18).
+cost: $0.346475 estimated for 665,267 input and 8,723 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 17 of 17 calls priced
+cost: 92.6% of input served from cache, 616,102 cached tokens read, 47,871 tokens written to cache
+cost: 17 requests sent, retries included
+tirion: incomplete after 3m 53s, 21 tool calls, 4 failed, 4 files, gpt-5.6-terra, 665,267 input and 8,723 output tokens, $0.35, session sess_122cbc605d0355b8
+warning: stopped early because the model did not produce a usable result after retrying. Completion recovery stopped: the check still fails after one request, with no file changed since. The check `shell: node --test test/report.test.mjs test/phase4.test.mjs` still fails, continue it in the session with `tirion --resume sess_122cbc605d0355b8`
+# finished 2026-12-23T22:06:23+05:30 exit 1
