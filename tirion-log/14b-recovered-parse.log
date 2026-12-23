@@ -1,0 +1,36 @@
+# Tirion build transcript: 14b-recovered-parse
+# started 2026-12-23T12:24:35+05:30
+# command: tirion -C . --prompt @prompts/14b-recovered-parse.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: repo profile refreshed: C:\Users\operator\.t3\projects\wemakewebdev-hack; languages: HTML 7, JavaScript 54, Markdown 116; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 14 paths, build_output 1 paths, hidden 1 paths, lockfile 1 paths
+tirion: session sess_a4c80ae3a0e1426c
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, src/report.mjs
+tool: read_slice, test/report.test.mjs
+tool: read_slice, test/report.test.mjs, completed
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, test/report.test.mjs
+tool: read_slice, test/report.test.mjs, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npx prettier --write src/report.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx prettier --write src/report.mjs test/report.test.mjs && node --test test/report.test.mjs, failed: exit 1
+tool: apply_patch, src/report.mjs, completed
+tool: shell, npx.cmd prettier --write src/report.mjs test/report.test.mjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --test test/report.test.mjs
+tool: shell, npx.cmd prettier --write src/report.mjs test/report.test.mjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --test test/report.test.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+tool: shell, npx.cmd prettier --check src/report.mjs test/report.test.mjs
+tool: shell, npx.cmd prettier --check src/report.mjs test/report.test.mjs, completed
+tool: shell, node --test test/report.test.mjs
+tool: shell, node --test test/report.test.mjs, completed
+Additional verification completed:
+
+- `npx.cmd prettier --check src/report.mjs test/report.test.mjs` passed.
+- `node --test test/report.test.mjs` passed (11/11).
+cost: $0.078501 estimated for 157,669 input and 1,756 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 10 of 10 calls priced
+cost: 92.0% of input served from cache, 145,130 cached tokens read, 11,729 tokens written to cache
+cost: 10 requests sent, retries included
+tirion: completed in 1m 05s, 9 tool calls, 1 failed, 2 files, gpt-5.6-terra, 157,669 input and 1,756 output tokens, $0.08, session sess_a4c80ae3a0e1426c
+# finished 2026-12-23T12:25:46+05:30 exit 0

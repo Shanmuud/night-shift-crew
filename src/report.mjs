@@ -286,9 +286,18 @@ function recoveredErrors(log, items) {
   return log.flatMap((entry) => {
     if (entry.event !== "item.error") return [];
     const message = String(entry.message ?? "");
-    const match = message.match(/^Issue (.+?) failed at step \d+\/\d+\s+([^:]+): (.+)$/);
-    if (!match) return [];
-    const [, slug, step, error] = match;
+    const stepMarker = " failed at step ";
+    const stepStart = message.indexOf(stepMarker);
+    if (stepStart < 0) return [];
+    const afterStepToken = message.slice(stepStart + stepMarker.length);
+    const stepNameStart = afterStepToken.indexOf(" ");
+    if (stepNameStart < 0) return [];
+    const stepAndError = afterStepToken.slice(stepNameStart + 1);
+    const errorStart = stepAndError.indexOf(": ");
+    if (errorStart < 0) return [];
+    const step = stepAndError.slice(0, errorStart);
+    const error = stepAndError.slice(errorStart + 2);
+    const slug = entry.slug;
     const status = statuses.get(slug);
     return status && status !== "failed" ? [{ slug, step, error, status }] : [];
   });

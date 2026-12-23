@@ -249,7 +249,14 @@ test("morning report exposes recovered errors and uses fallback patch paths", as
   log.splice(-1, 0, {
     ts: "2025-12-23T01:30:00.000Z",
     event: "item.error",
+    slug: "javascript-s7773-src-lib-moment-get-set.js",
     message: "Issue javascript-s7773-src-lib-moment-get-set.js failed at step 7/8 sonar_check: fetch failed"
+  });
+  log.splice(-1, 0, {
+    ts: "2025-12-23T01:30:01.000Z",
+    event: "item.error",
+    slug: "javascript-s7773-src-lib-moment-get-set.js",
+    message: "Issue javascript-s7773-src-lib-moment-get-set.js failed at step 7/8 sonar_check"
   });
   await writeFile(logFile, `${log.map(JSON.stringify).join("\n")}\n`);
   let request;
