@@ -9,7 +9,7 @@
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "48 transcripts: 43 completed, 3 incomplete, 2 stopped by the operator (reasons recorded); 0 unaccounted"
+          "evidence": "49 transcripts: 44 completed, 3 incomplete, 2 stopped by the operator (reasons recorded); 0 unaccounted"
         },
         {
           "name": "Tirion commit trailers",
@@ -129,7 +129,7 @@
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "1 real report (3 plug-test reports ignored)"
+          "evidence": "1 real report (4 plug-test reports ignored)"
         },
         {
           "name": "No merges and only draft PRs",
@@ -155,7 +155,7 @@
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "1 real report (3 plug-test reports ignored)"
+          "evidence": "1 real report (4 plug-test reports ignored)"
         }
       ]
     }

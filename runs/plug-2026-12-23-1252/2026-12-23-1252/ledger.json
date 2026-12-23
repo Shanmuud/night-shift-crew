@@ -1,0 +1,1571 @@
+{
+  "javascript-s6861-src-lib-duration-as.js": {
+    "slug": "javascript-s6861-src-lib-duration-as.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/duration/as.js",
+    "issues": [
+      {
+        "key": "10e568c6-66e3-444a-a279-7a3eaac0f605",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "1dfb4080-58ce-41c0-8624-1d5fafd8e67f",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "294d0a30-f5f5-47ff-a631-592711ed092b",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "2c1b7067-3c33-4dfc-bc74-9d69f10fa887",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "46ee6a8a-1ac0-4827-94b6-1a06a68a598f",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "5b39e6df-fb9d-46c6-a4a5-af6d831e404e",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "68d6a3a9-9625-47ee-8be1-5cd0b06f7122",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "6df085b1-6890-49f7-98f0-fac2c27ddd4f",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "771b5765-2b11-404c-a6aa-f7eefd2dd3f3",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "99f25207-eacb-4e33-a3b9-46a37d71e19d",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 54,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 50,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "39:             // Math.floor prevents floating point math errors here\n40:             case 'millisecond':\n41:                 return Math.floor(days * 864e5) + milliseconds;\n42:             default:\n43:                 throw new Error('Unknown unit ' + units);\n44:         }\n45:     }\n46: }\n47: \n48: function makeAs(alias) {\n49:     return function () {\n50:         return this.as(alias);\n51:     };\n52: }\n53: \n54: var asMilliseconds = makeAs('ms'),\n55:     asSeconds = makeAs('s'),\n56:     asMinutes = makeAs('m'),\n57:     asHours = makeAs('h'),\n58:     asDays = makeAs('d'),\n59:     asWeeks = makeAs('w'),\n60:     asMonths = makeAs('M'),\n61:     asQuarters = makeAs('Q'),\n62:     asYears = makeAs('y'),\n63:     valueOf = asMilliseconds;\n64: \n65: export {\n66:     asMilliseconds,\n67:     asSeconds,\n68:     asMinutes,\n69:     asHours,",
+    "facts": {
+      "exportedNames": [],
+      "namesUnknown": true
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.626Z",
+    "updatedAt": "2026-12-23T07:22:37.628Z",
+    "priority": 6,
+    "reason": "S6861 facts say namesUnknown is true, so this cannot be marked safe. The fix is likely mechanical (replace exported var declarations with const), but the export set is not fully known, so it should be attempted and reviewed.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.628Z"
+  },
+  "javascript-s6861-src-lib-parse-regex.js": {
+    "slug": "javascript-s6861-src-lib-parse-regex.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/parse/regex.js",
+    "issues": [
+      {
+        "key": "165517c7-7903-40e9-ab34-d92ad4309e9a",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "205610fb-5634-4f14-880a-3ddd9860dd79",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "31a177ac-dddb-445a-9ad8-731eeac2bc81",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "405cfbf1-58ac-4443-8585-baee2ce19ab2",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "40a5b325-3d69-4b41-90fe-828c9eaf3421",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "49ff9998-dc18-40ce-b8ab-249a450331bc",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "511ae8e8-ac0c-4f83-815d-0facb2c0451b",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "5810af22-b769-4be0-b1e6-f5da31cb3eb0",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "59664567-4f1a-4c46-9551-05c2a56140c7",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "5b5a6357-747b-4f96-9f33-f4a20ee30ba6",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 50,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "1: var match1 = /\\d/, //       0 - 9\n2:     match2 = /\\d\\d/, //      00 - 99\n3:     match3 = /\\d{3}/, //     000 - 999\n4:     match4 = /\\d{4}/, //    0000 - 9999\n5:     match6 = /[+-]?\\d{6}/, // -999999 - 999999\n6:     match1to2 = /\\d\\d?/, //       0 - 99\n7:     match3to4 = /\\d\\d\\d\\d?/, //     999 - 9999\n8:     match5to6 = /\\d\\d\\d\\d\\d\\d?/, //   99999 - 999999\n9:     match1to3 = /\\d{1,3}/, //       0 - 999\n10:     match1to4 = /\\d{1,4}/, //       0 - 9999\n11:     match1to6 = /[+-]?\\d{1,6}/, // -999999 - 999999\n12:     matchUnsigned = /\\d+/, //       0 - inf\n13:     matchSigned = /[+-]?\\d+/, //    -inf - inf\n14:     matchOffset = /Z|[+-]\\d\\d:?\\d\\d/gi, // +00:00 -00:00 +0000 -0000 or Z\n15:     matchShortOffset = /Z|[+-]\\d\\d(?::?\\d\\d)?/gi, // +00 -00 +00:00 -00:00 +0000 -0000 or Z\n16:     matchTimestamp = /[+-]?\\d+(\\.\\d{1,3})?/, // 123456789 123456789.123",
+    "facts": {
+      "exportedNames": [
+        {
+          "name": "match1",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match2",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match3",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match4",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match6",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match1to2",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match3to4",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match5to6",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match1to3",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match1to4",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match1to6",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "matchUnsigned",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "matchSigned",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "matchOffset",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "matchShortOffset",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "matchTimestamp",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "matchWord",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match1to2NoLeadingZero",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "match1to2HasZero",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "regexes",
+          "reassigned": true,
+          "examples": [
+            "src/lib/parse/regex.js:50"
+          ]
+        }
+      ]
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.637Z",
+    "updatedAt": "2026-12-23T07:22:37.641Z",
+    "priority": 7,
+    "reason": "One exported binding is reassigned, and namesUnknown is false only for the listed names; changing the mutable exports to const is not fully local if regexes must remain mutable. This is a checkable refactor, but not safe.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.641Z"
+  },
+  "javascript-s6861-src-lib-duration-get.js": {
+    "slug": "javascript-s6861-src-lib-duration-get.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/duration/get.js",
+    "issues": [
+      {
+        "key": "17eec637-b4f0-4089-9784-1666a999931f",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 15,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "6f377552-236c-4f77-b5e6-a4c9162075cd",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 15,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "bc21e5c2-4208-4174-9beb-ee32a37999c8",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 15,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "c3c2438e-0c3a-4171-ba27-26249e183b76",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 15,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "dd1aa825-9e65-45f9-baad-ad24e395ac43",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 15,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "e3eac7c3-c0b8-43f8-8626-5134840c3d82",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 15,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "eeafc4a0-98f9-4912-8a23-b209e1210b26",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 15,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 35,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "1: import { normalizeUnits } from '../units/aliases';\n2: import absFloor from '../utils/abs-floor';\n3: \n4: export function get(units) {\n5:     units = normalizeUnits(units);\n6:     return this.isValid() ? this[units + 's']() : NaN;\n7: }\n8: \n9: function makeGetter(name) {\n10:     return function () {\n11:         return this.isValid() ? this._data[name] : NaN;\n12:     };\n13: }\n14: \n15: var milliseconds = makeGetter('milliseconds'),\n16:     seconds = makeGetter('seconds'),\n17:     minutes = makeGetter('minutes'),\n18:     hours = makeGetter('hours'),\n19:     days = makeGetter('days'),\n20:     months = makeGetter('months'),\n21:     years = makeGetter('years');\n22: \n23: export { milliseconds, seconds, minutes, hours, days, months, years };\n24: \n25: export function weeks() {\n26:     return absFloor(this.days() / 7);\n27: }\n28: ",
+    "facts": {
+      "exportedNames": [],
+      "namesUnknown": true
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.649Z",
+    "updatedAt": "2026-12-23T07:22:37.651Z",
+    "priority": 6,
+    "reason": "S6861 facts say namesUnknown is true, so it cannot be treated as safe. Likely a mechanical const export cleanup, but the unknown export surface means unattended changes should be reviewed.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.651Z"
+  },
+  "javascript-s7773-src-lib-create-from-string.js": {
+    "slug": "javascript-s7773-src-lib-create-from-string.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/create/from-string.js",
+    "issues": [
+      {
+        "key": "63a29ee8-be20-43f5-810a-2bbedcfcd553",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 129,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "ba9e1a58-0c38-4f0f-becc-755396f22d02",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 130,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "3d5a76ab-6700-4326-989b-4ce6f5520c89",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 131,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "2e5c0d07-a6ef-4d24-8716-8263bb9fc743",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 135,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "6e695025-e5ff-4304-8231-98afd6b81726",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 142,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "49cfae14-c935-4be0-96d2-67c674253a8e",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 185,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 12,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "114:         config._isValid = false;\n115:     }\n116: }\n117: \n118: function extractFromRFC2822Strings(\n119:     yearStr,\n120:     monthStr,\n121:     dayStr,\n122:     hourStr,\n123:     minuteStr,\n124:     secondStr\n125: ) {\n126:     var result = [\n127:         untruncateYear(yearStr),\n128:         defaultLocaleMonthsShort.indexOf(monthStr),\n129:         parseInt(dayStr, 10),\n130:         parseInt(hourStr, 10),\n131:         parseInt(minuteStr, 10),\n132:     ];\n133: \n134:     if (secondStr) {\n135:         result.push(parseInt(secondStr, 10));\n136:     }\n137: \n138:     return result;\n139: }\n140: \n141: function untruncateYear(yearStr) {\n142:     var year = parseInt(yearStr, 10);\n143:     if (year <= 49) {\n144:         return 2000 + year;",
+    "facts": {
+      "global": "parseInt",
+      "coercesArgument": false,
+      "sameSemantics": true
+    },
+    "scoutVerdict": "safe",
+    "status": "ready",
+    "createdAt": "2026-12-23T07:22:37.653Z",
+    "updatedAt": "2026-12-23T07:26:47.965Z",
+    "priority": 14,
+    "reason": "S7773 facts say parseInt has sameSemantics true, so replacing global parseInt with Number.parseInt is a local mechanical change with no behavior change for callers.",
+    "queuedAt": "2026-12-23T07:22:37.655Z",
+    "attempt": 1,
+    "step": "decide",
+    "stepIndex": 8,
+    "branch": "nightshift/javascript-s7773-src-lib-create-from-string.js",
+    "readyBranch": "ready/javascript-s7773-src-lib-create-from-string.js",
+    "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\plug-2026-12-23-1252\\2026-12-23-1252\\ready\\javascript-s7773-src-lib-create-from-string.js.patch",
+    "tirion": {
+      "sessionId": "sess_66c61634d514cb1f",
+      "costUsd": 0.02,
+      "toolCalls": 2,
+      "filesTouched": [
+        "src/lib/create/from-string.js"
+      ],
+      "durationSec": 11,
+      "outcome": "completed",
+      "answer": "Updated only `src/lib/create/from-string.js`:\n\n- Replaced six global `parseInt` calls with `Number.parseInt`.\n- No tests or builds run, per instruction.",
+      "exitCode": 0,
+      "timedOut": false
+    },
+    "gatekeeper": {
+      "verdict": "approve",
+      "note": "The change is limited to replacing the flagged global parseInt calls with Number.parseInt in the requested file only. Behaviour should remain identical and no unrelated code was touched."
+    },
+    "sonar": {
+      "targetGone": true,
+      "introduced": [],
+      "remaining": [],
+      "gate": {
+        "status": "OK",
+        "conditions": [
+          {
+            "status": "OK",
+            "metricKey": "new_coverage",
+            "comparator": "LT",
+            "errorThreshold": "80",
+            "actualValue": "0.0"
+          },
+          {
+            "status": "OK",
+            "metricKey": "new_duplicated_lines_density",
+            "comparator": "GT",
+            "errorThreshold": "3",
+            "actualValue": "0.0"
+          },
+          {
+            "status": "OK",
+            "metricKey": "new_violations",
+            "comparator": "GT",
+            "errorThreshold": "0",
+            "actualValue": "0"
+          }
+        ],
+        "ignoredConditions": true,
+        "period": {
+          "mode": "PREVIOUS_VERSION",
+          "date": "2026-12-23T07:23:26+0000",
+          "parameter": "base-javascript-s7773-src-lib-create-from-string.js-1"
+        },
+        "caycStatus": "compliant"
+      },
+      "newCodeIssues": [],
+      "gateStatus": "OK"
+    }
+  },
+  "javascript-s7773-src-lib-units-day-of-week.js": {
+    "slug": "javascript-s7773-src-lib-units-day-of-week.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/units/day-of-week.js",
+    "issues": [
+      {
+        "key": "39501a9a-2a47-4f91-810d-703be7f41322",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 72,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "b9a6f8a0-a5cf-492f-ad74-c44f43c057b4",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 73,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "92edd899-f8e1-4ccb-a753-e86b949fb4fd",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 88,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "fb145113-f6bb-4436-b7b4-860b09a395be",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 285,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "e6e76732-7b9f-4753-ae54-2ad83a01b5b7",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 299,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "23744285-00d7-4786-aeb9-cdc0eb2a1428",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 307,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 12,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "57:         getParsingFlags(config).invalidWeekday = input;\n58:     }\n59: });\n60: \n61: addWeekParseToken(['d', 'e', 'E'], function (input, week, config, token) {\n62:     week[token] = toInt(input);\n63: });\n64: \n65: // HELPERS\n66: \n67: function parseWeekday(input, locale) {\n68:     if (typeof input !== 'string') {\n69:         return input;\n70:     }\n71: \n72:     if (!isNaN(input)) {\n73:         return parseInt(input, 10);\n74:     }\n75: \n76:     input = locale.weekdaysParse(input);\n77:     if (typeof input === 'number') {\n78:         return input;\n79:     }\n80: \n81:     return null;\n82: }\n83: \n84: function parseIsoWeekday(input, locale) {\n85:     if (typeof input === 'string') {\n86:         return locale.weekdaysParse(input) % 7 || 7;\n87:     }",
+    "facts": {
+      "globals": [
+        {
+          "global": "isNaN",
+          "coercesArgument": true,
+          "sameSemantics": false
+        },
+        {
+          "global": "parseInt",
+          "coercesArgument": false,
+          "sameSemantics": true
+        },
+        {
+          "global": "NaN",
+          "coercesArgument": false,
+          "sameSemantics": true
+        }
+      ]
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.658Z",
+    "updatedAt": "2026-12-23T07:22:37.659Z",
+    "priority": 8,
+    "reason": "This file includes isNaN, whose facts say sameSemantics is false, so it is not safe overall. Some parseInt/NaN substitutions are mechanical, but the isNaN change can alter edge-case behavior and should be attempted with tests.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.659Z"
+  },
+  "javascript-s5850-src-locale-hi.js": {
+    "slug": "javascript-s5850-src-locale-hi.js",
+    "rule": "javascript:S5850",
+    "file": "src/locale/hi.js",
+    "issues": [
+      {
+        "key": "f2d6e5a6-8e80-4fdd-8989-bfa3437d641c",
+        "rule": "javascript:S5850",
+        "severity": "MAJOR",
+        "line": 33,
+        "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+        "effort": "10min",
+        "type": "BUG"
+      },
+      {
+        "key": "ada14be2-c363-4384-8a48-62901ab0cf7e",
+        "rule": "javascript:S5850",
+        "severity": "MAJOR",
+        "line": 40,
+        "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+        "effort": "10min",
+        "type": "BUG"
+      },
+      {
+        "key": "435c249f-1d27-42ae-b666-337fa978db93",
+        "rule": "javascript:S5850",
+        "severity": "MAJOR",
+        "line": 42,
+        "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+        "effort": "10min",
+        "type": "BUG"
+      },
+      {
+        "key": "d0fed729-ee3a-4b8c-b6b1-0cd421384c6d",
+        "rule": "javascript:S5850",
+        "severity": "MAJOR",
+        "line": 43,
+        "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+        "effort": "10min",
+        "type": "BUG"
+      }
+    ],
+    "effortMin": 40,
+    "severity": "MAJOR",
+    "ruleName": "Alternatives in regular expressions should be grouped when used with anchors",
+    "excerpt": "18:     },\n19:     numberMap = {\n20:         '१': '1',\n21:         '२': '2',\n22:         '३': '3',\n23:         '४': '4',\n24:         '५': '5',\n25:         '६': '6',\n26:         '७': '7',\n27:         '८': '8',\n28:         '९': '9',\n29:         '०': '0',\n30:     },\n31:     monthsParse = [\n32:         /^जन/i,\n33:         /^फ़र|फर/i,\n34:         /^मार्च/i,\n35:         /^अप्रै/i,\n36:         /^मई/i,\n37:         /^जून/i,\n38:         /^जुल/i,\n39:         /^अग/i,\n40:         /^सितं|सित/i,\n41:         /^अक्टू/i,\n42:         /^नव|नवं/i,\n43:         /^दिसं|दिस/i,\n44:     ],\n45:     shortMonthsParse = [\n46:         /^जन/i,\n47:         /^फ़र/i,\n48:         /^मार्च/i,",
+    "facts": {},
+    "scoutVerdict": "unsafe",
+    "status": "skipped",
+    "createdAt": "2026-12-23T07:22:37.662Z",
+    "updatedAt": "2026-12-23T07:22:37.663Z",
+    "reason": "This is a regex precedence cleanup in locale data, but no deterministic semantic facts are supplied. It can affect matching behavior and locale parsing, so it should not be changed unattended."
+  },
+  "javascript-s6861-src-lib-units-day-of-week.js": {
+    "slug": "javascript-s6861-src-lib-units-day-of-week.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/units/day-of-week.js",
+    "issues": [
+      {
+        "key": "48098d6b-a68f-4ea9-b845-3bde0e40278f",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 96,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "a0d5a37e-1557-4f46-a51f-cacdf08cbadd",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 96,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "e0507d8e-a041-486e-91cf-6508817a476d",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 96,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 15,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "81:     return null;\n82: }\n83: \n84: function parseIsoWeekday(input, locale) {\n85:     if (typeof input === 'string') {\n86:         return locale.weekdaysParse(input) % 7 || 7;\n87:     }\n88:     return isNaN(input) ? null : input;\n89: }\n90: \n91: // LOCALES\n92: function shiftWeekdays(ws, n) {\n93:     return ws.slice(n, 7).concat(ws.slice(0, n));\n94: }\n95: \n96: var defaultLocaleWeekdays =\n97:         'Sunday_Monday_Tuesday_Wednesday_Thursday_Friday_Saturday'.split('_'),\n98:     defaultLocaleWeekdaysShort = 'Sun_Mon_Tue_Wed_Thu_Fri_Sat'.split('_'),\n99:     defaultLocaleWeekdaysMin = 'Su_Mo_Tu_We_Th_Fr_Sa'.split('_'),\n100:     defaultWeekdaysRegex = matchWord,\n101:     defaultWeekdaysShortRegex = matchWord,\n102:     defaultWeekdaysMinRegex = matchWord;\n103: \n104: export {\n105:     defaultLocaleWeekdays,\n106:     defaultLocaleWeekdaysShort,\n107:     defaultLocaleWeekdaysMin,\n108: };\n109: \n110: export function localeWeekdays(m, format) {\n111:     var weekdays = isArray(this._weekdays)",
+    "facts": {
+      "exportedNames": [],
+      "namesUnknown": true
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.666Z",
+    "updatedAt": "2026-12-23T07:22:37.667Z",
+    "priority": 5,
+    "reason": "S6861 facts say namesUnknown is true, so it cannot be marked safe. The export cleanup is probably mechanical, but the unknown export surface means it should be attempted and reviewed.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.667Z"
+  },
+  "javascript-s7773-src-lib-duration-create.js": {
+    "slug": "javascript-s7773-src-lib-duration-create.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/duration/create.js",
+    "issues": [
+      {
+        "key": "9e368a16-c67c-4154-b741-1674a5e0578b",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 33,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "9bd3a6fe-aed5-42b8-91b4-044fecb9c817",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 98,
+        "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "ca7f114a-0073-47e2-a473-821ad62a9488",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 100,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 6,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "18: \n19: export function createDuration(input, key) {\n20:     var duration = input,\n21:         // matching against regexp is expensive, do it on demand\n22:         match = null,\n23:         sign,\n24:         ret,\n25:         diffRes;\n26: \n27:     if (isDuration(input)) {\n28:         duration = {\n29:             ms: input._milliseconds,\n30:             d: input._days,\n31:             M: input._months,\n32:         };\n33:     } else if (isNumber(input) || !isNaN(+input)) {\n34:         duration = {};\n35:         if (key) {\n36:             duration[key] = +input;\n37:         } else {\n38:             duration.milliseconds = +input;\n39:         }\n40:     } else if ((match = aspNetRegex.exec(input))) {\n41:         sign = match[1] === '-' ? -1 : 1;\n42:         duration = {\n43:             y: 0,\n44:             d: toInt(match[DATE]) * sign,\n45:             h: toInt(match[HOUR]) * sign,\n46:             m: toInt(match[MINUTE]) * sign,\n47:             s: toInt(match[SECOND]) * sign,\n48:             ms: toInt(absRound(match[MILLISECOND] * 1000)) * sign, // the millisecond decimal point is included in the match",
+    "facts": {
+      "globals": [
+        {
+          "global": "isNaN",
+          "coercesArgument": true,
+          "sameSemantics": false
+        },
+        {
+          "global": "parseFloat",
+          "coercesArgument": false,
+          "sameSemantics": true
+        }
+      ]
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.670Z",
+    "updatedAt": "2026-12-23T07:22:37.671Z",
+    "priority": 8,
+    "reason": "parseFloat has sameSemantics true, but the file also contains isNaN with sameSemantics false. The mixed changes are checkable but not behavior-neutral in all cases, so attempt only.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.671Z"
+  },
+  "javascript-s7773-src-lib-duration-valid.js": {
+    "slug": "javascript-s7773-src-lib-duration-valid.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/duration/valid.js",
+    "issues": [
+      {
+        "key": "20be75b1-9c88-4e7b-8036-5cd461eaf3f0",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 28,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "ebdfe1ca-dac1-4a8c-b375-7530fcce92f1",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 40,
+        "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "9de0151d-0f3b-4119-8eaf-7d46c5b47935",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 54,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 6,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "13:     'minute',\n14:     'second',\n15:     'millisecond',\n16: ];\n17: \n18: export default function isDurationValid(m) {\n19:     var key,\n20:         unitHasDecimal = false,\n21:         i,\n22:         orderLen = ordering.length;\n23:     for (key in m) {\n24:         if (\n25:             hasOwnProp(m, key) &&\n26:             !(\n27:                 indexOf.call(ordering, key) !== -1 &&\n28:                 (m[key] == null || !isNaN(m[key]))\n29:             )\n30:         ) {\n31:             return false;\n32:         }\n33:     }\n34: \n35:     for (i = 0; i < orderLen; ++i) {\n36:         if (m[ordering[i]]) {\n37:             if (unitHasDecimal) {\n38:                 return false; // only allow non-integers for smallest unit\n39:             }\n40:             if (parseFloat(m[ordering[i]]) !== toInt(m[ordering[i]])) {\n41:                 unitHasDecimal = true;\n42:             }\n43:         }",
+    "facts": {
+      "globals": [
+        {
+          "global": "isNaN",
+          "coercesArgument": true,
+          "sameSemantics": false
+        },
+        {
+          "global": "parseFloat",
+          "coercesArgument": false,
+          "sameSemantics": true
+        },
+        {
+          "global": "NaN",
+          "coercesArgument": false,
+          "sameSemantics": true
+        }
+      ]
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.674Z",
+    "updatedAt": "2026-12-23T07:22:37.676Z",
+    "priority": 8,
+    "reason": "parseFloat is sameSemantics true, but isNaN is not. The needed replacements are not uniformly mechanical, so this should be attempted with test coverage rather than marked safe.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.676Z"
+  },
+  "javascript-s7773-src-lib-moment-get-set.js": {
+    "slug": "javascript-s7773-src-lib-moment-get-set.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/moment/get-set.js",
+    "issues": [
+      {
+        "key": "a8eaf94e-b352-48dc-b562-02c8a3e75c44",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 21,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "984d790a-f342-4feb-9268-ee29bfdc7809",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 45,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "3aeef16d-e2e4-46ee-ad0c-447f130c4724",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 52,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 6,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "6: \n7: export function makeGetSet(unit, keepTime) {\n8:     return function (value) {\n9:         if (value != null) {\n10:             set(this, unit, value);\n11:             hooks.updateOffset(this, keepTime);\n12:             return this;\n13:         } else {\n14:             return get(this, unit);\n15:         }\n16:     };\n17: }\n18: \n19: export function get(mom, unit) {\n20:     if (!mom.isValid()) {\n21:         return NaN;\n22:     }\n23: \n24:     var d = mom._d,\n25:         isUTC = mom._isUTC;\n26: \n27:     switch (unit) {\n28:         case 'Milliseconds':\n29:             return isUTC ? d.getUTCMilliseconds() : d.getMilliseconds();\n30:         case 'Seconds':\n31:             return isUTC ? d.getUTCSeconds() : d.getSeconds();\n32:         case 'Minutes':\n33:             return isUTC ? d.getUTCMinutes() : d.getMinutes();\n34:         case 'Hours':\n35:             return isUTC ? d.getUTCHours() : d.getHours();\n36:         case 'Date':",
+    "facts": {
+      "globals": [
+        {
+          "global": "NaN",
+          "coercesArgument": false,
+          "sameSemantics": true
+        },
+        {
+          "global": "isNaN",
+          "coercesArgument": true,
+          "sameSemantics": false
+        }
+      ]
+    },
+    "scoutVerdict": "safe",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.678Z",
+    "updatedAt": "2026-12-23T07:22:37.680Z",
+    "priority": 14,
+    "reason": "The only deterministic issue here is NaN, and facts say sameSemantics is true. Replacing global NaN with Number.NaN is a local, behavior-preserving edit.",
+    "queuedAt": "2026-12-23T07:22:37.680Z"
+  },
+  "javascript-s7773-src-lib-units-month.js": {
+    "slug": "javascript-s7773-src-lib-units-month.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/units/month.js",
+    "issues": [
+      {
+        "key": "54c35708-85ec-467b-af7a-161d575fdcea",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 25,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "731e39af-745f-4f3a-a667-6def2e4a7bf3",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 25,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "d1279507-7987-419f-8323-1cd5229a296e",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 26,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 6,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "10:     match1to2NoLeadingZero,\n11: } from '../parse/regex';\n12: import { addParseToken } from '../parse/token';\n13: import { hooks } from '../utils/hooks';\n14: import { MONTH } from './constants';\n15: import toInt from '../utils/to-int';\n16: import isArray from '../utils/is-array';\n17: import isNumber from '../utils/is-number';\n18: import mod from '../utils/mod';\n19: import indexOf from '../utils/index-of';\n20: import { createUTC } from '../create/utc';\n21: import getParsingFlags from '../create/parsing-flags';\n22: import { isLeapYear } from '../utils/is-leap-year';\n23: \n24: export function daysInMonth(year, month) {\n25:     if (isNaN(year) || isNaN(month)) {\n26:         return NaN;\n27:     }\n28:     var modMonth = mod(month, 12);\n29:     year += (month - modMonth) / 12;\n30:     return modMonth === 1\n31:         ? isLeapYear(year)\n32:             ? 29\n33:             : 28\n34:         : 31 - ((modMonth % 7) % 2);\n35: }\n36: \n37: // FORMATTING\n38: \n39: addFormatToken('M', ['MM', 2], 'Mo', function () {\n40:     return this.month() + 1;",
+    "facts": {
+      "globals": [
+        {
+          "global": "isNaN",
+          "coercesArgument": true,
+          "sameSemantics": false
+        },
+        {
+          "global": "NaN",
+          "coercesArgument": false,
+          "sameSemantics": true
+        }
+      ]
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.683Z",
+    "updatedAt": "2026-12-23T07:22:37.684Z",
+    "priority": 8,
+    "reason": "The file includes isNaN, whose facts say sameSemantics is false. Although NaN is safe, the isNaN replacement can change edge-case behavior, so this is attempt only.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.684Z"
+  },
+  "javascript-s6861-src-lib-format-format.js": {
+    "slug": "javascript-s6861-src-lib-format-format.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/format/format.js",
+    "issues": [
+      {
+        "key": "1e899dac-c8b2-45b3-b4c7-2a48d7e265f3",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 4,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "95cb2211-e26b-4c05-a91b-de26c4a9bcd3",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 4,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 10,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "1: import zeroFill from '../utils/zero-fill';\n2: import isFunction from '../utils/is-function';\n3: \n4: var formattingTokens =\n5:         /(\\[[^\\[]*\\])|(\\\\)?([Hh]mm(ss)?|Mo|MM?M?M?|Do|DDDo|DD?D?D?|ddd?d?|do?|w[o|w]?|W[o|W]?|Qo?|N{1,5}|YYYYYY|YYYYY|YYYY|YY|y{2,4}|yo?|gg(ggg?)?|GG(GGG?)?|e|E|a|A|hh?|HH?|kk?|mm?|ss?|S{1,9}|x|X|zz?|ZZ?|.)/g,\n6:     localFormattingTokens = /(\\[[^\\[]*\\])|(\\\\)?(LTS|LT|LL?L?L?|l{1,4})/g,\n7:     formatFunctions = {},\n8:     formatTokenFunctions = {};\n9: \n10: export { formattingTokens, formatTokenFunctions };\n11: \n12: // token:    'M'\n13: // padded:   ['MM', 2]\n14: // ordinal:  'Mo'\n15: // callback: function () { this.month() + 1 }\n16: export function addFormatToken(token, padded, ordinal, callback) {\n17:     var func = callback;\n18:     if (typeof callback === 'string') {\n19:         func = function () {",
+    "facts": {
+      "exportedNames": [
+        {
+          "name": "formattingTokens",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "localFormattingTokens",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "formatFunctions",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "formatTokenFunctions",
+          "reassigned": false,
+          "examples": []
+        }
+      ]
+    },
+    "scoutVerdict": "safe",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.687Z",
+    "updatedAt": "2026-12-23T07:22:37.689Z",
+    "priority": 14,
+    "reason": "Exported names are listed and all are never reassigned. Per the rule guidance, that makes the var-to-const export cleanup mechanical and safe.",
+    "queuedAt": "2026-12-23T07:22:37.689Z"
+  },
+  "javascript-s6861-src-lib-locale-ordinal.js": {
+    "slug": "javascript-s6861-src-lib-locale-ordinal.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/locale/ordinal.js",
+    "issues": [
+      {
+        "key": "549d8966-d053-4658-8f63-cbe3a48dbed6",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "7adda3a9-d280-44c6-b36b-2e7fa4cf364f",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 1,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 10,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "1: var defaultOrdinal = '%d',\n2:     defaultDayOfMonthOrdinalParse = /\\d{1,2}/;\n3: \n4: export { defaultOrdinal, defaultDayOfMonthOrdinalParse };\n5: \n6: export function ordinal(number) {\n7:     return this._ordinal.replace('%d', number);\n8: }\n9: ",
+    "facts": {
+      "exportedNames": [
+        {
+          "name": "defaultOrdinal",
+          "reassigned": false,
+          "examples": []
+        },
+        {
+          "name": "defaultDayOfMonthOrdinalParse",
+          "reassigned": false,
+          "examples": []
+        }
+      ]
+    },
+    "scoutVerdict": "safe",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.692Z",
+    "updatedAt": "2026-12-23T07:22:37.694Z",
+    "priority": 14,
+    "reason": "Exported names are known and never reassigned. Converting the exported var bindings to const is a mechanical, behavior-preserving change.",
+    "queuedAt": "2026-12-23T07:22:37.694Z"
+  },
+  "javascript-s6861-src-lib-units-month.js": {
+    "slug": "javascript-s6861-src-lib-units-month.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/units/month.js",
+    "issues": [
+      {
+        "key": "176aa6e7-9809-4a3c-a238-f802e2e89865",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 78,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "a6993b0d-bfa4-4924-8fe3-8ae97a1baa9a",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 78,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 10,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "63:     array[MONTH] = toInt(input) - 1;\n64: });\n65: \n66: addParseToken(['MMM', 'MMMM'], function (input, array, config, token) {\n67:     var month = config._locale.monthsParse(input, token, config._strict);\n68:     // if we didn't find a month name, mark the date as invalid.\n69:     if (month != null) {\n70:         array[MONTH] = month;\n71:     } else {\n72:         getParsingFlags(config).invalidMonth = input;\n73:     }\n74: });\n75: \n76: // LOCALES\n77: \n78: var defaultLocaleMonths =\n79:         'January_February_March_April_May_June_July_August_September_October_November_December'.split(\n80:             '_'\n81:         ),\n82:     defaultLocaleMonthsShort =\n83:         'Jan_Feb_Mar_Apr_May_Jun_Jul_Aug_Sep_Oct_Nov_Dec'.split('_'),\n84:     MONTHS_IN_FORMAT = /D[oD]?(\\[[^\\[\\]]*\\]|\\s)+MMMM?/,\n85:     defaultMonthsShortRegex = matchWord,\n86:     defaultMonthsRegex = matchWord;\n87: \n88: export { defaultLocaleMonths, defaultLocaleMonthsShort };\n89: \n90: export function localeMonths(m, format) {\n91:     if (!m) {\n92:         return isArray(this._months)\n93:             ? this._months",
+    "facts": {
+      "exportedNames": [],
+      "namesUnknown": true
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.697Z",
+    "updatedAt": "2026-12-23T07:22:37.698Z",
+    "priority": 6,
+    "reason": "S6861 facts say namesUnknown is true, so it cannot be treated as safe. The export cleanup may be mechanical, but the unknown export surface requires review.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.698Z"
+  },
+  "javascript-s7767-src-lib-units-millisecond.js": {
+    "slug": "javascript-s7767-src-lib-units-millisecond.js",
+    "rule": "javascript:S7767",
+    "file": "src/lib/units/millisecond.js",
+    "issues": [
+      {
+        "key": "6fbaf9f6-3523-4f80-a679-1eaee8e7b683",
+        "rule": "javascript:S7767",
+        "severity": "MAJOR",
+        "line": 18,
+        "message": "Use `Math.trunc` instead of `~~`.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "0aa07c12-969f-4ee3-bc40-a2bc1ad6cadd",
+        "rule": "javascript:S7767",
+        "severity": "MAJOR",
+        "line": 22,
+        "message": "Use `Math.trunc` instead of `~~`.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 10,
+    "severity": "MAJOR",
+    "ruleName": "Bitwise operators should not be used to truncate numbers",
+    "excerpt": "3: import {\n4:     addRegexToken,\n5:     match1,\n6:     match2,\n7:     match3,\n8:     match1to3,\n9:     matchUnsigned,\n10: } from '../parse/regex';\n11: import { addParseToken } from '../parse/token';\n12: import { MILLISECOND } from './constants';\n13: import toInt from '../utils/to-int';\n14: \n15: // FORMATTING\n16: \n17: addFormatToken('S', 0, 0, function () {\n18:     return ~~(this.millisecond() / 100);\n19: });\n20: \n21: addFormatToken(0, ['SS', 2], 0, function () {\n22:     return ~~(this.millisecond() / 10);\n23: });\n24: \n25: addFormatToken(0, ['SSS', 3], 0, 'millisecond');\n26: addFormatToken(0, ['SSSS', 4], 0, function () {\n27:     return this.millisecond() * 10;\n28: });\n29: addFormatToken(0, ['SSSSS', 5], 0, function () {\n30:     return this.millisecond() * 100;\n31: });\n32: addFormatToken(0, ['SSSSSS', 6], 0, function () {\n33:     return this.millisecond() * 1000;",
+    "facts": {
+      "sameSemantics": false
+    },
+    "scoutVerdict": "unsafe",
+    "status": "skipped",
+    "createdAt": "2026-12-23T07:22:37.701Z",
+    "updatedAt": "2026-12-23T07:22:37.703Z",
+    "reason": "S7773 is not the rule here; this is a bitwise truncation rule with sameSemantics false. Replacing ~~ with Math.trunc can change behavior, so it should not be done unattended."
+  },
+  "javascript-s7767-src-lib-units-offset.js": {
+    "slug": "javascript-s7767-src-lib-units-offset.js",
+    "rule": "javascript:S7767",
+    "file": "src/lib/units/offset.js",
+    "issues": [
+      {
+        "key": "eae33a6b-6996-4a91-862a-1e8c07852280",
+        "rule": "javascript:S7767",
+        "severity": "MAJOR",
+        "line": 29,
+        "message": "Use `Math.trunc` instead of `~~`.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "8bfe0d57-2835-4620-8933-2c1e434f80ed",
+        "rule": "javascript:S7767",
+        "severity": "MAJOR",
+        "line": 31,
+        "message": "Use `Math.trunc` instead of `~~`.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 10,
+    "severity": "MAJOR",
+    "ruleName": "Bitwise operators should not be used to truncate numbers",
+    "excerpt": "14: import compareArrays from '../utils/compare-arrays';\n15: import { hooks } from '../utils/hooks';\n16: \n17: // FORMATTING\n18: \n19: function offset(token, separator) {\n20:     addFormatToken(token, 0, 0, function () {\n21:         var offset = this.utcOffset(),\n22:             sign = '+';\n23:         if (offset < 0) {\n24:             offset = -offset;\n25:             sign = '-';\n26:         }\n27:         return (\n28:             sign +\n29:             zeroFill(~~(offset / 60), 2) +\n30:             separator +\n31:             zeroFill(~~offset % 60, 2)\n32:         );\n33:     });\n34: }\n35: \n36: offset('Z', ':');\n37: offset('ZZ', '');\n38: \n39: // PARSING\n40: \n41: addRegexToken('Z', matchShortOffset);\n42: addRegexToken('ZZ', matchShortOffset);\n43: addParseToken(['Z', 'ZZ'], function (input, array, config) {\n44:     config._useUTC = true;",
+    "facts": {
+      "sameSemantics": false
+    },
+    "scoutVerdict": "unsafe",
+    "status": "skipped",
+    "createdAt": "2026-12-23T07:22:37.706Z",
+    "updatedAt": "2026-12-23T07:22:37.707Z",
+    "reason": "The truncation replacement is not semantics-preserving per the supplied facts. Math.trunc may differ from ~~ on edge cases, so this is unsafe for unattended fixing."
+  },
+  "javascript-s7773-src-lib-create-date-from-array.js": {
+    "slug": "javascript-s7773-src-lib-create-date-from-array.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/create/date-from-array.js",
+    "issues": [
+      {
+        "key": "90f3abb9-4f4b-4c26-8e7d-fbc4f11ee9d5",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 9,
+        "message": "Prefer `Number.isFinite` over `isFinite`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "70b51812-c328-4bbc-a643-f5c56f08f54a",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 27,
+        "message": "Prefer `Number.isFinite` over `isFinite`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 4,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "1: export function createDate(y, m, d, h, M, s, ms) {\n2:     // can't just apply() to create a date:\n3:     // https://stackoverflow.com/q/181348\n4:     var date;\n5:     // the date constructor remaps years 0-99 to 1900-1999\n6:     if (y < 100 && y >= 0) {\n7:         // preserve leap years using a full 400 year cycle, then reset\n8:         date = new Date(y + 400, m, d, h, M, s, ms);\n9:         if (isFinite(date.getFullYear())) {\n10:             date.setFullYear(y);\n11:         }\n12:     } else {\n13:         date = new Date(y, m, d, h, M, s, ms);\n14:     }\n15: \n16:     return date;\n17: }\n18: \n19: export function createUTCDate(y) {\n20:     var date, args;\n21:     // the Date.UTC function remaps years 0-99 to 1900-1999\n22:     if (y < 100 && y >= 0) {\n23:         args = Array.prototype.slice.call(arguments);\n24:         // preserve leap years using a full 400 year cycle, then reset",
+    "facts": {
+      "global": "isFinite",
+      "coercesArgument": true,
+      "sameSemantics": false
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.710Z",
+    "updatedAt": "2026-12-23T07:22:37.712Z",
+    "priority": 7,
+    "reason": "isFinite has sameSemantics false, so replacing it with Number.isFinite may change coercion behavior. The change is testable but not behavior-neutral, so attempt only.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.712Z"
+  },
+  "javascript-s7773-src-lib-create-valid.js": {
+    "slug": "javascript-s7773-src-lib-create-valid.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/create/valid.js",
+    "issues": [
+      {
+        "key": "f5d3b755-865e-40b2-a002-a29827d321aa",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 9,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "ebd7c0f2-a296-4a46-88fd-47053a00111b",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 43,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 4,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "1: import extend from '../utils/extend';\n2: import { createUTC } from './utc';\n3: import getParsingFlags from '../create/parsing-flags';\n4: import some from '../utils/some';\n5: \n6: export function isValid(m) {\n7:     var flags = null,\n8:         parsedParts = false,\n9:         isNowValid = m._d && !isNaN(m._d.getTime());\n10:     if (isNowValid) {\n11:         flags = getParsingFlags(m);\n12:         parsedParts = some.call(flags.parsedDateParts, function (i) {\n13:             return i != null;\n14:         });\n15:         isNowValid =\n16:             flags.overflow < 0 &&\n17:             !flags.empty &&\n18:             !flags.invalidEra &&\n19:             !flags.invalidMonth &&\n20:             !flags.invalidWeekday &&\n21:             !flags.weekdayMismatch &&\n22:             !flags.nullInput &&\n23:             !flags.invalidFormat &&\n24:             !flags.userInvalidated &&",
+    "facts": {
+      "globals": [
+        {
+          "global": "isNaN",
+          "coercesArgument": true,
+          "sameSemantics": false
+        },
+        {
+          "global": "NaN",
+          "coercesArgument": false,
+          "sameSemantics": true
+        }
+      ]
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.715Z",
+    "updatedAt": "2026-12-23T07:22:37.716Z",
+    "priority": 7,
+    "reason": "The file uses both isNaN and NaN. NaN is safe, but isNaN is not semantics-preserving, so the overall fix should be attempted and reviewed.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.716Z"
+  },
+  "javascript-s7773-src-lib-duration-get.js": {
+    "slug": "javascript-s7773-src-lib-duration-get.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/duration/get.js",
+    "issues": [
+      {
+        "key": "54b9d7c0-948d-4b46-b756-35a184b78646",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 6,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "8fd9eb18-62ba-4679-a8aa-5b445376a67e",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 11,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 4,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "1: import { normalizeUnits } from '../units/aliases';\n2: import absFloor from '../utils/abs-floor';\n3: \n4: export function get(units) {\n5:     units = normalizeUnits(units);\n6:     return this.isValid() ? this[units + 's']() : NaN;\n7: }\n8: \n9: function makeGetter(name) {\n10:     return function () {\n11:         return this.isValid() ? this._data[name] : NaN;\n12:     };\n13: }\n14: \n15: var milliseconds = makeGetter('milliseconds'),\n16:     seconds = makeGetter('seconds'),\n17:     minutes = makeGetter('minutes'),\n18:     hours = makeGetter('hours'),\n19:     days = makeGetter('days'),\n20:     months = makeGetter('months'),\n21:     years = makeGetter('years');",
+    "facts": {
+      "global": "NaN",
+      "coercesArgument": false,
+      "sameSemantics": true
+    },
+    "scoutVerdict": "safe",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.719Z",
+    "updatedAt": "2026-12-23T07:22:37.721Z",
+    "priority": 14,
+    "reason": "The only deterministic issue is NaN, and the facts say sameSemantics is true. Replacing NaN with Number.NaN is a safe local cleanup.",
+    "queuedAt": "2026-12-23T07:22:37.721Z"
+  },
+  "javascript-s7773-src-lib-moment-constructor.js": {
+    "slug": "javascript-s7773-src-lib-moment-constructor.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/moment/constructor.js",
+    "issues": [
+      {
+        "key": "1267661b-4033-4bc0-890c-30f31b42ee41",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 63,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "6dff3af3-0119-4bcd-a32c-1ef7e1082066",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 65,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 4,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "48:         for (i = 0; i < momentPropertiesLen; i++) {\n49:             prop = momentProperties[i];\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)",
+    "facts": {
+      "global": "NaN",
+      "coercesArgument": false,
+      "sameSemantics": true
+    },
+    "scoutVerdict": "safe",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.724Z",
+    "updatedAt": "2026-12-23T07:22:37.726Z",
+    "priority": 14,
+    "reason": "The issue is only global NaN, and the facts say sameSemantics is true. This is a mechanical replacement with no caller-visible behavior change.",
+    "queuedAt": "2026-12-23T07:22:37.726Z"
+  },
+  "javascript-s7773-src-lib-moment-diff.js": {
+    "slug": "javascript-s7773-src-lib-moment-diff.js",
+    "rule": "javascript:S7773",
+    "file": "src/lib/moment/diff.js",
+    "issues": [
+      {
+        "key": "43514429-652e-4ba4-b149-58ebf6134b8f",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 9,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "81f1d186-fef0-4940-a147-9a9448079061",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 15,
+        "message": "Prefer `Number.NaN` over `NaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 4,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "1: import absFloor from '../utils/abs-floor';\n2: import { cloneWithOffset } from '../units/offset';\n3: import { normalizeUnits } from '../units/aliases';\n4: \n5: export function diff(input, units, asFloat) {\n6:     var that, zoneDelta, output;\n7: \n8:     if (!this.isValid()) {\n9:         return NaN;\n10:     }\n11: \n12:     that = cloneWithOffset(input, this);\n13: \n14:     if (!that.isValid()) {\n15:         return NaN;\n16:     }\n17: \n18:     zoneDelta = (that.utcOffset() - this.utcOffset()) * 6e4;\n19: \n20:     units = normalizeUnits(units);\n21: \n22:     switch (units) {\n23:         case 'year':\n24:             output = monthDiff(this, that) / 12;",
+    "facts": {
+      "global": "NaN",
+      "coercesArgument": false,
+      "sameSemantics": true
+    },
+    "scoutVerdict": "safe",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.729Z",
+    "updatedAt": "2026-12-23T07:22:37.731Z",
+    "priority": 14,
+    "reason": "The only issue is global NaN, and the facts say sameSemantics is true. Switching to Number.NaN is behavior-preserving.",
+    "queuedAt": "2026-12-23T07:22:37.731Z"
+  },
+  "javascript-s7773-src-locale-lb.js": {
+    "slug": "javascript-s7773-src-locale-lb.js",
+    "rule": "javascript:S7773",
+    "file": "src/locale/lb.js",
+    "issues": [
+      {
+        "key": "4e6fc3b6-5e6d-4b40-b03e-b577295375bc",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 40,
+        "message": "Prefer `Number.parseInt` over `parseInt`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      },
+      {
+        "key": "e8017036-4c26-4a7b-9f46-a5a48f7cf201",
+        "rule": "javascript:S7773",
+        "severity": "MINOR",
+        "line": 41,
+        "message": "Prefer `Number.isNaN` over `isNaN`.",
+        "effort": "2min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 4,
+    "severity": "MINOR",
+    "ruleName": "Number static methods and properties should be preferred over global equivalents",
+    "excerpt": "25: function processPastTime(string) {\n26:     var number = string.substr(0, string.indexOf(' '));\n27:     if (eifelerRegelAppliesToNumber(number)) {\n28:         return 'viru ' + string;\n29:     }\n30:     return 'virun ' + string;\n31: }\n32: /**\n33:  * Returns true if the word before the given number loses the '-n' ending.\n34:  * e.g. 'an 10 Deeg' but 'a 5 Deeg'\n35:  *\n36:  * @param number {integer}\n37:  * @returns {boolean}\n38:  */\n39: function eifelerRegelAppliesToNumber(number) {\n40:     number = parseInt(number, 10);\n41:     if (isNaN(number)) {\n42:         return false;\n43:     }\n44:     if (number < 0) {\n45:         // Negative Number --> always true\n46:         return true;\n47:     } else if (number < 10) {\n48:         // Only 1 digit\n49:         if (4 <= number && number <= 7) {\n50:             return true;\n51:         }\n52:         return false;\n53:     } else if (number < 100) {\n54:         // 2 digits\n55:         var lastDigit = number % 10,",
+    "facts": {
+      "globals": [
+        {
+          "global": "parseInt",
+          "coercesArgument": false,
+          "sameSemantics": true
+        },
+        {
+          "global": "isNaN",
+          "coercesArgument": true,
+          "sameSemantics": false
+        }
+      ]
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.734Z",
+    "updatedAt": "2026-12-23T07:22:37.736Z",
+    "priority": 8,
+    "reason": "parseInt is safe here, but isNaN is not semantics-preserving. Because the file needs at least one behavior-sensitive change, it should be attempted rather than marked safe.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.736Z"
+  },
+  "javascript-s3923-src-locale-bs.js": {
+    "slug": "javascript-s3923-src-locale-bs.js",
+    "rule": "javascript:S3923",
+    "file": "src/locale/bs.js",
+    "issues": [
+      {
+        "key": "1432e7d6-7475-4a94-8dc7-3dc32d44b5ee",
+        "rule": "javascript:S3923",
+        "severity": "MAJOR",
+        "line": 42,
+        "message": "This conditional operation returns the same value whether the condition is \"true\" or \"false\".",
+        "effort": "15min",
+        "type": "BUG"
+      }
+    ],
+    "effortMin": 15,
+    "severity": "MAJOR",
+    "ruleName": "All branches in a conditional structure should not have exactly the same implementation",
+    "excerpt": "27:                 result += 'sekunde';\n28:             } else {\n29:                 result += 'sekundi';\n30:             }\n31:             return result;\n32:         case 'mm':\n33:             if (number === 1) {\n34:                 result += 'minuta';\n35:             } else if (number === 2 || number === 3 || number === 4) {\n36:                 result += 'minute';\n37:             } else {\n38:                 result += 'minuta';\n39:             }\n40:             return result;\n41:         case 'h':\n42:             return withoutSuffix ? 'jedan sat' : 'jedan sat';\n43:         case 'hh':\n44:             if (number === 1) {\n45:                 result += 'sat';\n46:             } else if (number === 2 || number === 3 || number === 4) {\n47:                 result += 'sata';\n48:             } else {\n49:                 result += 'sati';\n50:             }\n51:             return result;\n52:         case 'dd':\n53:             if (number === 1) {\n54:                 result += 'dan';\n55:             } else {\n56:                 result += 'dana';\n57:             }",
+    "facts": {},
+    "scoutVerdict": "unsafe",
+    "status": "skipped",
+    "createdAt": "2026-12-23T07:22:37.740Z",
+    "updatedAt": "2026-12-23T07:22:37.742Z",
+    "reason": "This is a logic/readability issue with locale text, and fixing it can alter output strings. No deterministic sameSemantics guarantee is provided, so it should not be changed unattended."
+  },
+  "javascript-s3923-src-locale-sv.js": {
+    "slug": "javascript-s3923-src-locale-sv.js",
+    "rule": "javascript:S3923",
+    "file": "src/locale/sv.js",
+    "issues": [
+      {
+        "key": "81225de2-dc2c-43b7-ad5f-1ded51832111",
+        "rule": "javascript:S3923",
+        "severity": "MAJOR",
+        "line": 59,
+        "message": "This conditional operation returns the same value whether the condition is \"true\" or \"false\".",
+        "effort": "15min",
+        "type": "BUG"
+      }
+    ],
+    "effortMin": 15,
+    "severity": "MAJOR",
+    "ruleName": "All branches in a conditional structure should not have exactly the same implementation",
+    "excerpt": "44:         M: 'en månad',\n45:         MM: '%d månader',\n46:         y: 'ett år',\n47:         yy: '%d år',\n48:     },\n49:     dayOfMonthOrdinalParse: /\\d{1,2}(\\:e|\\:a)/,\n50:     ordinal: function (number) {\n51:         var b = number % 10,\n52:             output =\n53:                 ~~((number % 100) / 10) === 1\n54:                     ? ':e'\n55:                     : b === 1\n56:                       ? ':a'\n57:                       : b === 2\n58:                         ? ':a'\n59:                         : b === 3\n60:                           ? ':e'\n61:                           : ':e';\n62:         return number + output;\n63:     },\n64:     week: {\n65:         dow: 1, // Monday is the first day of the week.\n66:         doy: 4, // The week that contains Jan 4th is the first week of the year.\n67:     },\n68: });\n69: ",
+    "facts": {},
+    "scoutVerdict": "unsafe",
+    "status": "skipped",
+    "createdAt": "2026-12-23T07:22:37.745Z",
+    "updatedAt": "2026-12-23T07:22:37.747Z",
+    "reason": "The conditional and nested ordinal logic may be intentional locale behavior. Without a sameSemantics guarantee, this should be left for human review."
+  },
+  "javascript-s6861-src-lib-locale-base-config.js": {
+    "slug": "javascript-s6861-src-lib-locale-base-config.js",
+    "rule": "javascript:S6861",
+    "file": "src/lib/locale/base-config.js",
+    "issues": [
+      {
+        "key": "80e48b95-3c96-4204-aec0-cea9efbf2757",
+        "rule": "javascript:S6861",
+        "severity": "CRITICAL",
+        "line": 23,
+        "message": "Exporting mutable 'var' binding, use 'const' instead.",
+        "effort": "5min",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 5,
+    "severity": "CRITICAL",
+    "ruleName": "Mutable variables should not be exported",
+    "excerpt": "8: import { defaultLocaleMonths, defaultLocaleMonthsShort } from '../units/month';\n9: \n10: // week\n11: import { defaultLocaleWeek } from '../units/week';\n12: \n13: // weekdays\n14: import {\n15:     defaultLocaleWeekdays,\n16:     defaultLocaleWeekdaysMin,\n17:     defaultLocaleWeekdaysShort,\n18: } from '../units/day-of-week';\n19: \n20: // meridiem\n21: import { defaultLocaleMeridiemParse } from '../units/hour';\n22: \n23: export var baseConfig = {\n24:     calendar: defaultCalendar,\n25:     longDateFormat: defaultLongDateFormat,\n26:     invalidDate: defaultInvalidDate,\n27:     ordinal: defaultOrdinal,\n28:     dayOfMonthOrdinalParse: defaultDayOfMonthOrdinalParse,\n29:     relativeTime: defaultRelativeTime,\n30: \n31:     months: defaultLocaleMonths,\n32:     monthsShort: defaultLocaleMonthsShort,\n33: \n34:     week: defaultLocaleWeek,\n35: \n36:     weekdays: defaultLocaleWeekdays,\n37:     weekdaysMin: defaultLocaleWeekdaysMin,\n38:     weekdaysShort: defaultLocaleWeekdaysShort,",
+    "facts": {
+      "exportedNames": [],
+      "namesUnknown": true
+    },
+    "scoutVerdict": "attempt",
+    "status": "queued",
+    "createdAt": "2026-12-23T07:22:37.750Z",
+    "updatedAt": "2026-12-23T07:22:37.752Z",
+    "priority": 6,
+    "reason": "S6861 facts say namesUnknown is true, so this is not safe. The export is likely mechanical, but the unknown export surface means it should be attempted and reviewed.",
+    "risk": "behaviour-sensitive",
+    "queuedAt": "2026-12-23T07:22:37.752Z"
+  }
+}

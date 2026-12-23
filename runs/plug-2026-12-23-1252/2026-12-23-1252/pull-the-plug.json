@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "killedAt": "2026-12-23T07:26:51.897Z",
+  "node": "sonar_check",
+  "slug": "javascript-s7773-src-lib-create-from-string.js",
+  "rows": [
+    {
+      "check": "resume identifies the same item and node",
+      "passed": true,
+      "evidence": "javascript-s7773-src-lib-create-from-string.js sonar_check"
+    },
+    {
+      "check": "no completed node was repeated",
+      "passed": true,
+      "evidence": "none"
+    },
+    {
+      "check": "no duplicate completed effects",
+      "passed": true,
+      "evidence": "none"
+    },
+    {
+      "check": "item reached a final status",
+      "passed": true,
+      "evidence": "ready"
+    },
+    {
+      "check": "kill target was reached",
+      "passed": true,
+      "evidence": "sonar_check"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+Brief:
+File: src/lib/create/from-string.js; Rule: javascript:S7773
+
+src/lib/create/from-string.js — javascript:S7773 — prefer `Number.parseInt` over global `parseInt` in RFC 2822 parsing helpers and offset calculation.
+
+- Issue at line 129: `Prefer Number.parseInt over parseInt.` Rule intent: use the `Number` static method instead of the global equivalent.
+- Issue at line 130: `Prefer Number.parseInt over parseInt.` Rule intent: use the `Number` static method instead of the global equivalent.
+- Issue at line 131: `Prefer Number.parseInt over parseInt.` Rule intent: use the `Number` static method instead of the global equivalent.
+- Issue at line 135: `Prefer Number.parseInt over parseInt.` Rule intent: use the `Number` static method instead of the global equivalent.
+- Issue at line 142: `Prefer Number.parseInt over parseInt.` Rule intent: use the `Number` static method instead of the global equivalent.
+- Issue at line 185: `Prefer Number.parseInt over parseInt.` Rule intent: use the `Number` static method instead of the global equivalent.
+
+Constraints:
+- Change only the issues required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit `src/lib/create/from-string.js`.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C "~\\.t3\\projects\\wemakewebdev-hack\\runs\\plug-2026-12-23-1252\\worktrees\\w-a6d2644b" --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\plug-2026-12-23-1252\\2026-12-23-1252\\briefs\\javascript-s7773-src-lib-create-from-string.js.md" --access workspace
+
+stdout:
+Updated only `src/lib/create/from-string.js`:
+
+- Replaced six global `parseInt` calls with `Number.parseInt`.
+- No tests or builds run, per instruction.
+
+
+stderr:
+tirion: session sess_66c61634d514cb1f
+tool: read_slice, src/lib/create/from-string.js
+tool: apply_patch, src/lib/create/from-string.js
+tirion: completed in 11s, 2 tool calls, 1 file, gpt-5.6-terra, 34,865 input and 457 output tokens, $0.02, session sess_66c61634d514cb1f
+
