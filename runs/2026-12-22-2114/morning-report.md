@@ -94,5 +94,5 @@ The rest are mechanical:
 
 ## Reporter's note
 Review the behaviour-sensitive fixes first.  
-8 were refused, including 2 Gatekeeper vetoes after automatic checks passed; nothing refused was shipped.  
-The operator’s deliberate pull-the-plug test killed tirion_fix, which resumed 17 seconds later and reran from the start with no duplicate effects.
+Count one deliberate pull-the-plug test: tirion_fix was killed and restarted 17 seconds later, with no duplicate effects.  
+Note 8 refusals, 2 Gatekeeper vetoes after automatic checks, and 1 recovered transient error.

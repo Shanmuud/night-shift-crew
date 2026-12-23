@@ -1,0 +1,90 @@
+# Tirion build transcript: 22-decide-order-pr-tests
+# started 2026-12-23T14:42:21+05:30
+# command: tirion -C . --prompt @prompts/22-decide-order-pr-tests.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: repo profile refreshed: ~\.t3\projects\wemakewebdev-hack; languages: HTML 15, JavaScript 57, Markdown 147; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 18 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
+tirion: session sess_2ac6ef980c48f394
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: definition_search, decide
+tool: definition_search, decide, completed
+tool: read_slice, src/workflows/fix-issue.mjs
+tool: glob, test/**/*fix*issue*
+tool: glob, test/**/*report*
+tool: read_slice, src/report.mjs
+tool: read_slice, package.json
+tool: glob, test/**/*fix*issue*, completed
+tool: read_slice, src/workflows/fix-issue.mjs, completed
+tool: glob, test/**/*report*, completed
+tool: read_slice, src/report.mjs, completed
+tool: read_slice, package.json, completed
+tool: list_dir, test
+tool: list_dir, test, completed
+tool: grep, createFixIssueTools|decide|mark-ready|githubEnabled|pr\.reuse|pr\.create
+tool: grep, createFixIssueTools|decide|mark-ready|githubEnabled|pr\.reuse|pr\.create, completed
+tool: grep, readyChecklist|base moved|ready-fixes|baseMoved
+tool: grep, readyChecklist|base moved|ready-fixes|baseMoved, completed
+tool: grep, pr\.create|pr\.reuse
+tool: grep, pr\.create|pr\.reuse, completed
+tool: read_slice, test/phase4.test.mjs
+tool: read_slice, test/report.test.mjs
+tool: read_slice, src/log.mjs
+tool: read_slice, test/phase4.test.mjs, completed
+tool: read_slice, test/report.test.mjs, completed
+tool: read_slice, src/log.mjs, completed
+tool: read_slice, test/workflow-journal.test.mjs
+tool: read_slice, src/effects.mjs
+tool: read_slice, src/git.mjs
+tool: read_slice, test/workflow-journal.test.mjs, completed
+tool: read_slice, src/effects.mjs, completed
+tool: read_slice, src/git.mjs, completed
+tool: apply_patch, src/workflows/fix-issue.mjs
+tool: shell, npx prettier --write src/workflows/fix-issue.mjs src/report.mjs
+tool: shell, npx prettier --write src/workflows/fix-issue.mjs src/report.mjs, failed: exit 1
+tool: apply_patch, src/workflows/fix-issue.mjs, completed
+tool: read_slice, src/agents/gatekeeper.mjs
+tool: read_slice, src/agents/gatekeeper.mjs, completed
+tool: write_file, test/fix-issue.test.mjs
+tool: shell, npx.cmd prettier --write src/workflows/fix-issue.mjs src/report.mjs test/fix-issue.test.mjs
+tool: write_file, test/fix-issue.test.mjs, completed
+tool: shell, npx.cmd prettier --write src/workflows/fix-issue.mjs src/report.mjs test/fix-issue.test.mjs, completed
+tool: apply_patch, test/fix-issue.test.mjs
+tool: shell, npx.cmd prettier --write test/fix-issue.test.mjs test/report.test.mjs && npm.cmd test -- --test-name-pattern="decide|base moved" test/fix-issue.test.mjs test/report.test.mjs
+warning: Access: The command reported a permission failure, but its exact target or producing directory is unresolved. The attempt may have completed other work. Prepare only the remaining operation and declare its exact required access before running it. The command may already have made partial changes. Prepare only the remaining operation and request its exact access before running it.
+warning: Access: The sandbox may have blocked `npx.cmd prettier --write test/fix-issue.test.mjs test/report.test.mjs && npm.cmd test -- --test-name-pattern="decide|base moved" test/fix-issue.test.mjs test/report.test.mjs`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, npx.cmd prettier --write test/fix-issue.test.mjs test/report.test.mjs && npm.cmd test -- --test-name-pattern="decide|base moved" test/fix-issue.test.mjs test/report.test.mjs, failed: exit 1
+tool: apply_patch, test/fix-issue.test.mjs, completed
+tool: read_slice, test/fix-issue.test.mjs
+tool: read_slice, test/report.test.mjs
+tool: diff_context
+tool: read_slice, test/fix-issue.test.mjs, completed
+tool: read_slice, test/report.test.mjs, completed
+tool: diff_context, completed
+tool: apply_patch, test/fix-issue.test.mjs
+tool: shell, npx.cmd prettier --write test/fix-issue.test.mjs && node --test --test-name-pattern="decide|base moved" test/fix-issue.test.mjs test/report.test.mjs
+tool: shell, npx.cmd prettier --write test/fix-issue.test.mjs && node --test --test-name-pattern="decide|base moved" test/fix-issue.test.mjs test/report.test.mjs, completed
+tool: apply_patch, test/fix-issue.test.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+Implemented all four changes.
+
+- Cleanup now occurs before final ready/rejected ledger status, using the existing idempotent effect key.
+- GitHub pushes, PR lookup/create, and PR events use `ready/<slug>` with draft PRs.
+- Ready/rejected ledger entries now retain trimmed test output and guard results.
+- Base movement is recorded as `baseMoved: true`; Markdown and HTML reports show the rebase/retest warning.
+- Added focused decision and report tests.
+
+Verified with:
+
+```text
+node --test --test-name-pattern="decide|base moved" test/fix-issue.test.mjs test/report.test.mjs
+```
+
+Result: 4 passed.
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+cost: $0.378882 estimated for 608,593 input and 10,368 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 15 of 15 calls priced
+cost: 90.2% of input served from cache, 548,937 cached tokens read, 58,318 tokens written to cache
+cost: 15 requests sent, retries included
+tirion: completed in 3m 31s, 29 tool calls, 2 failed, 12 files, gpt-5.6-terra, 608,593 input and 10,368 output tokens, $0.38, session sess_2ac6ef980c48f394
+# finished 2026-12-23T14:45:58+05:30 exit 0

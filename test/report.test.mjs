@@ -243,6 +243,32 @@ test("morning report presents audited facts and survives a Reporter failure", as
   );
 });
 
+test("morning report flags ready fixes whose base moved after verification", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const shiftDir = join(runsDir, shiftId);
+  const ledgerFile = join(shiftDir, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  ledger.sensitive.baseMoved = true;
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the ready fixes first. Check the verified fixes." }
+  );
+  const { markdownFile, htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+  const readyFixes = await readFile(join(shiftDir, "ready-fixes.md"), "utf8");
+  const warning = "base moved since this was verified: rebase and re-run tests";
+
+  assert.match(report, new RegExp(warning));
+  assert.match(html, new RegExp(warning));
+  assert.match(readyFixes, new RegExp(warning));
+});
+
 test("morning report exposes recovered errors and uses fallback patch paths", async () => {
   const { runsDir, shiftId, targetRepo } = await fixture();
   const shiftDir = join(runsDir, shiftId);

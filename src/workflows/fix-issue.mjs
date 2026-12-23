@@ -176,6 +176,18 @@ async function testWorktree(command, cwd, config) {
   };
 }
 
+function recordedTests(tests) {
+  return {
+    ...tests,
+    stdout: String(tests.stdout ?? "").slice(0, 2000),
+    stderr: String(tests.stderr ?? "").slice(0, 2000)
+  };
+}
+
+function recordedGuard(guardResult) {
+  return { passed: guardResult.passed, reasons: guardResult.reason ? [guardResult.reason] : [] };
+}
+
 export function createFixIssueTools(ctx, item) {
   const branch = `nightshift/${item.slug}`;
   const worktree = join(ctx.config.worktreesDir, worktreeName(item.slug));
@@ -354,8 +366,11 @@ export function createFixIssueTools(ctx, item) {
         const ready = reasons.length === 0;
         const effect = ready ? `${item.slug}:mark-ready` : `${item.slug}:reject`;
         const result = await ctx.effects.once(effect, async () => {
+          const tests = recordedTests(value.verify.tests);
+          const guardResult = recordedGuard(value.verify.guard);
+          const readyBranch = `ready/${item.slug}`;
           if (ready) {
-            await ensureBranch(ctx.config.targetRepo, `ready/${item.slug}`, value.commit.sha);
+            await ensureBranch(ctx.config.targetRepo, readyBranch, value.commit.sha);
             const patch = join(ctx.shiftDir, "ready", `${item.slug}.patch`);
             await writePatch(ctx.config.targetRepo, value.baseSha, value.commit.sha, patch);
             const currentBase = await revisionSha(ctx.config.targetRepo, ctx.config.targetBase || "HEAD");
@@ -370,28 +385,46 @@ export function createFixIssueTools(ctx, item) {
                 ctx.config.targetRepo,
                 "push",
                 "origin",
-                branch
+                readyBranch
               ]);
-              const listed = await execute("gh", ["pr", "list", "--head", branch, "--json", "number"], {
+              const listed = await execute("gh", ["pr", "list", "--head", readyBranch, "--json", "number"], {
                 cwd: ctx.config.targetRepo
               });
               const existingPr = JSON.parse(listed.stdout || "[]")[0];
-              if (existingPr) pr = existingPr.number;
-              else {
+              if (existingPr) {
+                pr = existingPr.number;
+                await ctx.log("operator", "pr.reuse", `Reused draft PR for ${item.slug}.`, {
+                  slug: item.slug,
+                  branch: readyBranch,
+                  draft: true,
+                  pr
+                });
+              } else {
                 const created = await execute(
                   "gh",
-                  ["pr", "create", "--draft", "--head", branch, "--title", title, "--body", body],
+                  ["pr", "create", "--draft", "--head", readyBranch, "--title", title, "--body", body],
                   { cwd: ctx.config.targetRepo }
                 );
                 pr = created.stdout?.trim();
+                await ctx.log("operator", "pr.create", `Created draft PR for ${item.slug}.`, {
+                  slug: item.slug,
+                  branch: readyBranch,
+                  draft: true,
+                  pr
+                });
               }
             }
+            await ctx.effects.once(`${item.slug}:cleanup:${attempt}`, () =>
+              removeWorktree(ctx.config.targetRepo, worktree)
+            );
             await ctx.ledger.setStatus(item.slug, "ready", {
-              branch,
-              readyBranch: `ready/${item.slug}`,
+              branch: readyBranch,
+              readyBranch,
               patch,
               pr,
-              ...(baseMoved ? { note: `base moved: ${value.baseSha}..${currentBase}` } : {}),
+              ...(baseMoved ? { baseMoved: true, note: `base moved: ${value.baseSha}..${currentBase}` } : {}),
+              tests,
+              guard: guardResult,
               tirion: value.tirion,
               gatekeeper: { verdict: review.verdict, note: review.note },
               sonar: {
@@ -403,10 +436,15 @@ export function createFixIssueTools(ctx, item) {
                 gateStatus: value.sonar.gate?.status
               }
             });
-            return { ready: true, branch, patch, gatekeeper: review };
+            return { ready: true, branch: readyBranch, patch, gatekeeper: review };
           }
+          await ctx.effects.once(`${item.slug}:cleanup:${attempt}`, () =>
+            removeWorktree(ctx.config.targetRepo, worktree)
+          );
           await ctx.ledger.setStatus(item.slug, "rejected", {
             reasons,
+            tests,
+            guard: guardResult,
             gatekeeper: { verdict: review.verdict, note: review.note },
             sonar: {
               targetGone: value.sonar.targetGone,
@@ -426,9 +464,6 @@ export function createFixIssueTools(ctx, item) {
             outcome: result.ready ? "ready" : "rejected",
             reason: result.ready ? review.note : result.reasons.join("; ")
           })
-        );
-        await ctx.effects.once(`${item.slug}:cleanup:${attempt}`, () =>
-          removeWorktree(ctx.config.targetRepo, worktree)
         );
         return result;
       }

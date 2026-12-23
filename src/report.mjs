@@ -566,13 +566,19 @@ function diffCommand(facts, item) {
   return `git -C ${facts.target.repo} diff ${facts.targetBase}...${readyBranch(item)}`;
 }
 
+function baseMovedLine(item, prefix = "") {
+  return item.baseMoved ? `${prefix}base moved since this was verified: rebase and re-run tests` : "";
+}
+
 function readyLine(facts, item) {
   return [
     `- [ ] ${item.file}: ${item.ruleName ?? item.rule} ⚠`,
     `  \`${diffCommand(facts, item)}\``,
     `  Patch: ${item.reportPatchPath}`,
-    ...(item.note?.startsWith("base moved:") ? ["  base moved since the fix: rebase before review"] : [])
-  ].join("\n");
+    baseMovedLine(item, "  ")
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function reviewCommands(facts) {
@@ -596,8 +602,8 @@ function readyRuleLine(group) {
   const result = allVerified
     ? `tests passed, Sonar issue gone and gate OK for all ${group.items.length}`
     : `${verified} of ${group.items.length} have the Sonar issue gone and gate OK`;
-  const baseMoved = group.items.some((item) => item.note?.startsWith("base moved:"));
-  return `- ${group.name} (${group.key}): ${group.items.length} fixes; ${result}.${baseMoved ? " Base moved since the fix: rebase before review." : ""}`;
+  const baseMoved = group.items.some((item) => item.baseMoved);
+  return `- ${group.name} (${group.key}): ${group.items.length} fixes; ${result}.${baseMoved ? " Base moved since this was verified: rebase and re-run tests." : ""}`;
 }
 
 function restartLine(restart) {
@@ -626,6 +632,7 @@ function readyFixesMarkdown(facts) {
         `- Branch: ${readyBranch(item)}`,
         `- Diff: \`${diffCommand(facts, item)}\``,
         `- Patch: ${item.reportPatchPath}`,
+        ...(item.baseMoved ? ["- base moved since this was verified: rebase and re-run tests"] : []),
         `- Gatekeeper note: ${gatekeeperNote(item)}`,
         ""
       ].join("\n")
@@ -804,7 +811,8 @@ async function readyChecklist(facts) {
     const label = sensitive
       ? '<span class="risk">behaviour-sensitive</span>'
       : ` — ${escapeHtml(item.ruleName ?? item.rule)}`;
-    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${label}</summary><div class="ready-detail">${sensitive ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><p>Patch: ${escapeHtml(item.reportPatchPath)}</p><details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
+    const baseMoved = baseMovedLine(item);
+    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${label}</summary><div class="ready-detail">${sensitive ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><p>Patch: ${escapeHtml(item.reportPatchPath)}</p>${baseMoved ? `<p>${escapeHtml(baseMoved)}</p>` : ""}<details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
   };
   const sensitiveRows = await Promise.all(sensitive.map((item, index) => row(item, index < 3)));
   const mechanicalGroups = await Promise.all(
