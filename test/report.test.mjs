@@ -6,6 +6,15 @@ import test from "node:test";
 import { createModel } from "../src/model.mjs";
 import { narrativeSentences, validNarrative, writeMorningReport } from "../src/report.mjs";
 
+function localOperatorTimestamp(instant, offsetSeconds = 0) {
+  const date = new Date(new Date(instant).getTime() + offsetSeconds * 1000);
+  const pad = (value) => String(value).padStart(2, "0");
+  return (
+    [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join("-") +
+    ` ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  );
+}
+
 async function fixture(effects = "", { lastWorkAt = "2025-12-23T01:00:00.000Z", idleTail = [] } = {}) {
   const root = await mkdtemp(join(tmpdir(), "nightshift-report-"));
   const targetRepo = join(root, "target");
@@ -397,10 +406,11 @@ test("morning report makes ready work concise and distinguishes refusal and rest
     { ts: "2025-12-23T03:44:00.000Z", event: "shift.end", message: "Ended." }
   );
   await writeFile(logFile, `${log.map(JSON.stringify).join("\n")}\n`);
+  const restartInstant = "2025-12-22T23:59:45.000Z";
   await writeFile(
     join(runsDir, "operator-notes.md"),
-    "- 2025-12-23 05:19:45 operator: hard-killed a chaos test too early.\n" +
-      "- 2025-12-23 05:28:45 operator: ran the chaos test and hard-killed the crew process.\n"
+    `- ${localOperatorTimestamp(restartInstant, -600)} operator: hard-killed a chaos test too early.\n` +
+      `- ${localOperatorTimestamp(restartInstant, -60)} operator: ran the chaos test and hard-killed the crew process.\n`
   );
   const model = createModel(
     { model: "scripted" },
@@ -688,9 +698,10 @@ test("morning report falls back to concise facts for a run-on Reporter note", as
     };
   }
   await writeFile(ledgerFile, JSON.stringify(ledger));
+  const restartInstant = "2025-12-22T23:59:45.000Z";
   await writeFile(
     join(runsDir, "operator-notes.md"),
-    "- 2025-12-23 05:29:00 operator: deliberate pull-the-plug test.\n"
+    `- ${localOperatorTimestamp(restartInstant, -45)} operator: deliberate pull-the-plug test.\n`
   );
   const logFile = join(shiftDir, "log.jsonl");
   const log = (await readFile(logFile, "utf8")).trim().split("\n").map(JSON.parse);
