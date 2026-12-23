@@ -384,8 +384,7 @@ function reporterFacts(facts) {
       : undefined,
     failures: facts.failed.map((item) => item.error ?? "Unknown failure."),
     "Tirion cost": `$${facts.tirionCost.toFixed(2)}`,
-    "Tirion runs": facts.tirionRuns,
-    "idle time": facts.idleTime || undefined
+    "Tirion runs": facts.tirionRuns
   };
 }
 
@@ -442,12 +441,31 @@ function fallbackNarrative(facts) {
   return [readySentence, refusalSentence, restartSentence || failureSentence].filter(Boolean).join(" ");
 }
 
-function narrativeSentences(text) {
-  return (
-    String(text)
-      .trim()
-      .match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/gu) ?? []
-  );
+export function narrativeSentences(text) {
+  const trimmed = String(text).trim();
+  const sentences = [];
+  let start;
+
+  let index = 0;
+  while (index < trimmed.length) {
+    const character = trimmed[index];
+    if (character !== "." && character !== "!" && character !== "?") {
+      start ??= index;
+      index += 1;
+      continue;
+    }
+
+    let end = index + 1;
+    while (end < trimmed.length && ".!?".includes(trimmed[end])) end += 1;
+    if (start !== undefined && (end === trimmed.length || /\s/u.test(trimmed[end]))) {
+      sentences.push(trimmed.slice(start, end));
+    }
+    start = undefined;
+    index = end;
+  }
+
+  if (start !== undefined) sentences.push(trimmed.slice(start));
+  return sentences;
 }
 
 function wordCount(text) {

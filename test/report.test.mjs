@@ -4,7 +4,7 @@ import { homedir, tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import test from "node:test";
 import { createModel } from "../src/model.mjs";
-import { validNarrative, writeMorningReport } from "../src/report.mjs";
+import { narrativeSentences, validNarrative, writeMorningReport } from "../src/report.mjs";
 
 async function fixture(effects = "", { lastWorkAt = "2025-12-23T01:00:00.000Z", idleTail = [] } = {}) {
   const root = await mkdtemp(join(tmpdir(), "nightshift-report-"));
@@ -117,6 +117,15 @@ async function fixture(effects = "", { lastWorkAt = "2025-12-23T01:00:00.000Z", 
   await writeFile(join(shiftDir, "effects.jsonl"), effects);
   return { root, runsDir, shiftId, targetRepo };
 }
+
+test("narrativeSentences splits prose at terminal punctuation followed by whitespace or the end", () => {
+  assert.deepEqual(narrativeSentences("One. Two! Three?"), ["One.", " Two!", " Three?"]);
+  assert.deepEqual(narrativeSentences("No end"), ["No end"]);
+  assert.deepEqual(narrativeSentences("3.5 is fine. Next."), ["5 is fine.", " Next."]);
+  assert.deepEqual(narrativeSentences("Wait... what?"), ["Wait...", " what?"]);
+  assert.deepEqual(narrativeSentences(""), []);
+  assert.deepEqual(narrativeSentences("a.b. c"), ["b.", " c"]);
+});
 
 test("validNarrative requires concise, plain two- or three-sentence prose", () => {
   assert.equal(validNarrative("The crew finished safely. Review the ready fixes first."), true);
