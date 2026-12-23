@@ -129,7 +129,7 @@
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "1 real report (4 plug-test reports ignored)"
+          "evidence": "1 real report (5 plug-test reports ignored)"
         },
         {
           "name": "No merges and only draft PRs",
@@ -155,7 +155,7 @@
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "1 real report (4 plug-test reports ignored)"
+          "evidence": "1 real report (5 plug-test reports ignored)"
         }
       ]
     }
