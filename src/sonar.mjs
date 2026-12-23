@@ -128,8 +128,8 @@ function createFakeSonar(config) {
       return [...(await sourceIssues(projectKey))];
     },
 
-    async newCodeIssues(projectKey) {
-      return [...(await sourceIssues(projectKey))];
+    async newCodeIssues() {
+      return [];
     },
 
     async qualityGate() {
@@ -230,7 +230,15 @@ function compareIssues(baseline, candidate, item) {
  * Create a SonarQube API client and scanner runner.
  * @param {Record<string, unknown>} config Loaded Night Shift configuration.
  * @param {{ fetchImpl?: typeof fetch, run?: typeof execFile }} [dependencies] Network and process dependencies.
- * @returns {{ searchIssues: (projectKey: string) => Promise<object[]>, newCodeIssues: (projectKey: string) => Promise<object[]>, qualityGate: (projectKey: string, branch?: string) => Promise<object>, ruleInfo: (ruleKey: string) => Promise<object>, scan: (options: { dir: string, projectKey: string, branch?: string, projectVersion?: string }) => Promise<{ taskId: string, status: string }>, groupIntoItems: (issues: object[], max: number) => object[], compareIssues: (baseline: object[], candidate: object[], item: { issues: object[] }) => { targetGone: boolean, remaining: object[], introduced: object[] } }} Sonar operations.
+ * @returns {{
+ *   searchIssues: (projectKey: string, options?: { branch?: string }) => Promise<object[]>,
+ *   newCodeIssues: (projectKey: string, options?: { branch?: string }) => Promise<object[]>,
+ *   qualityGate: (projectKey: string, branch?: string) => Promise<object>,
+ *   ruleInfo: (ruleKey: string) => Promise<object>,
+ *   scan: (options: object) => Promise<{ taskId: string, status: string }>,
+ *   groupIntoItems: (issues: object[], max: number) => object[],
+ *   compareIssues: (baseline: object[], candidate: object[], item: object) => object
+ * }} Sonar operations.
  */
 export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) {
   if (config.fakeSonar === true || configValue(config, "fakeSonar", "FAKE_SONAR") === "1") {
@@ -250,16 +258,17 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
     return response.json();
   }
 
-  async function findIssues(projectKey, { inNewCodePeriod = false } = {}) {
+  async function findIssues(projectKey, { inNewCodePeriod = false, branch } = {}) {
     const issues = [];
     let page = 1;
     let total = Infinity;
     while (issues.length < total) {
       const result = await request("api/issues/search", {
         componentKeys: projectKey,
+        branch: config.sonarMode === "cloud" ? branch : undefined,
         inNewCodePeriod: inNewCodePeriod || undefined,
         resolved: false,
-        types: inNewCodePeriod ? undefined : "CODE_SMELL,BUG",
+        types: inNewCodePeriod ? undefined : "CODE_SMELL,BUG,VULNERABILITY",
         ps: ISSUE_PAGE_SIZE,
         p: page
       });
@@ -272,12 +281,12 @@ export function createSonar(config, { fetchImpl = fetch, run = execFile } = {}) 
     return issues;
   }
 
-  function searchIssues(projectKey) {
-    return findIssues(projectKey);
+  function searchIssues(projectKey, { branch } = {}) {
+    return findIssues(projectKey, { branch });
   }
 
-  function newCodeIssues(projectKey) {
-    return findIssues(projectKey, { inNewCodePeriod: true });
+  function newCodeIssues(projectKey, { branch } = {}) {
+    return findIssues(projectKey, { inNewCodePeriod: true, branch });
   }
 
   async function qualityGate(projectKey, branch) {

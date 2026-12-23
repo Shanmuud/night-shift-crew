@@ -60,6 +60,15 @@ async function fixture(t) {
       message: "blocked",
       type: "BUG",
       severity: "BLOCKER"
+    },
+    {
+      key: "v1",
+      rule: "js:R3",
+      component: "project:src/b.js",
+      line: 1,
+      message: "human review required",
+      type: "VULNERABILITY",
+      severity: "MAJOR"
     }
   ];
   const issuesFile = join(root, "issues.json");
@@ -136,12 +145,15 @@ test("sweep queues safe items and records deterministic skips", async (t) => {
   const entries = await ctx.ledger.all();
   const queued = entries.find((entry) => entry.rule === "js:R1");
   const skipped = entries.find((entry) => entry.rule === "js:R2");
+  const vulnerability = entries.find((entry) => entry.rule === "js:R3");
   assert.equal(queued.status, "queued");
   assert.deepEqual(queued.facts, {});
   assert.equal(queued.scoutVerdict, "safe");
   assert.equal(skipped.status, "skipped");
   assert.deepEqual(skipped.facts, {});
   assert.equal(skipped.scoutVerdict, "unsafe");
+  assert.equal(vulnerability.status, "skipped");
+  assert.equal(vulnerability.reason, "Only CODE_SMELL and BUG issues are eligible.");
 });
 
 test("Scout facts identify S6861 assignments and Number replacement semantics", async (t) => {
@@ -206,12 +218,58 @@ test("fix workflow creates ready patch and done checkpoint", async (t) => {
   const ctx = await fixture(t);
   await runScoutSweep(ctx, 1);
   const item = await ctx.ledger.nextQueued();
-  await runFixIssue(ctx, item);
+  const workflow = await runFixIssue(ctx, item);
+  assert.equal(workflow.status, "succeeded", JSON.stringify(workflow));
   const result = await ctx.ledger.get(item.slug);
   assert.equal(result.status, "ready");
   assert.ok(result.branch);
   assert.match(await readFile(result.patch, "utf8"), /Nightshift-Issue/);
   assert.ok(await readJson(join(ctx.shiftDir, "checkpoints", `${item.slug}.done.json`), null));
+});
+
+test("fix workflow rejects new-code issues with their rule and line", async (t) => {
+  const ctx = await fixture(t);
+  ctx.sonar.newCodeIssues = async () => [
+    {
+      rule: "js:NEW",
+      component: "project:src/a.js",
+      line: 2,
+      message: "introduced by the fix"
+    }
+  ];
+
+  await runScoutSweep(ctx, 1);
+  const item = await ctx.ledger.nextQueued();
+  await runFixIssue(ctx, item);
+
+  const result = await ctx.ledger.get(item.slug);
+  assert.equal(result.status, "rejected");
+  assert.match(result.reasons.join("; "), /js:NEW src\/a\.js:2: introduced by the fix/);
+});
+
+test("cloud candidate lookups use the fix branch", async (t) => {
+  const ctx = await fixture(t);
+  const calls = [];
+  const searchIssues = ctx.sonar.searchIssues;
+  ctx.config.sonarMode = "cloud";
+  ctx.sonar.searchIssues = async (...args) => {
+    calls.push(args);
+    return searchIssues(...args);
+  };
+  ctx.sonar.newCodeIssues = async (...args) => {
+    calls.push(args);
+    return [];
+  };
+
+  await runScoutSweep(ctx, 1);
+  calls.length = 0;
+  const item = await ctx.ledger.nextQueued();
+  await runFixIssue(ctx, item);
+
+  assert.deepEqual(calls, [
+    [ctx.config.sonarProjectKey, { branch: `nightshift/${item.slug}` }],
+    [ctx.config.sonarProjectKey, { branch: `nightshift/${item.slug}` }]
+  ]);
 });
 
 test("local candidate scans base then fix with distinct project versions", async (t) => {

@@ -46,6 +46,12 @@ function baseWorktreeName(baseSha) {
   return `b-${createHash("sha1").update(baseSha).digest("hex").slice(0, 8)}`;
 }
 
+function describeIssue(issue) {
+  const rule = issue.rule ?? "unknown rule";
+  const file = issue.component?.split(":").at(-1) ?? "unknown file";
+  return `${rule} ${file}:${lineOf(issue)}: ${issue.message ?? ""}`;
+}
+
 function sonarFailureReason(gate, newCodeIssues) {
   const conditions = (gate.conditions ?? [])
     .filter((condition) => condition.status === "ERROR")
@@ -53,10 +59,7 @@ function sonarFailureReason(gate, newCodeIssues) {
       (condition) =>
         `${condition.metricKey ?? "quality gate condition"} ${condition.actualValue ?? "?"} > ${condition.errorThreshold ?? "?"}`
     );
-  const issues = newCodeIssues.map(
-    (issue) =>
-      `${issue.rule ?? "unknown rule"} ${issue.component?.split(":").at(-1) ?? "unknown file"}:${lineOf(issue)}: ${issue.message ?? ""}`
-  );
+  const issues = newCodeIssues.slice(0, 5).map(describeIssue);
   return [...conditions, ...issues].join("; ") || "SonarQube quality gate failed.";
 }
 
@@ -277,20 +280,26 @@ export async function runFixIssue(ctx, item) {
           } else {
             await ctx.sonar.scan({ dir: worktree, projectKey, branch });
           }
+          const issueOptions = ctx.config.sonarMode === "cloud" ? { branch } : {};
           const [candidate, newCodeIssues, gate] = await Promise.all([
-            ctx.sonar.searchIssues(projectKey),
-            ctx.sonar.newCodeIssues(projectKey),
+            ctx.sonar.searchIssues(projectKey, issueOptions),
+            ctx.sonar.newCodeIssues(projectKey, issueOptions),
             ctx.sonar.qualityGate(projectKey, ctx.config.sonarMode === "cloud" ? branch : undefined)
           ]);
           const baseline = ctx.baseline ?? [];
           const compared = ctx.sonar.compareIssues(baseline, candidate, item);
-          const reason = gate.status === "OK" ? "" : sonarFailureReason(gate, newCodeIssues);
+          const reason =
+            gate.status === "OK" && newCodeIssues.length === 0 ? "" : sonarFailureReason(gate, newCodeIssues);
           return {
             ...compared,
             gate,
             newCodeIssues,
             reason,
-            passed: compared.targetGone && compared.introduced.length === 0 && gate.status === "OK",
+            passed:
+              compared.targetGone &&
+              compared.introduced.length === 0 &&
+              newCodeIssues.length === 0 &&
+              gate.status === "OK",
             baseSha
           };
         });

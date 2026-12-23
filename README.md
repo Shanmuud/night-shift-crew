@@ -56,6 +56,12 @@ Prerequisites: Node.js 22.18+, Docker, the Tirion CLI, and an OpenAI API key for
 
 For a supervised overnight process that restarts the crew after a crash, use `npm run night`.
 
+### SonarQube Cloud
+
+Create the project in SonarQube Cloud, add its `SONAR_TOKEN` as a repository secret, uncomment the
+Cloud organization and project-key properties in [`sonar-project.properties`](sonar-project.properties),
+and push to `main`.
+
 ## The pull-the-plug test
 
 `npm run plug` exercises the configured target by hard-killing the crew mid-step and verifying resume, completed-step non-repetition, and no duplicated side effects. `npm run plug -- --fake` performs the same offline check with fake Tirion, fake SonarQube, and a scripted model; it takes about a minute. Do not run either against a shift you need to preserve.

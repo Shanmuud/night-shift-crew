@@ -37,15 +37,20 @@ test("Sonar client pages issues, queries gates, and caches rules", async () => {
     { fetchImpl }
   );
 
-  assert.equal((await sonar.searchIssues("project")).length, 2);
-  assert.equal((await sonar.newCodeIssues("project")).length, 2);
+  assert.equal((await sonar.searchIssues("project", { branch: "feature" })).length, 2);
+  assert.equal((await sonar.newCodeIssues("project", { branch: "feature" })).length, 2);
   assert.deepEqual(await sonar.qualityGate("project", "feature"), { status: "OK", conditions: [] });
   assert.equal((await sonar.ruleInfo("javascript:S1")).name, "Rule name");
   await sonar.ruleInfo("javascript:S1");
 
   assert.equal(requests.filter((url) => url.pathname.endsWith("rules/show")).length, 1);
   const issueRequest = requests.find((url) => url.pathname.endsWith("issues/search"));
-  assert.equal(issueRequest.searchParams.get("types"), "CODE_SMELL,BUG");
+  assert.equal(issueRequest.searchParams.get("types"), "CODE_SMELL,BUG,VULNERABILITY");
+  assert.ok(
+    requests
+      .filter((url) => url.pathname.endsWith("issues/search"))
+      .every((url) => url.searchParams.get("branch") === "feature")
+  );
   assert.equal(
     requests
       .find((url) => url.pathname.endsWith("issues/search") && url.searchParams.has("inNewCodePeriod"))
@@ -59,6 +64,24 @@ test("Sonar client pages issues, queries gates, and caches rules", async () => {
     false
   );
   assert.match(requests.find((url) => url.pathname.endsWith("project_status")).toString(), /branch=feature/);
+});
+
+test("Sonar client omits branch queries in local mode", async () => {
+  const requests = [];
+  const sonar = createSonar(
+    { sonarHostUrl: "http://sonar.test", sonarToken: "token", sonarMode: "local" },
+    {
+      fetchImpl: async (url) => {
+        requests.push(url);
+        return { json: async () => ({ total: 0, issues: [] }) };
+      }
+    }
+  );
+
+  await sonar.searchIssues("project", { branch: "feature" });
+  await sonar.newCodeIssues("project", { branch: "feature" });
+
+  assert.ok(requests.every((url) => !url.searchParams.has("branch")));
 });
 
 test("Sonar effort parsing preserves supported duration formats", () => {
