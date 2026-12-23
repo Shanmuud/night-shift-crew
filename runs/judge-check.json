@@ -9,14 +9,14 @@
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "60 transcripts: 53 completed, 5 incomplete, 2 stopped by the operator (reasons recorded); 0 unaccounted"
+          "evidence": "61 transcripts: 54 completed, 5 incomplete, 2 stopped by the operator (reasons recorded); 0 unaccounted"
         },
         {
           "name": "Tirion commit trailers",
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "60 trailers"
+          "evidence": "61 trailers"
         },
         {
           "name": "Sonar project configuration",

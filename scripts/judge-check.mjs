@@ -355,19 +355,24 @@ async function scoreDemo(root, runsDir) {
   ];
 }
 
-function print(results, json) {
-  if (json) return console.log(JSON.stringify(results, null, 2));
+function print(results, json, output = console.log) {
+  if (json) return output(JSON.stringify(results, null, 2));
   for (const criterion of results.criteria) {
-    console.log(`\n${criterion.name}`);
+    output(`\n${criterion.name}`);
     for (const item of criterion.checks)
-      console.log(
+      output(
         `${item.passed ? "PASS" : "FAIL"} | ${item.earned}/${item.points} | ${item.name} | ${item.evidence}`
       );
   }
-  console.log(`\nTOTAL ${results.total}/100`);
+  output(`\nTOTAL ${results.total}/100`);
 }
 
-export async function main(args = process.argv.slice(2), env = process.env, root = resolve(".")) {
+export async function main(
+  args = process.argv.slice(2),
+  env = process.env,
+  root = resolve("."),
+  output = console.log
+) {
   const runsDir = resolve(root, env.RUNS_DIR ?? "runs");
   if (args.includes("--run-plug-test"))
     await run(process.execPath, ["scripts/pull-the-plug.mjs", "--fake", "--runs-dir", runsDir], {
@@ -423,7 +428,7 @@ export async function main(args = process.argv.slice(2), env = process.env, root
   const total = criteria.flatMap((criterion) => criterion.checks).reduce((sum, item) => sum + item.earned, 0);
   const result = { total, criteria };
   await writeJsonAtomic(join(runsDir, "judge-check.json"), result);
-  print(result, args.includes("--json"));
+  print(result, args.includes("--json"), output);
   return result;
 }
 

@@ -188,14 +188,8 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
 
   const env = { SONAR_HOST_URL: host, SONAR_TOKEN: "tok", RUNS_DIR: "runs" };
   const output = [];
-  const originalLog = console.log;
-  console.log = (line) => output.push(line);
-  let result;
-  try {
-    result = await main(["--json"], env, root);
-  } finally {
-    console.log = originalLog;
-  }
+  const captureOutput = (line) => output.push(line);
+  const result = await main(["--json"], env, root, captureOutput);
   const gate = result.criteria
     .flatMap((criterion) => criterion.checks)
     .find((check) => check.name === "SonarQube quality gate");
@@ -230,13 +224,8 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
     "5 transcripts: 5 completed, 0 incomplete, 0 stopped by the operator (reasons recorded); 0 unaccounted"
   );
 
-  console.log = () => {};
-  let wrongToken;
-  try {
-    wrongToken = await main(["--json"], { ...env, SONAR_TOKEN: "wrong" }, root);
-  } finally {
-    console.log = originalLog;
-  }
+  const quietOutput = () => {};
+  const wrongToken = await main(["--json"], { ...env, SONAR_TOKEN: "wrong" }, root, quietOutput);
   const failedGate = wrongToken.criteria
     .flatMap((criterion) => criterion.checks)
     .find((check) => check.name === "SonarQube quality gate");
@@ -248,7 +237,7 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
     '{"event":"pr.create","draft":true}\n{"event":"pr.create","draft":false}\n',
     "utf8"
   );
-  const githubResult = await main(["--json"], { ...env, GITHUB_ENABLED: "1" }, root);
+  const githubResult = await main(["--json"], { ...env, GITHUB_ENABLED: "1" }, root, quietOutput);
   const prCheck = githubResult.criteria
     .flatMap((criterion) => criterion.checks)
     .find((check) => check.name === "No merges and only draft PRs");
@@ -260,7 +249,7 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
     "# stopped by the operator: the local server was unavailable\n",
     "utf8"
   );
-  const stoppedTranscriptResult = await main(["--json"], env, root);
+  const stoppedTranscriptResult = await main(["--json"], env, root, quietOutput);
   const stoppedTranscripts = stoppedTranscriptResult.criteria
     .flatMap((criterion) => criterion.checks)
     .find((check) => check.name === "Prompts and completed transcripts");
@@ -275,7 +264,7 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
     "This prose says completed, but is not a Tirion summary.\n",
     "utf8"
   );
-  const transcriptResult = await main(["--json"], env, root);
+  const transcriptResult = await main(["--json"], env, root, quietOutput);
   const transcripts = transcriptResult.criteria
     .flatMap((criterion) => criterion.checks)
     .find((check) => check.name === "Prompts and completed transcripts");
