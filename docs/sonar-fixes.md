@@ -9,8 +9,8 @@ full patches (`runs/<shift>/ready/*.patch`, `git diff master...sonar-manual`). T
 2. **This repo** (SonarQube project `nightshift-crew`). The crew ran a shift on its own code, and
    Tirion fixed the issues the crew's Scout refused to touch unattended.
 
-Snapshot taken 2026-12-22 22:40 IST, while the overnight shift (`runs/2026-12-22-2114`) was still
-running. The morning report has the final numbers.
+Final numbers from the overnight run `runs/2026-12-22-2114` (2026-12-22 21:14 to 2026-12-23 03:44 IST),
+taken from its `ledger.json` and confirmed by a separate SonarQube rescan (below).
 
 ## How a fix is proven (local SonarQube Community, no branch analysis)
 
@@ -30,25 +30,76 @@ OK, and the Gatekeeper agent approves. The crew never merges.
 
 ## 1. Moment.js: fixed unattended by the crew
 
-14 fixes ready, clearing 26 Sonar issues. All 14 have the target issue gone, 0 issues introduced and
-the gate OK:
+**42 fixes ready, clearing 57 Sonar issues.** Each one has the target issue gone in its own fix scan,
+0 issues introduced and the quality gate OK. By rule:
 
-| File                            | Rule               | Issues | Scout | Gone in rescan | Introduced | Gate | Branch                                                 | Tirion session          |
-| ------------------------------- | ------------------ | ------ | ----- | -------------- | ---------- | ---- | ------------------------------------------------------ | ----------------------- |
-| `src/lib/create/from-string.js` | `javascript:S7773` | 6      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-from-string.js` | `sess_4044c9b8e470e240` |
-| `src/lib/units/day-of-week.js`  | `javascript:S6861` | 3      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-day-of-week.js`  | `sess_dcd9a576e9d97d97` |
-| `src/lib/format/format.js`      | `javascript:S6861` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-format-format.js`      | `sess_4dd0d18db514c3e5` |
-| `src/lib/locale/ordinal.js`     | `javascript:S6861` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-ordinal.js`     | `sess_b429a1658b1ab758` |
-| `src/lib/duration/get.js`       | `javascript:S7773` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-duration-get.js`       | `sess_c3566dcee0b90942` |
-| `src/lib/moment/constructor.js` | `javascript:S7773` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-moment-constructor.js` | `sess_e59bd68ab79b492b` |
-| `src/lib/moment/diff.js`        | `javascript:S7773` | 2      | safe  | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-moment-diff.js`        | `sess_f599407e50428c96` |
-| `src/lib/locale/base-config.js` | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-base-config.js` | `sess_3596299d237fd58e` |
-| `src/lib/locale/calendar.js`    | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-calendar.js`    | `sess_a8be01976de1cdf5` |
-| `src/lib/locale/formats.js`     | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-formats.js`     | `sess_55c5367a343033f8` |
-| `src/lib/locale/relative.js`    | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-relative.js`    | `sess_108c25ebfc1e3106` |
-| `src/lib/units/day-of-month.js` | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-day-of-month.js` | `sess_966eb2e3568082a3` |
-| `src/lib/units/hour.js`         | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-hour.js`         | `sess_ef4918b48b5ca391` |
-| `src/lib/units/minute.js`       | `javascript:S6861` | 1      | safe  | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-minute.js`       | `sess_4c845bf70c47bc85` |
+| Rule                                                             | Fixes  | Issues cleared | Behaviour-sensitive (human reads first) |
+| ---------------------------------------------------------------- | ------ | -------------- | --------------------------------------- |
+| `javascript:S7773` Number static methods over globals            | 16     | 27             | 3                                       |
+| `javascript:S6861` Mutable variables should not be exported      | 19     | 23             | 3                                       |
+| `javascript:S7767` Bitwise operators should not truncate numbers | 7      | 7              | 7                                       |
+| **Total**                                                        | **42** | **57**         | **13**                                  |
+
+### Independent check: all 42 fixes together, rescanned
+
+The per-fix scans prove each fix on its own. To check them together, the operator applied all 42
+ready patches to Moment.js `main` on one branch (`combined-ready` in the target repo) on
+2026-12-23:
+
+- `git am`: **42 of 42 applied cleanly**.
+- Moment.js tests (`npx grunt test:node`): **3,871 tests, 162,849 assertions, 0 failed**.
+- SonarQube, same settings, two fresh projects: `main` has **246** open issues and `combined-ready`
+  has **189**. That is **57 removed, 0 added** (compared by rule and file). `main` shows 246 rather than
+  the shift's baseline of 245 because this search counts every issue type, vulnerabilities included.
+
+<details><summary>All 42 ready fixes</summary>
+
+| File                                      | Rule               | Issues | Kind                | Gone in rescan | Introduced | Gate | Branch                                                           |
+| ----------------------------------------- | ------------------ | ------ | ------------------- | -------------- | ---------- | ---- | ---------------------------------------------------------------- |
+| `src/lib/create/from-string.js`           | `javascript:S7773` | 6      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-from-string.js`           |
+| `src/lib/units/day-of-week.js`            | `javascript:S6861` | 3      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-day-of-week.js`            |
+| `src/lib/format/format.js`                | `javascript:S6861` | 2      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-format-format.js`                |
+| `src/lib/locale/ordinal.js`               | `javascript:S6861` | 2      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-ordinal.js`               |
+| `src/lib/create/date-from-array.js`       | `javascript:S7773` | 2      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-date-from-array.js`       |
+| `src/lib/create/valid.js`                 | `javascript:S7773` | 2      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-valid.js`                 |
+| `src/lib/duration/get.js`                 | `javascript:S7773` | 2      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-duration-get.js`                 |
+| `src/lib/moment/constructor.js`           | `javascript:S7773` | 2      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-moment-constructor.js`           |
+| `src/lib/moment/diff.js`                  | `javascript:S7773` | 2      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-moment-diff.js`                  |
+| `src/locale/lb.js`                        | `javascript:S7773` | 2      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7773-src-locale-lb.js`                        |
+| `src/lib/locale/base-config.js`           | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-base-config.js`           |
+| `src/lib/locale/calendar.js`              | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-calendar.js`              |
+| `src/lib/locale/formats.js`               | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-formats.js`               |
+| `src/lib/locale/invalid.js`               | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-invalid.js`               |
+| `src/lib/locale/relative.js`              | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-locale-relative.js`              |
+| `src/lib/moment/min-max.js`               | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-moment-min-max.js`               |
+| `src/lib/units/constants.js`              | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-constants.js`              |
+| `src/lib/units/day-of-month.js`           | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-day-of-month.js`           |
+| `src/lib/units/hour.js`                   | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-hour.js`                   |
+| `src/lib/units/minute.js`                 | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-minute.js`                 |
+| `src/lib/units/second.js`                 | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-second.js`                 |
+| `src/lib/units/week.js`                   | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-week.js`                   |
+| `src/lib/units/year.js`                   | `javascript:S6861` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-units-year.js`                   |
+| `src/lib/utils/index-of.js`               | `javascript:S6861` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-utils-index-of.js`               |
+| `src/lib/utils/keys.js`                   | `javascript:S6861` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-utils-keys.js`                   |
+| `src/lib/utils/some.js`                   | `javascript:S6861` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s6861-src-lib-utils-some.js`                   |
+| `src/locale/en-il.js`                     | `javascript:S7767` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7767-src-locale-en-il.js`                     |
+| `src/locale/en-in.js`                     | `javascript:S7767` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7767-src-locale-en-in.js`                     |
+| `src/locale/en-nz.js`                     | `javascript:S7767` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7767-src-locale-en-nz.js`                     |
+| `src/locale/en-sg.js`                     | `javascript:S7767` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7767-src-locale-en-sg.js`                     |
+| `src/locale/sv.js`                        | `javascript:S7767` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7767-src-locale-sv.js`                        |
+| `src/locale/tet.js`                       | `javascript:S7767` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7767-src-locale-tet.js`                       |
+| `src/locale/x-pseudo.js`                  | `javascript:S7767` | 1      | behaviour-sensitive | yes            | 0          | OK   | `ready/javascript-s7767-src-locale-x-pseudo.js`                  |
+| `src/lib/create/from-anything.js`         | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-from-anything.js`         |
+| `src/lib/create/from-object.js`           | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-from-object.js`           |
+| `src/lib/create/from-string-and-array.js` | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-create-from-string-and-array.js` |
+| `src/lib/duration/as.js`                  | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-duration-as.js`                  |
+| `src/lib/units/era.js`                    | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-units-era.js`                    |
+| `src/lib/units/offset.js`                 | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-units-offset.js`                 |
+| `src/lib/units/timestamp.js`              | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-units-timestamp.js`              |
+| `src/lib/units/year.js`                   | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-lib-units-year.js`                   |
+| `src/locale/ja.js`                        | `javascript:S7773` | 1      | mechanical          | yes            | 0          | OK   | `ready/javascript-s7773-src-locale-ja.js`                        |
+
+</details>
 
 ### Example: `javascript:S7773` in `src/lib/create/from-string.js` (6 issues)
 
@@ -96,32 +147,44 @@ for the regex variables that locales reassign:
      defaultWeekdaysMinRegex = matchWord;
 ```
 
-### Refused by the gate (not shipped)
+### Refused by the gate (8, none shipped)
 
-- **`javascript:S6861` in `src/lib/parse/regex.js`**: Tirion changed `var regexes` to
-  `const`, but the code assigns to `regexes` later. The tests failed, and the fix scan found a
-  **new** `javascript:S3500` ("Correct this attempt to modify `regexes`") at line 50. Gate ERROR,
-  Gatekeeper rejected.
-- **`javascript:S7773` in `src/lib/moment/get-set.js`**: the test suite failed after the change.
-  Gatekeeper rejected.
+The morning report groups them by what caught them: 3 by the test suite, 3 where Tirion made no change,
+and 2 by the Gatekeeper agent after every automatic check had passed. The two that show SonarQube and
+the Gatekeeper at work:
+
+- **`javascript:S6861` in `src/lib/parse/regex.js`**: Tirion changed the multi-line `var` declaration
+  to `const`, but the code assigns to `regexes` later (line 50). The tests failed, the fix scan found a
+  **new** `javascript:S3500` ("Correct this attempt to modify `regexes`") and the gate was ERROR.
+  The Scout's facts step read only the first line of that 23-line declaration and missed `regexes`;
+  that bug is fixed in prompt 16.
+- **`javascript:S7773` in `src/lib/duration/valid.js`**: tests passed, the Sonar issue was gone, the gate
+  was OK, and the Gatekeeper still refused. Tirion had replaced `isNaN(m[key])` with
+  `Number.isNaN(+m[key])`, which changes coercion for visible inputs.
 
 ## 2. This repo (`nightshift-crew`): from 18 open issues to 0
 
-First analysis: **18 open issues** (1 BLOCKER, 14 MAJOR, 3 MINOR), gate OK. All fixes are on the
-local branch `sonar-manual`. It is held back from master until the overnight shift ends, so a
-restart cannot load untested code.
+First analysis: **18 open issues** (1 BLOCKER, 14 MAJOR, 3 MINOR), gate OK. The fixes were made on
+the local branch `sonar-manual` and held back from master until the overnight shift ended, so a
+restart could not load untested code. `sonar-manual` was merged into master on 2026-12-23.
 
-Scan of `sonar-manual` with coverage (project `nightshift-crew-check`, 2026-12-22 22:35 IST):
-**0 open issues, 0 security hotspots, gate OK** (new-code coverage 88.9%), `npm test` 53/53.
+Later work on master (report polish, judge honesty, crash safety: prompts 10–16b) brought in 4 new
+issues (S1534, S8786 ×2, S2310). Tirion fixed all of them in prompts 12e, 12f and 14b.
 
-| Rule                       | Where                                              | Count           | Fixed by                              | Evidence                             |
-| -------------------------- | -------------------------------------------------- | --------------- | ------------------------------------- | ------------------------------------ |
-| `javascript:S2189` BLOCKER | `src/shift.mjs:207`                                | 1               | Tirion, prompt 07                     | gone in rescan                       |
-| `javascript:S5850`         | `scout-sweep.mjs` ×2, `sonar.mjs`, `fix-issue.mjs` | 4               | Tirion, prompts 07/07b                | gone in rescan                       |
-| `javascript:S8786`         | `src/workflows/fix-issue.mjs:28`                   | 1               | **the crew, unattended** (self-shift) | its own gate: target gone, 0 new, OK |
-| `javascript:S8786`         | gatekeeper, scout, ledger, sonar ×2, tirion ×2     | 9               | Tirion, prompt 09                     | gone in rescan                       |
-| `javascript:S4036`         | `config.mjs`, `command.mjs`, `tirion.mjs`          | 3               | Tirion, prompt 09                     | gone in rescan                       |
-| `javascript:S2310`         | `src/text.mjs` ×2                                  | 2 (added by 09) | Tirion, prompt 09b                    | gone in rescan                       |
+Final scan of master (project `nightshift-crew`, 2026-12-23): **0 open issues, 0 new issues,
+gate OK**. Coverage is 90.7% on new code and 83.7% overall. Duplication is 0.7%. `npm test` passes 80/80.
+
+| Rule                       | Where                                              | Count              | Fixed by                              | Evidence                             |
+| -------------------------- | -------------------------------------------------- | ------------------ | ------------------------------------- | ------------------------------------ |
+| `javascript:S2189` BLOCKER | `src/shift.mjs:207`                                | 1                  | Tirion, prompt 07                     | gone in rescan                       |
+| `javascript:S5850`         | `scout-sweep.mjs` ×2, `sonar.mjs`, `fix-issue.mjs` | 4                  | Tirion, prompts 07/07b                | gone in rescan                       |
+| `javascript:S8786`         | `src/workflows/fix-issue.mjs:28`                   | 1                  | **the crew, unattended** (self-shift) | its own gate: target gone, 0 new, OK |
+| `javascript:S8786`         | gatekeeper, scout, ledger, sonar ×2, tirion ×2     | 9                  | Tirion, prompt 09                     | gone in rescan                       |
+| `javascript:S4036`         | `config.mjs`, `command.mjs`, `tirion.mjs`          | 3                  | Tirion, prompt 09                     | gone in rescan                       |
+| `javascript:S2310`         | `src/text.mjs` ×2                                  | 2 (added by 09)    | Tirion, prompt 09b                    | gone in rescan                       |
+| `javascript:S1534`         | `src/report.mjs` (duplicate key)                   | 1 (added by 12)    | Tirion, prompt 12e                    | gone in rescan                       |
+| `javascript:S8786`         | `src/report.mjs` ×2                                | 2 (added by 12/14) | Tirion, prompts 12e/14b               | gone in rescan                       |
+| `javascript:S2310`         | `src/report.mjs`                                   | 1 (added by 12e)   | Tirion, prompt 12f                    | gone in rescan                       |
 
 ### The crew on its own code
 

@@ -4,6 +4,22 @@
 
 Night Shift Crew turns a SonarQube backlog into small, reviewable overnight candidates: it scouts issues, has Tirion make isolated fixes, and accepts nothing until deterministic tests, a fresh scan, and the quality gate pass. The morning result is trustworthy because the crew never merges, records every effect, and reports rejection and failure as plainly as success.
 
+## Latest overnight run
+
+Run `runs/2026-12-22-2114` worked unattended on Moment.js 2.30.1 for **6.50 hours** (21:14–03:44 IST).
+
+| Result               | Value                                                                     |
+| -------------------- | ------------------------------------------------------------------------- |
+| Work items           | 72: **42 ready**, 8 rejected by the gate, 22 skipped with a reason        |
+| Sonar issues removed | 57 removed, 0 added (all 42 patches applied together, then rescanned)     |
+| Target tests         | 3,871 tests and 162,849 assertions pass with all 42 patches applied       |
+| Pull-the-plug        | 1 deliberate kill at 00:07; resumed at the same step, 0 duplicate effects |
+| Tirion               | 50 runs, $0.73                                                            |
+| Errors               | 1 transient `fetch failed`, recovered by retry                            |
+
+Morning report: [`runs/2026-12-22-2114/morning-report.html`](runs/2026-12-22-2114/morning-report.html) ·
+fix details: [`docs/sonar-fixes.md`](docs/sonar-fixes.md) · SonarQube Cloud: _link added when the repo is published_.
+
 ## How it works
 
 ```mermaid
