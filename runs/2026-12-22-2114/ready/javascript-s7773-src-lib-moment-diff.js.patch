@@ -1,0 +1,34 @@
+From 67e72c94f96f117f49913c32ae32d5f735e7a091 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:00:41 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-moment-diff.js
+Tirion-Session: sess_f599407e50428c96
+---
+ src/lib/moment/diff.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/lib/moment/diff.js b/src/lib/moment/diff.js
+index 5157318..60163b0 100644
+--- a/src/lib/moment/diff.js
++++ b/src/lib/moment/diff.js
+@@ -6,13 +6,13 @@ export function diff(input, units, asFloat) {
+     var that, zoneDelta, output;
+ 
+     if (!this.isValid()) {
+-        return NaN;
++        return Number.NaN;
+     }
+ 
+     that = cloneWithOffset(input, this);
+ 
+     if (!that.isValid()) {
+-        return NaN;
++        return Number.NaN;
+     }
+ 
+     zoneDelta = (that.utcOffset() - this.utcOffset()) * 6e4;
+-- 
+2.51.1.windows.1
+

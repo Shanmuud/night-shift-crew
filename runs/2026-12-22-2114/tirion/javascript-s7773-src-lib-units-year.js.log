@@ -1,0 +1,36 @@
+Brief:
+File: src/lib/units/year.js; Rule: javascript:S7773
+
+src/lib/units/year.js — javascript:S7773: prefer `Number.parseInt` over `parseInt`
+
+- Issue line 52: replace `parseInt(input, 10)` with `Number.parseInt(input, 10)`.
+
+Constraints:
+- Change only the issue required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit `src/lib/units/year.js`.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-4f448a09 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7773-src-lib-units-year.js.md" --access workspace
+
+stdout:
+Changed `src/lib/units/year.js` line 52 to use `Number.parseInt(input, 10)`.
+
+No tests or build run, per instruction.
+
+
+stderr:
+tirion: session sess_cc47766676ca7a33
+tool: read_slice, src/lib/units/year.js
+tool: apply_patch, src/lib/units/year.js
+tirion: completed in 19s, 2 tool calls, 1 file, gpt-5.6-terra, 32,868 input and 225 output tokens, $0.01, session sess_cc47766676ca7a33
+

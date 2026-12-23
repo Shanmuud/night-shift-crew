@@ -1,0 +1,41 @@
+Brief:
+File: src/lib/locale/relative.js; Rule: javascript:S6861
+
+src/lib/locale/relative.js — javascript:S6861 Mutable variables should not be exported
+
+- Issue: line 1 — “Exporting mutable 'var' binding, use 'const' instead.”
+- Rule intent: exported bindings should not be mutable, to avoid unintended reassignment and make the module’s public API stable.
+
+Constraints:
+- Change only the issue required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit `src/lib/locale/relative.js`.
+
+Implementation brief:
+- Replace the exported `var` declaration with `const` in `src/lib/locale/relative.js`.
+- Keep the object contents and export name unchanged.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-8eb8ceb8 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s6861-src-lib-locale-relative.js.md" --access workspace
+
+stdout:
+Changed `src/lib/locale/relative.js`: exported `defaultRelativeTime` now uses `const`.
+
+No tests or build run, per instruction.
+
+
+stderr:
+tirion: session sess_108c25ebfc1e3106
+tool: read_slice, src/lib/locale/relative.js
+tool: apply_patch, src/lib/locale/relative.js
+tirion: completed in 12s, 2 tool calls, 1 file, gpt-5.6-terra, 32,973 input and 201 output tokens, $0.01, session sess_108c25ebfc1e3106
+

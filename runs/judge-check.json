@@ -1,0 +1,163 @@
+{
+  "total": 100,
+  "criteria": [
+    {
+      "name": "Tirion + SonarQube (25)",
+      "checks": [
+        {
+          "name": "Prompts and completed transcripts",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "48 transcripts: 43 completed, 3 incomplete, 2 stopped by the operator (reasons recorded); 0 unaccounted"
+        },
+        {
+          "name": "Tirion commit trailers",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "49 trailers"
+        },
+        {
+          "name": "Sonar project configuration",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "sonar-project.properties"
+        },
+        {
+          "name": "SonarQube quality gate",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "HTTP 200, gate OK"
+        },
+        {
+          "name": "Documented Sonar fix",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "62 rule keys found"
+        }
+      ]
+    },
+    {
+      "name": "Omega (25)",
+      "checks": [
+        {
+          "name": "Agents and Omega workflows",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "4 roles"
+        },
+        {
+          "name": "Eight-superstep checkpoint",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "18 supersteps"
+        },
+        {
+          "name": "Pull-the-plug test",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "passed"
+        },
+        {
+          "name": "No duplicate effects",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "none"
+        },
+        {
+          "name": "Six-hour continuous shift",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "6.50h; gap 10.0m"
+        }
+      ]
+    },
+    {
+      "name": "Work together (20)",
+      "checks": [
+        {
+          "name": "Ready items have complete evidence",
+          "points": 8,
+          "passed": true,
+          "earned": 8,
+          "evidence": "42 ready items"
+        },
+        {
+          "name": "No ready item has failed checks",
+          "points": 6,
+          "passed": true,
+          "earned": 6,
+          "evidence": "0 failed ready items"
+        },
+        {
+          "name": "Scout used real issue evidence",
+          "points": 6,
+          "passed": true,
+          "earned": 6,
+          "evidence": "245 issues; 72 items"
+        }
+      ]
+    },
+    {
+      "name": "Trust (20)",
+      "checks": [
+        {
+          "name": "No crew commit on base",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "target git log"
+        },
+        {
+          "name": "Skipped items have reasons",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "22 skipped"
+        },
+        {
+          "name": "Morning reports are honest",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "1 real report (3 plug-test reports ignored)"
+        },
+        {
+          "name": "No merges and only draft PRs",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "GitHub off, 0 PRs"
+        }
+      ]
+    },
+    {
+      "name": "Demo (10)",
+      "checks": [
+        {
+          "name": "Demo shot list",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "docs/DEMO.md"
+        },
+        {
+          "name": "Morning report HTML",
+          "points": 5,
+          "passed": true,
+          "earned": 5,
+          "evidence": "1 real report (3 plug-test reports ignored)"
+        }
+      ]
+    }
+  ]
+}

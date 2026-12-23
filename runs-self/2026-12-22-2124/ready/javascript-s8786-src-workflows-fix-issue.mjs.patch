@@ -1,0 +1,43 @@
+From 828aa8b24823ffd7360622435f240136198bf0ec Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 21:39:38 +0530
+Subject: [PATCH] nightshift: fix javascript:S8786
+
+Nightshift-Issue: javascript-s8786-src-workflows-fix-issue.mjs
+Tirion-Session: sess_08816a2a2bc94367
+---
+ src/workflows/fix-issue.mjs | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/src/workflows/fix-issue.mjs b/src/workflows/fix-issue.mjs
+index 33d2816..94a5420 100644
+--- a/src/workflows/fix-issue.mjs
++++ b/src/workflows/fix-issue.mjs
+@@ -23,11 +23,19 @@ import { runTirion } from "../tirion.mjs";
+ import { runOrResume } from "./runner.mjs";
+ 
+ const exec = promisify(execFile);
+-const stripHtml = (text) =>
+-  String(text ?? "")
+-    .replace(/<[^>]*>/g, " ")
+-    .replace(/\s+/g, " ")
+-    .trim();
++const stripHtml = (text) => {
++  const input = String(text ?? "");
++  const parts = [];
++  let cursor = 0;
++  let opening;
++  while ((opening = input.indexOf("<", cursor)) !== -1) {
++    const closing = input.indexOf(">", opening + 1);
++    if (closing === -1) break;
++    parts.push(input.slice(cursor, opening), " ");
++    cursor = closing + 1;
++  }
++  return parts.join("").concat(input.slice(cursor)).replace(/\s+/g, " ").trim();
++};
+ const lineOf = (issue) => issue.textRange?.startLine ?? issue.line ?? 1;
+ 
+ export function worktreeName(slug) {
+-- 
+2.51.1.windows.1
+

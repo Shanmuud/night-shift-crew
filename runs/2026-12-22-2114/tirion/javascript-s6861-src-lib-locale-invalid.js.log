@@ -1,0 +1,38 @@
+Brief:
+File: src/lib/locale/invalid.js; Rule: javascript:S6861
+
+src/lib/locale/invalid.js — javascript:S6861: Mutable variables should not be exported
+
+Issue:
+- line 1: `Exporting mutable 'var' binding, use 'const' instead.`  
+  Rule intent: exported bindings should not be mutable; use an immutable export to prevent reassignment.
+
+Constraints:
+- Change only the issue required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew's Gatekeeper runs the tests after you.
+- Only edit the file.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-dc682854 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s6861-src-lib-locale-invalid.js.md" --access workspace
+
+stdout:
+Updated `src/lib/locale/invalid.js` to export `defaultInvalidDate` as `const`.
+
+No tests or build run per instruction.
+
+
+stderr:
+tirion: session sess_078970b5258d1018
+tool: read_slice, src/lib/locale/invalid.js
+tool: apply_patch, src/lib/locale/invalid.js
+tirion: completed in 12s, 2 tool calls, 1 file, gpt-5.6-terra, 32,373 input and 256 output tokens, $0.01, session sess_078970b5258d1018
+

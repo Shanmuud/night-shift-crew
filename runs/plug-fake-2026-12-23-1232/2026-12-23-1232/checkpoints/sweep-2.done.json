@@ -1,0 +1,343 @@
+{
+  "workflowRunId": "workflow_run_7fbe7fdb-3a3f-4bc5-a6cb-07a7c0ae619a",
+  "checkpoint": {
+    "id": "workflow_checkpoint_c64c51ab-0557-452c-8f88-5462d969286c",
+    "phase": "finished",
+    "superstep": 6,
+    "createdAt": "2026-12-23T07:03:26.788Z",
+    "completedNodeIds": [
+      "input",
+      "fetch_issues",
+      "prefilter",
+      "facts",
+      "scout",
+      "enqueue",
+      "final"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "fetch_issues",
+      "prefilter",
+      "facts",
+      "scout",
+      "enqueue",
+      "final"
+    ],
+    "matchedEdgeIds": [
+      "input-fetch-issues",
+      "fetch-issues-prefilter",
+      "prefilter-facts",
+      "facts-scout",
+      "scout-enqueue",
+      "enqueue-final"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {},
+      "nodes": {
+        "input": {},
+        "fetch_issues": {
+          "id": "tool_call_d8bb288a-4033-40ed-a225-7df37ed761dc",
+          "name": "fetch_issues",
+          "ok": true,
+          "content": {
+            "issues": [
+              {
+                "key": "plug-1",
+                "rule": "js:R1",
+                "component": "project:src/target.js",
+                "line": 1,
+                "message": "fix",
+                "type": "CODE_SMELL",
+                "severity": "MAJOR"
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 1511
+          }
+        },
+        "prefilter": {
+          "id": "tool_call_c19a1abb-83bb-4d21-8629-e02bdb974a1b",
+          "name": "prefilter",
+          "ok": true,
+          "content": {
+            "candidates": []
+          },
+          "metadata": {
+            "durationMs": 1507
+          }
+        },
+        "facts": {
+          "id": "tool_call_901df0bf-8656-4e85-9f30-10f204d08905",
+          "name": "facts",
+          "ok": true,
+          "content": {
+            "candidates": [],
+            "scoutInput": "Candidates:\n\n\nPast lessons:\n(none)"
+          },
+          "metadata": {
+            "durationMs": 1511
+          }
+        },
+        "scout": {
+          "id": "run_fe5b25e0-2141-492e-9a40-bfd6aff59004",
+          "agentId": "scout",
+          "sessionId": "session_25f055f7-1514-4b00-ac7e-f5baaceb0720",
+          "traceId": "trace_d4b89594-837d-4ea6-aefc-33568fd792ae",
+          "content": "[]",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "enqueue": {
+          "id": "tool_call_c918c9d2-96fa-42e3-886b-dd6387ab9926",
+          "name": "enqueue",
+          "ok": true,
+          "content": {
+            "decisions": []
+          },
+          "metadata": {
+            "durationMs": 1504
+          }
+        },
+        "final": {
+          "decisions": []
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-23T07:03:20.719Z",
+          "endedAt": "2026-12-23T07:03:20.719Z",
+          "input": {},
+          "output": {}
+        },
+        {
+          "nodeId": "fetch_issues",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-23T07:03:20.729Z",
+          "endedAt": "2026-12-23T07:03:22.240Z",
+          "input": {},
+          "output": {
+            "id": "tool_call_d8bb288a-4033-40ed-a225-7df37ed761dc",
+            "name": "fetch_issues",
+            "ok": true,
+            "content": {
+              "issues": [
+                {
+                  "key": "plug-1",
+                  "rule": "js:R1",
+                  "component": "project:src/target.js",
+                  "line": 1,
+                  "message": "fix",
+                  "type": "CODE_SMELL",
+                  "severity": "MAJOR"
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1511
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_d8bb288a-4033-40ed-a225-7df37ed761dc",
+            "name": "fetch_issues",
+            "ok": true,
+            "content": {
+              "issues": [
+                {
+                  "key": "plug-1",
+                  "rule": "js:R1",
+                  "component": "project:src/target.js",
+                  "line": 1,
+                  "message": "fix",
+                  "type": "CODE_SMELL",
+                  "severity": "MAJOR"
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1511
+            }
+          }
+        },
+        {
+          "nodeId": "prefilter",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-23T07:03:22.243Z",
+          "endedAt": "2026-12-23T07:03:23.751Z",
+          "input": {
+            "id": "tool_call_d8bb288a-4033-40ed-a225-7df37ed761dc",
+            "name": "fetch_issues",
+            "ok": true,
+            "content": {
+              "issues": [
+                {
+                  "key": "plug-1",
+                  "rule": "js:R1",
+                  "component": "project:src/target.js",
+                  "line": 1,
+                  "message": "fix",
+                  "type": "CODE_SMELL",
+                  "severity": "MAJOR"
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1511
+            }
+          },
+          "output": {
+            "id": "tool_call_c19a1abb-83bb-4d21-8629-e02bdb974a1b",
+            "name": "prefilter",
+            "ok": true,
+            "content": {
+              "candidates": []
+            },
+            "metadata": {
+              "durationMs": 1507
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_c19a1abb-83bb-4d21-8629-e02bdb974a1b",
+            "name": "prefilter",
+            "ok": true,
+            "content": {
+              "candidates": []
+            },
+            "metadata": {
+              "durationMs": 1507
+            }
+          }
+        },
+        {
+          "nodeId": "facts",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-23T07:03:23.755Z",
+          "endedAt": "2026-12-23T07:03:25.267Z",
+          "input": {
+            "id": "tool_call_c19a1abb-83bb-4d21-8629-e02bdb974a1b",
+            "name": "prefilter",
+            "ok": true,
+            "content": {
+              "candidates": []
+            },
+            "metadata": {
+              "durationMs": 1507
+            }
+          },
+          "output": {
+            "id": "tool_call_901df0bf-8656-4e85-9f30-10f204d08905",
+            "name": "facts",
+            "ok": true,
+            "content": {
+              "candidates": [],
+              "scoutInput": "Candidates:\n\n\nPast lessons:\n(none)"
+            },
+            "metadata": {
+              "durationMs": 1511
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_901df0bf-8656-4e85-9f30-10f204d08905",
+            "name": "facts",
+            "ok": true,
+            "content": {
+              "candidates": [],
+              "scoutInput": "Candidates:\n\n\nPast lessons:\n(none)"
+            },
+            "metadata": {
+              "durationMs": 1511
+            }
+          }
+        },
+        {
+          "nodeId": "scout",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-23T07:03:25.272Z",
+          "endedAt": "2026-12-23T07:03:25.274Z",
+          "input": "Candidates:\n\n\nPast lessons:\n(none)",
+          "output": {
+            "id": "run_fe5b25e0-2141-492e-9a40-bfd6aff59004",
+            "agentId": "scout",
+            "sessionId": "session_25f055f7-1514-4b00-ac7e-f5baaceb0720",
+            "traceId": "trace_d4b89594-837d-4ea6-aefc-33568fd792ae",
+            "content": "[]",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_fe5b25e0-2141-492e-9a40-bfd6aff59004",
+          "runtimeTraceId": "trace_d4b89594-837d-4ea6-aefc-33568fd792ae"
+        },
+        {
+          "nodeId": "enqueue",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-23T07:03:25.279Z",
+          "endedAt": "2026-12-23T07:03:26.783Z",
+          "input": {
+            "id": "run_fe5b25e0-2141-492e-9a40-bfd6aff59004",
+            "agentId": "scout",
+            "sessionId": "session_25f055f7-1514-4b00-ac7e-f5baaceb0720",
+            "traceId": "trace_d4b89594-837d-4ea6-aefc-33568fd792ae",
+            "content": "[]",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_c918c9d2-96fa-42e3-886b-dd6387ab9926",
+            "name": "enqueue",
+            "ok": true,
+            "content": {
+              "decisions": []
+            },
+            "metadata": {
+              "durationMs": 1504
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_c918c9d2-96fa-42e3-886b-dd6387ab9926",
+            "name": "enqueue",
+            "ok": true,
+            "content": {
+              "decisions": []
+            },
+            "metadata": {
+              "durationMs": 1504
+            }
+          }
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-23T07:03:26.786Z",
+          "endedAt": "2026-12-23T07:03:26.786Z",
+          "input": {
+            "decisions": []
+          },
+          "output": {
+            "decisions": []
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "aa1ab45a8804b6a93e8c31b9a72778c77daac009db666341fc53dcb9a6ec3748"
+  }
+}

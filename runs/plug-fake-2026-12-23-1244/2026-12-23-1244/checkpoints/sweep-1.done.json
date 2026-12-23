@@ -1,0 +1,528 @@
+{
+  "workflowRunId": "workflow_run_d08c9403-96d2-41fe-90cb-c5754b7d05fe",
+  "checkpoint": {
+    "id": "workflow_checkpoint_88bcc89d-cf68-4a41-af12-392ff35bacc1",
+    "phase": "finished",
+    "superstep": 6,
+    "createdAt": "2026-12-23T07:15:04.390Z",
+    "completedNodeIds": [
+      "input",
+      "fetch_issues",
+      "prefilter",
+      "facts",
+      "scout",
+      "enqueue",
+      "final"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "fetch_issues",
+      "prefilter",
+      "facts",
+      "scout",
+      "enqueue",
+      "final"
+    ],
+    "matchedEdgeIds": [
+      "input-fetch-issues",
+      "fetch-issues-prefilter",
+      "prefilter-facts",
+      "facts-scout",
+      "scout-enqueue",
+      "enqueue-final"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {},
+      "nodes": {
+        "input": {},
+        "fetch_issues": {
+          "id": "tool_call_e6329828-24ee-462c-8468-8b592958b2a8",
+          "name": "fetch_issues",
+          "ok": true,
+          "content": {
+            "issues": [
+              {
+                "key": "plug-1",
+                "rule": "js:R1",
+                "component": "project:src/target.js",
+                "line": 1,
+                "message": "fix",
+                "type": "CODE_SMELL",
+                "severity": "MAJOR"
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 1533
+          }
+        },
+        "prefilter": {
+          "id": "tool_call_145d2717-8452-4bc5-ba96-4a77582d1dde",
+          "name": "prefilter",
+          "ok": true,
+          "content": {
+            "candidates": [
+              {
+                "slug": "js-r1-src-target.js",
+                "rule": "js:R1",
+                "file": "src/target.js",
+                "issues": [
+                  {
+                    "key": "plug-1",
+                    "rule": "js:R1",
+                    "severity": "MAJOR",
+                    "line": 1,
+                    "message": "fix",
+                    "type": "CODE_SMELL"
+                  }
+                ],
+                "effortMin": 0,
+                "severity": "MAJOR",
+                "ruleName": "js:R1",
+                "excerpt": "1: const target = 1;\n2: "
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 1513
+          }
+        },
+        "facts": {
+          "id": "tool_call_7fd25b96-9f7b-40d9-bf4d-0897b34fa03a",
+          "name": "facts",
+          "ok": true,
+          "content": {
+            "candidates": [
+              {
+                "slug": "js-r1-src-target.js",
+                "rule": "js:R1",
+                "file": "src/target.js",
+                "issues": [
+                  {
+                    "key": "plug-1",
+                    "rule": "js:R1",
+                    "severity": "MAJOR",
+                    "line": 1,
+                    "message": "fix",
+                    "type": "CODE_SMELL"
+                  }
+                ],
+                "effortMin": 0,
+                "severity": "MAJOR",
+                "ruleName": "js:R1",
+                "excerpt": "1: const target = 1;\n2: ",
+                "facts": {}
+              }
+            ],
+            "scoutInput": "Candidates:\n- js-r1-src-target.js\n  rule: js:R1 (js:R1)\n  file: src/target.js\n  issues: 1: fix\n  deterministic facts: {}\n  excerpt:\n1: const target = 1;\n2: \n\nPast lessons:\n(none)"
+          },
+          "metadata": {
+            "durationMs": 1535
+          }
+        },
+        "scout": {
+          "id": "run_a8a2d554-703b-471c-8705-2a31e3fbaf12",
+          "agentId": "scout",
+          "sessionId": "session_d53939af-8e78-408d-acb7-c14e74fa4ac6",
+          "traceId": "trace_9d9188cf-45c6-40d3-8c52-c61cdd54a96b",
+          "content": "[{\"slug\":\"js-r1-src-target.js\",\"verdict\":\"safe\",\"reason\":\"Scripted offline approval.\",\"priority\":1}]",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "enqueue": {
+          "id": "tool_call_4018b07a-2bf3-4353-a90a-2050149c0726",
+          "name": "enqueue",
+          "ok": true,
+          "content": {
+            "decisions": [
+              {
+                "slug": "js-r1-src-target.js",
+                "verdict": "safe",
+                "reason": "Scripted offline approval.",
+                "priority": 1
+              }
+            ]
+          },
+          "metadata": {
+            "durationMs": 1520
+          }
+        },
+        "final": {
+          "decisions": [
+            {
+              "slug": "js-r1-src-target.js",
+              "verdict": "safe",
+              "reason": "Scripted offline approval.",
+              "priority": 1
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-23T07:14:58.198Z",
+          "endedAt": "2026-12-23T07:14:58.202Z",
+          "input": {},
+          "output": {}
+        },
+        {
+          "nodeId": "fetch_issues",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-23T07:14:58.230Z",
+          "endedAt": "2026-12-23T07:14:59.770Z",
+          "input": {},
+          "output": {
+            "id": "tool_call_e6329828-24ee-462c-8468-8b592958b2a8",
+            "name": "fetch_issues",
+            "ok": true,
+            "content": {
+              "issues": [
+                {
+                  "key": "plug-1",
+                  "rule": "js:R1",
+                  "component": "project:src/target.js",
+                  "line": 1,
+                  "message": "fix",
+                  "type": "CODE_SMELL",
+                  "severity": "MAJOR"
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1533
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_e6329828-24ee-462c-8468-8b592958b2a8",
+            "name": "fetch_issues",
+            "ok": true,
+            "content": {
+              "issues": [
+                {
+                  "key": "plug-1",
+                  "rule": "js:R1",
+                  "component": "project:src/target.js",
+                  "line": 1,
+                  "message": "fix",
+                  "type": "CODE_SMELL",
+                  "severity": "MAJOR"
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1533
+            }
+          }
+        },
+        {
+          "nodeId": "prefilter",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-23T07:14:59.774Z",
+          "endedAt": "2026-12-23T07:15:01.288Z",
+          "input": {
+            "id": "tool_call_e6329828-24ee-462c-8468-8b592958b2a8",
+            "name": "fetch_issues",
+            "ok": true,
+            "content": {
+              "issues": [
+                {
+                  "key": "plug-1",
+                  "rule": "js:R1",
+                  "component": "project:src/target.js",
+                  "line": 1,
+                  "message": "fix",
+                  "type": "CODE_SMELL",
+                  "severity": "MAJOR"
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1533
+            }
+          },
+          "output": {
+            "id": "tool_call_145d2717-8452-4bc5-ba96-4a77582d1dde",
+            "name": "prefilter",
+            "ok": true,
+            "content": {
+              "candidates": [
+                {
+                  "slug": "js-r1-src-target.js",
+                  "rule": "js:R1",
+                  "file": "src/target.js",
+                  "issues": [
+                    {
+                      "key": "plug-1",
+                      "rule": "js:R1",
+                      "severity": "MAJOR",
+                      "line": 1,
+                      "message": "fix",
+                      "type": "CODE_SMELL"
+                    }
+                  ],
+                  "effortMin": 0,
+                  "severity": "MAJOR",
+                  "ruleName": "js:R1",
+                  "excerpt": "1: const target = 1;\n2: "
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1513
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_145d2717-8452-4bc5-ba96-4a77582d1dde",
+            "name": "prefilter",
+            "ok": true,
+            "content": {
+              "candidates": [
+                {
+                  "slug": "js-r1-src-target.js",
+                  "rule": "js:R1",
+                  "file": "src/target.js",
+                  "issues": [
+                    {
+                      "key": "plug-1",
+                      "rule": "js:R1",
+                      "severity": "MAJOR",
+                      "line": 1,
+                      "message": "fix",
+                      "type": "CODE_SMELL"
+                    }
+                  ],
+                  "effortMin": 0,
+                  "severity": "MAJOR",
+                  "ruleName": "js:R1",
+                  "excerpt": "1: const target = 1;\n2: "
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1513
+            }
+          }
+        },
+        {
+          "nodeId": "facts",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-23T07:15:01.292Z",
+          "endedAt": "2026-12-23T07:15:02.827Z",
+          "input": {
+            "id": "tool_call_145d2717-8452-4bc5-ba96-4a77582d1dde",
+            "name": "prefilter",
+            "ok": true,
+            "content": {
+              "candidates": [
+                {
+                  "slug": "js-r1-src-target.js",
+                  "rule": "js:R1",
+                  "file": "src/target.js",
+                  "issues": [
+                    {
+                      "key": "plug-1",
+                      "rule": "js:R1",
+                      "severity": "MAJOR",
+                      "line": 1,
+                      "message": "fix",
+                      "type": "CODE_SMELL"
+                    }
+                  ],
+                  "effortMin": 0,
+                  "severity": "MAJOR",
+                  "ruleName": "js:R1",
+                  "excerpt": "1: const target = 1;\n2: "
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1513
+            }
+          },
+          "output": {
+            "id": "tool_call_7fd25b96-9f7b-40d9-bf4d-0897b34fa03a",
+            "name": "facts",
+            "ok": true,
+            "content": {
+              "candidates": [
+                {
+                  "slug": "js-r1-src-target.js",
+                  "rule": "js:R1",
+                  "file": "src/target.js",
+                  "issues": [
+                    {
+                      "key": "plug-1",
+                      "rule": "js:R1",
+                      "severity": "MAJOR",
+                      "line": 1,
+                      "message": "fix",
+                      "type": "CODE_SMELL"
+                    }
+                  ],
+                  "effortMin": 0,
+                  "severity": "MAJOR",
+                  "ruleName": "js:R1",
+                  "excerpt": "1: const target = 1;\n2: ",
+                  "facts": {}
+                }
+              ],
+              "scoutInput": "Candidates:\n- js-r1-src-target.js\n  rule: js:R1 (js:R1)\n  file: src/target.js\n  issues: 1: fix\n  deterministic facts: {}\n  excerpt:\n1: const target = 1;\n2: \n\nPast lessons:\n(none)"
+            },
+            "metadata": {
+              "durationMs": 1535
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_7fd25b96-9f7b-40d9-bf4d-0897b34fa03a",
+            "name": "facts",
+            "ok": true,
+            "content": {
+              "candidates": [
+                {
+                  "slug": "js-r1-src-target.js",
+                  "rule": "js:R1",
+                  "file": "src/target.js",
+                  "issues": [
+                    {
+                      "key": "plug-1",
+                      "rule": "js:R1",
+                      "severity": "MAJOR",
+                      "line": 1,
+                      "message": "fix",
+                      "type": "CODE_SMELL"
+                    }
+                  ],
+                  "effortMin": 0,
+                  "severity": "MAJOR",
+                  "ruleName": "js:R1",
+                  "excerpt": "1: const target = 1;\n2: ",
+                  "facts": {}
+                }
+              ],
+              "scoutInput": "Candidates:\n- js-r1-src-target.js\n  rule: js:R1 (js:R1)\n  file: src/target.js\n  issues: 1: fix\n  deterministic facts: {}\n  excerpt:\n1: const target = 1;\n2: \n\nPast lessons:\n(none)"
+            },
+            "metadata": {
+              "durationMs": 1535
+            }
+          }
+        },
+        {
+          "nodeId": "scout",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-23T07:15:02.832Z",
+          "endedAt": "2026-12-23T07:15:02.859Z",
+          "input": "Candidates:\n- js-r1-src-target.js\n  rule: js:R1 (js:R1)\n  file: src/target.js\n  issues: 1: fix\n  deterministic facts: {}\n  excerpt:\n1: const target = 1;\n2: \n\nPast lessons:\n(none)",
+          "output": {
+            "id": "run_a8a2d554-703b-471c-8705-2a31e3fbaf12",
+            "agentId": "scout",
+            "sessionId": "session_d53939af-8e78-408d-acb7-c14e74fa4ac6",
+            "traceId": "trace_9d9188cf-45c6-40d3-8c52-c61cdd54a96b",
+            "content": "[{\"slug\":\"js-r1-src-target.js\",\"verdict\":\"safe\",\"reason\":\"Scripted offline approval.\",\"priority\":1}]",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_a8a2d554-703b-471c-8705-2a31e3fbaf12",
+          "runtimeTraceId": "trace_9d9188cf-45c6-40d3-8c52-c61cdd54a96b"
+        },
+        {
+          "nodeId": "enqueue",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-23T07:15:02.864Z",
+          "endedAt": "2026-12-23T07:15:04.385Z",
+          "input": {
+            "id": "run_a8a2d554-703b-471c-8705-2a31e3fbaf12",
+            "agentId": "scout",
+            "sessionId": "session_d53939af-8e78-408d-acb7-c14e74fa4ac6",
+            "traceId": "trace_9d9188cf-45c6-40d3-8c52-c61cdd54a96b",
+            "content": "[{\"slug\":\"js-r1-src-target.js\",\"verdict\":\"safe\",\"reason\":\"Scripted offline approval.\",\"priority\":1}]",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_4018b07a-2bf3-4353-a90a-2050149c0726",
+            "name": "enqueue",
+            "ok": true,
+            "content": {
+              "decisions": [
+                {
+                  "slug": "js-r1-src-target.js",
+                  "verdict": "safe",
+                  "reason": "Scripted offline approval.",
+                  "priority": 1
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1520
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_4018b07a-2bf3-4353-a90a-2050149c0726",
+            "name": "enqueue",
+            "ok": true,
+            "content": {
+              "decisions": [
+                {
+                  "slug": "js-r1-src-target.js",
+                  "verdict": "safe",
+                  "reason": "Scripted offline approval.",
+                  "priority": 1
+                }
+              ]
+            },
+            "metadata": {
+              "durationMs": 1520
+            }
+          }
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-23T07:15:04.388Z",
+          "endedAt": "2026-12-23T07:15:04.388Z",
+          "input": {
+            "decisions": [
+              {
+                "slug": "js-r1-src-target.js",
+                "verdict": "safe",
+                "reason": "Scripted offline approval.",
+                "priority": 1
+              }
+            ]
+          },
+          "output": {
+            "decisions": [
+              {
+                "slug": "js-r1-src-target.js",
+                "verdict": "safe",
+                "reason": "Scripted offline approval.",
+                "priority": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "aa1ab45a8804b6a93e8c31b9a72778c77daac009db666341fc53dcb9a6ec3748"
+  }
+}

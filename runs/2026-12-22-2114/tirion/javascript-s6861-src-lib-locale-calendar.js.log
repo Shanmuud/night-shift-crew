@@ -1,0 +1,38 @@
+Brief:
+File: src/lib/locale/calendar.js; Rule: javascript:S6861
+
+src/lib/locale/calendar.js — javascript:S6861: Mutable variables should not be exported; intent: avoid exporting `var` bindings because they are mutable and can be reassigned from within the module.
+
+- Issue line 1: `export var defaultCalendar = { ... }` exports a mutable `var` binding. Change to `export const defaultCalendar = { ... }` to keep the exported value immutable while preserving behavior.
+
+Constraints:
+- Change only the issue required.
+- Keep behavior identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behavior.
+- Do not run the test suite or any build.
+- The crew's Gatekeeper runs the tests after you.
+- Only edit the file.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-6173a8e6 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s6861-src-lib-locale-calendar.js.md" --access workspace
+
+stdout:
+Changed `src/lib/locale/calendar.js` only:
+
+- `export var defaultCalendar` → `export const defaultCalendar`
+
+No tests or builds run, per instruction.
+
+
+stderr:
+tirion: session sess_a8be01976de1cdf5
+tool: read_slice, src/lib/locale/calendar.js
+tool: apply_patch, src/lib/locale/calendar.js
+tirion: completed in 13s, 2 tool calls, 1 file, gpt-5.6-terra, 32,644 input and 194 output tokens, $0.01, session sess_a8be01976de1cdf5
+

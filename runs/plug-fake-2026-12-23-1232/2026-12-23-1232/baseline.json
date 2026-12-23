@@ -1,0 +1,14 @@
+{
+  "sha": "5aa05446199d2e94410a839d335f21144c4f2832",
+  "issues": [
+    {
+      "key": "plug-1",
+      "rule": "js:R1",
+      "component": "project:src/target.js",
+      "line": 1,
+      "message": "fix",
+      "type": "CODE_SMELL",
+      "severity": "MAJOR"
+    }
+  ]
+}

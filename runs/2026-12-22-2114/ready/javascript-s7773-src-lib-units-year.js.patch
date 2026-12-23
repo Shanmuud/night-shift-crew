@@ -1,0 +1,27 @@
+From 69008cdf0c1bd6a782d013ea107889f775cab1d3 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 23:45:21 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-units-year.js
+Tirion-Session: sess_cc47766676ca7a33
+---
+ src/lib/units/year.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/year.js b/src/lib/units/year.js
+index 60c38bf..0f50110 100644
+--- a/src/lib/units/year.js
++++ b/src/lib/units/year.js
+@@ -49,7 +49,7 @@ addParseToken('YY', function (input, array) {
+     array[YEAR] = hooks.parseTwoDigitYear(input);
+ });
+ addParseToken('Y', function (input, array) {
+-    array[YEAR] = parseInt(input, 10);
++    array[YEAR] = Number.parseInt(input, 10);
+ });
+ 
+ // HELPERS
+-- 
+2.51.1.windows.1
+

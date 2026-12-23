@@ -1,0 +1,26 @@
+{
+  "shiftId": "2026-12-23-1244",
+  "startedAt": "2026-12-23T07:14:56.606Z",
+  "endsAt": "2026-12-23T07:15:32.606Z",
+  "status": "ended",
+  "resumed": true,
+  "attempted": 1,
+  "restarts": [
+    {
+      "at": null,
+      "resumedAt": "2026-12-23T07:15:22.364Z",
+      "slug": "js-r1-src-target.js",
+      "step": "sonar_check"
+    }
+  ],
+  "lastHeartbeatAt": "2026-12-23T07:15:22.845Z",
+  "sweeps": 1,
+  "lastSweepAt": "2026-12-23T07:15:04.394Z",
+  "lastSweepNew": true,
+  "idleLogged": false,
+  "attempts": 1,
+  "attemptedSlugs": [
+    "js-r1-src-target.js"
+  ],
+  "endedAt": "2026-12-23T07:15:32.885Z"
+}

@@ -1,0 +1,21 @@
+From 27ad610210a36c151d8cbe88d778e8e3cc50d999 Mon Sep 17 00:00:00 2001
+From: Night Shift Test <test@example.invalid>
+Date: Wed, 23 Dec 2026 12:33:03 +0530
+Subject: [PATCH] nightshift: fix js:R1
+
+Nightshift-Issue: js-r1-src-target.js
+Tirion-Session: fake
+---
+ src/target.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/target.js b/src/target.js
+index 904f54e..81ff328 100644
+--- a/src/target.js
++++ b/src/target.js
+@@ -1 +1 @@
+-const target = 1;
++const target = 1; // nightshift-fixed
+-- 
+2.51.1.windows.1
+

@@ -2,7 +2,7 @@
 # started 2026-12-23T12:40:02+05:30
 # command: tirion -C . --prompt @prompts/16b-declarator-lines.md --access workspace --allow-network=registry.npmjs.org
 
-tirion: repo profile refreshed: C:\Users\operator\.t3\projects\wemakewebdev-hack; languages: HTML 9, JavaScript 55, Markdown 123; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 14 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
+tirion: repo profile refreshed: ~\.t3\projects\wemakewebdev-hack; languages: HTML 9, JavaScript 55, Markdown 123; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 14 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
 tirion: session sess_696659e55187f301
 tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
 tool: read_slice, prompts/16b-declarator-lines.md

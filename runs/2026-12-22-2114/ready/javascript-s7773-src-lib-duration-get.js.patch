@@ -1,0 +1,33 @@
+From f76838a17b515109793c8b211c617f12c72016bf Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 21:50:29 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-duration-get.js
+Tirion-Session: sess_c3566dcee0b90942
+---
+ src/lib/duration/get.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/lib/duration/get.js b/src/lib/duration/get.js
+index 99533d7..5426894 100644
+--- a/src/lib/duration/get.js
++++ b/src/lib/duration/get.js
+@@ -3,12 +3,12 @@ import absFloor from '../utils/abs-floor';
+ 
+ export function get(units) {
+     units = normalizeUnits(units);
+-    return this.isValid() ? this[units + 's']() : NaN;
++    return this.isValid() ? this[units + 's']() : Number.NaN;
+ }
+ 
+ function makeGetter(name) {
+     return function () {
+-        return this.isValid() ? this._data[name] : NaN;
++        return this.isValid() ? this._data[name] : Number.NaN;
+     };
+ }
+ 
+-- 
+2.51.1.windows.1
+

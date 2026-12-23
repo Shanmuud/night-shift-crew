@@ -1,0 +1,62 @@
+{
+  "js-r1-src-target.js": {
+    "slug": "js-r1-src-target.js",
+    "rule": "js:R1",
+    "file": "src/target.js",
+    "issues": [
+      {
+        "key": "plug-1",
+        "rule": "js:R1",
+        "severity": "MAJOR",
+        "line": 1,
+        "message": "fix",
+        "type": "CODE_SMELL"
+      }
+    ],
+    "effortMin": 0,
+    "severity": "MAJOR",
+    "ruleName": "js:R1",
+    "excerpt": "1: const target = 1;\n2: ",
+    "facts": {},
+    "scoutVerdict": "safe",
+    "status": "ready",
+    "createdAt": "2026-12-22T16:48:41.558Z",
+    "updatedAt": "2026-12-22T16:49:07.555Z",
+    "priority": 6,
+    "reason": "Scripted offline approval.",
+    "queuedAt": "2026-12-22T16:48:41.561Z",
+    "attempt": 1,
+    "step": "decide",
+    "stepIndex": 8,
+    "branch": "nightshift/js-r1-src-target.js",
+    "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\plug-fake-2026-12-22-2218\\2026-12-22-2218\\ready\\js-r1-src-target.js.patch",
+    "tirion": {
+      "exitCode": 0,
+      "timedOut": false,
+      "sessionId": "fake",
+      "costUsd": 0,
+      "toolCalls": 1,
+      "filesTouched": [
+        "src/target.js"
+      ],
+      "durationSec": 0,
+      "outcome": "completed",
+      "answer": "Fake Tirion fixed src/target.js."
+    },
+    "gatekeeper": {
+      "verdict": "approve",
+      "note": "Scripted review approved the minimal change."
+    },
+    "sonar": {
+      "targetGone": true,
+      "introduced": [],
+      "remaining": [],
+      "gate": {
+        "status": "OK",
+        "conditions": []
+      },
+      "newCodeIssues": [],
+      "gateStatus": "OK"
+    }
+  }
+}

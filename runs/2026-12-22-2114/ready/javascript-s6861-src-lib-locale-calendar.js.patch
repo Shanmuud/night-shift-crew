@@ -1,0 +1,24 @@
+From 8342d0b2e9a20348f2ea82934cdeea14026c803d Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:05:38 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-locale-calendar.js
+Tirion-Session: sess_a8be01976de1cdf5
+---
+ src/lib/locale/calendar.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/locale/calendar.js b/src/lib/locale/calendar.js
+index 52c6ba5..eab1e8c 100644
+--- a/src/lib/locale/calendar.js
++++ b/src/lib/locale/calendar.js
+@@ -1,4 +1,4 @@
+-export var defaultCalendar = {
++export const defaultCalendar = {
+     sameDay: '[Today at] LT',
+     nextDay: '[Tomorrow at] LT',
+     nextWeek: 'dddd [at] LT',
+-- 
+2.51.1.windows.1
+

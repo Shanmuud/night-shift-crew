@@ -1,0 +1,27 @@
+From c21103389007bb9b11a827f4f4928bf6a1aeb345 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 23:21:21 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-create-from-object.js
+Tirion-Session: sess_8b2cf6bb45d03ff3
+---
+ src/lib/create/from-object.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/create/from-object.js b/src/lib/create/from-object.js
+index 55d15c7..b9f406d 100644
+--- a/src/lib/create/from-object.js
++++ b/src/lib/create/from-object.js
+@@ -12,7 +12,7 @@ export function configFromObject(config) {
+     config._a = map(
+         [i.year, i.month, dayOrDate, i.hour, i.minute, i.second, i.millisecond],
+         function (obj) {
+-            return obj && parseInt(obj, 10);
++            return obj && Number.parseInt(obj, 10);
+         }
+     );
+ 
+-- 
+2.51.1.windows.1
+

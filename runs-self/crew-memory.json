@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "records": [
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S8786 in src/ledger.mjs was rejected: new_violations 1 > 0; javascript:S8786 src/ledger.mjs:123: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.; Gatekeeper rejected: The change still leaves the S8786 issue open on src/ledger.mjs, so it does not satisfy the brief. It is also not guaranteed behavior-identical without a confirmed equivalent replacement.",
+      "tags": [
+        "lesson",
+        "javascript:S8786"
+      ],
+      "importance": 0.7,
+      "id": "mem_e45497cb-11d6-428d-90c1-54aca2c1c483",
+      "createdAt": "2026-12-22T15:56:22.129Z",
+      "updatedAt": "2026-12-22T15:56:22.129Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S8786 in src/agents/scout.mjs was rejected: ; Gatekeeper rejected: The replacement changes behavior for the fallback path: it now slices from the first `[`/`{` to the last `]`/`}` instead of matching the original bracketed payload shape, so inputs that previously failed or parsed differently may now be accepted. This is more than a local regex simplification and does not preserve identical parsing behavior.",
+      "tags": [
+        "lesson",
+        "javascript:S8786"
+      ],
+      "importance": 0.7,
+      "id": "mem_e23e3728-e0b9-451c-bc7a-8d1f731b6d0a",
+      "createdAt": "2026-12-22T16:02:17.787Z",
+      "updatedAt": "2026-12-22T16:02:17.787Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S8786 in src/sonar.mjs was rejected: new_violations 1 > 0; javascript:S8786 src/sonar.mjs:61: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.; Gatekeeper rejected: The replacement changes behavior: `match[0]` with `endsWith(\"h\")` does not preserve the original `h|min` distinction for all matches, and the safeSlug regex change was split but still needs exact equivalence. Also, Sonar still reports S8786 on line 61, so the fix did not fully address the brief.",
+      "tags": [
+        "lesson",
+        "javascript:S8786"
+      ],
+      "importance": 0.7,
+      "id": "mem_29422ffa-6abf-4c43-8037-3d324ec4c93b",
+      "createdAt": "2026-12-22T16:05:06.185Z",
+      "updatedAt": "2026-12-22T16:05:06.185Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S8786 in src/tirion.mjs was rejected: ",
+      "tags": [
+        "lesson",
+        "javascript:S8786"
+      ],
+      "importance": 0.7,
+      "id": "mem_f72b84e3-0421-4948-bf26-a59fdabaef92",
+      "createdAt": "2026-12-22T16:08:31.831Z",
+      "updatedAt": "2026-12-22T16:08:31.831Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S8786 in src/workflows/fix-issue.mjs was ready: The change is limited to the flagged regex hotspot in the requested file and keeps the same visible output normalization behavior. No other files were touched, and the provided tests passed.",
+      "tags": [
+        "lesson",
+        "javascript:S8786"
+      ],
+      "importance": 0.7,
+      "id": "mem_187d8a19-8803-4051-88f5-bd6b96d110ce",
+      "createdAt": "2026-12-22T16:11:24.607Z",
+      "updatedAt": "2026-12-22T16:11:24.607Z"
+    }
+  ],
+  "blocks": [],
+  "links": [],
+  "operationsInMutationOrder": true,
+  "operations": [
+    {
+      "id": "memop_707a84a0-756d-4c23-b5f2-cdc634c5beb8",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T15:56:22.216Z",
+      "memoryId": "mem_e45497cb-11d6-428d-90c1-54aca2c1c483",
+      "after": {
+        "id": "mem_e45497cb-11d6-428d-90c1-54aca2c1c483",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S8786 in src/ledger.mjs was rejected: new_violations 1 > 0; javascript:S8786 src/ledger.mjs:123: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.; Gatekeeper rejected: The change still leaves the S8786 issue open on src/ledger.mjs, so it does not satisfy the brief. It is also not guaranteed behavior-identical without a confirmed equivalent replacement.",
+        "tags": [
+          "lesson",
+          "javascript:S8786"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T15:56:22.129Z",
+        "updatedAt": "2026-12-22T15:56:22.129Z"
+      }
+    },
+    {
+      "id": "memop_0bad3086-e3f7-442d-bdbd-838f63b52b21",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:02:17.884Z",
+      "memoryId": "mem_e23e3728-e0b9-451c-bc7a-8d1f731b6d0a",
+      "after": {
+        "id": "mem_e23e3728-e0b9-451c-bc7a-8d1f731b6d0a",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S8786 in src/agents/scout.mjs was rejected: ; Gatekeeper rejected: The replacement changes behavior for the fallback path: it now slices from the first `[`/`{` to the last `]`/`}` instead of matching the original bracketed payload shape, so inputs that previously failed or parsed differently may now be accepted. This is more than a local regex simplification and does not preserve identical parsing behavior.",
+        "tags": [
+          "lesson",
+          "javascript:S8786"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:02:17.787Z",
+        "updatedAt": "2026-12-22T16:02:17.787Z"
+      }
+    },
+    {
+      "id": "memop_03080dac-6cf1-4c63-bfd4-3982ccd3553f",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:05:06.199Z",
+      "memoryId": "mem_29422ffa-6abf-4c43-8037-3d324ec4c93b",
+      "after": {
+        "id": "mem_29422ffa-6abf-4c43-8037-3d324ec4c93b",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S8786 in src/sonar.mjs was rejected: new_violations 1 > 0; javascript:S8786 src/sonar.mjs:61: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.; Gatekeeper rejected: The replacement changes behavior: `match[0]` with `endsWith(\"h\")` does not preserve the original `h|min` distinction for all matches, and the safeSlug regex change was split but still needs exact equivalence. Also, Sonar still reports S8786 on line 61, so the fix did not fully address the brief.",
+        "tags": [
+          "lesson",
+          "javascript:S8786"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:05:06.185Z",
+        "updatedAt": "2026-12-22T16:05:06.185Z"
+      }
+    },
+    {
+      "id": "memop_4fd376dc-c8a7-4e56-ba2c-48b2a5ec45a2",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:08:31.862Z",
+      "memoryId": "mem_f72b84e3-0421-4948-bf26-a59fdabaef92",
+      "after": {
+        "id": "mem_f72b84e3-0421-4948-bf26-a59fdabaef92",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S8786 in src/tirion.mjs was rejected: ",
+        "tags": [
+          "lesson",
+          "javascript:S8786"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:08:31.831Z",
+        "updatedAt": "2026-12-22T16:08:31.831Z"
+      }
+    },
+    {
+      "id": "memop_f51e8d6c-b189-48fc-a229-53d1164db6a7",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:11:24.626Z",
+      "memoryId": "mem_187d8a19-8803-4051-88f5-bd6b96d110ce",
+      "after": {
+        "id": "mem_187d8a19-8803-4051-88f5-bd6b96d110ce",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S8786 in src/workflows/fix-issue.mjs was ready: The change is limited to the flagged regex hotspot in the requested file and keeps the same visible output normalization behavior. No other files were touched, and the provided tests passed.",
+        "tags": [
+          "lesson",
+          "javascript:S8786"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:11:24.607Z",
+        "updatedAt": "2026-12-22T16:11:24.607Z"
+      }
+    }
+  ]
+}

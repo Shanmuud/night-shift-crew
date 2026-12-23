@@ -1,0 +1,24 @@
+From a8fcd8f4a50242235c96b40da2252d45dd109554 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:35:39 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-units-second.js
+Tirion-Session: sess_8abdd7c0f59014ed
+---
+ src/lib/units/second.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/second.js b/src/lib/units/second.js
+index 8142317..73f4ac2 100644
+--- a/src/lib/units/second.js
++++ b/src/lib/units/second.js
+@@ -21,4 +21,4 @@ addParseToken(['s', 'ss'], SECOND);
+ 
+ // MOMENTS
+ 
+-export var getSetSecond = makeGetSet('Seconds', false);
++export const getSetSecond = makeGetSet('Seconds', false);
+-- 
+2.51.1.windows.1
+

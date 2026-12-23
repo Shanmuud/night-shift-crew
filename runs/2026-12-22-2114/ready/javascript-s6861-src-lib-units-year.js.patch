@@ -1,0 +1,27 @@
+From 7bd6d763b02db2dd4f1b2115f94bb507ba26a84a Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:02:18 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-units-year.js
+Tirion-Session: sess_e8b44fc15f926e89
+---
+ src/lib/units/year.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/year.js b/src/lib/units/year.js
+index 60c38bf..87a5cf0 100644
+--- a/src/lib/units/year.js
++++ b/src/lib/units/year.js
+@@ -68,7 +68,7 @@ hooks.parseTwoDigitYear = function (input) {
+ 
+ // MOMENTS
+ 
+-export var getSetYear = makeGetSet('FullYear', true);
++export const getSetYear = makeGetSet('FullYear', true);
+ 
+ export function getIsLeapYear() {
+     return isLeapYear(this.year());
+-- 
+2.51.1.windows.1
+

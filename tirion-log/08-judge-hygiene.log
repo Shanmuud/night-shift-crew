@@ -2,7 +2,7 @@
 # started 2026-12-22T22:09:48+05:30
 # command: tirion -C . --prompt @prompts/08-judge-hygiene.md --access workspace --allow-network=registry.npmjs.org
 
-tirion: repo profile refreshed: C:\Users\operator\.t3\projects\wemakewebdev-hack; languages: JavaScript 47, Markdown 40; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: JavaScript=supported, Markdown=supported; ignored: large_file 4 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
+tirion: repo profile refreshed: ~\.t3\projects\wemakewebdev-hack; languages: JavaScript 47, Markdown 40; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: JavaScript=supported, Markdown=supported; ignored: large_file 4 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
 tirion: session sess_e65b45d3a876fe86
 tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
 tool: read_slice, scripts/judge-check.mjs
@@ -34,8 +34,8 @@ tool: shell, npx prettier --write scripts/judge-check.mjs scripts/redact-paths.m
 warning: a pre-command floor stands down for this call: the server policy decided, not the user, command npx prettier --write scripts/judge-check.mjs scripts/redact-paths.mjs test/judge-check.test.mjs test/redact-paths.test.mjs .gitignore .env.example, floor sensitive_path, authority the one-call allowance of a run nobody could be asked about let this exact command outside the OS sandbox
 tool: apply_patch, scripts/redact-paths.mjs, completed
 warning: an unattended sandbox-rerun proposal was settled without an approval surface, decision original_result_kept, reason the exact unattended rerun completed with Error
-warning: the exact unsandboxed rerun ran and did not succeed; the original refusal is kept, authority server_unattended, status Error, detail [error] No parser could be inferred for file "C:\Users\operator\.t3\projects\wemakewebdev-hack\.gitignore". [error] No parser could be inferred for file "C:\Users\operator\.t3\projects\wemakewebdev-hack\.env.example". exit_code=2
-tirion: Access: The command ran once more outside the OS sandbox and failed. The same command ran again outside the OS sandbox, but the retry failed. The denial in this result describes the first run, not the retry. The retry failure below is the current result, and the earlier remedy no longer applies. [error] No parser could be inferred for file "C:\Users\operator\.t3\projects\wemakewebdev-hack\.gitignore".\u{a}[error] No parser could be inferred for file "C:\Users\operator\.t3\projects\wemakewebdev-hack\.env.example".\u{a}exit_code=2
+warning: the exact unsandboxed rerun ran and did not succeed; the original refusal is kept, authority server_unattended, status Error, detail [error] No parser could be inferred for file "~\.t3\projects\wemakewebdev-hack\.gitignore". [error] No parser could be inferred for file "~\.t3\projects\wemakewebdev-hack\.env.example". exit_code=2
+tirion: Access: The command ran once more outside the OS sandbox and failed. The same command ran again outside the OS sandbox, but the retry failed. The denial in this result describes the first run, not the retry. The retry failure below is the current result, and the earlier remedy no longer applies. [error] No parser could be inferred for file "~\.t3\projects\wemakewebdev-hack\.gitignore".\u{a}[error] No parser could be inferred for file "~\.t3\projects\wemakewebdev-hack\.env.example".\u{a}exit_code=2
 tool: task_output, 11
 tool: task_output, 11, completed
 tool: shell, npx prettier --write scripts/judge-check.mjs scripts/redact-paths.mjs test/judge-check.test.mjs test/redact-paths.test.mjs; node --test test/judge-check.test.mjs test/redact-paths.test.mjs

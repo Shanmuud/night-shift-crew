@@ -1,0 +1,26 @@
+From cdd88d8c3ae86f4f2eda85f3fd6fa506b861ea6e Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:10:40 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-locale-formats.js
+Tirion-Session: sess_55c5367a343033f8
+---
+ src/lib/locale/formats.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/locale/formats.js b/src/lib/locale/formats.js
+index ea74837..bbb5f64 100644
+--- a/src/lib/locale/formats.js
++++ b/src/lib/locale/formats.js
+@@ -1,6 +1,6 @@
+ import { formattingTokens } from '../format/format';
+ 
+-export var defaultLongDateFormat = {
++export const defaultLongDateFormat = {
+     LTS: 'h:mm:ss A',
+     LT: 'h:mm A',
+     L: 'MM/DD/YYYY',
+-- 
+2.51.1.windows.1
+

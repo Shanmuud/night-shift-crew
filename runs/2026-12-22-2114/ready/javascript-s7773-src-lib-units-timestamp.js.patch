@@ -1,0 +1,27 @@
+From e8b0c982e76fcfdd19ae2684d7b3a087b12850ed Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 23:37:26 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-units-timestamp.js
+Tirion-Session: sess_0d33ee8aea0487ac
+---
+ src/lib/units/timestamp.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/timestamp.js b/src/lib/units/timestamp.js
+index 50c6b87..7db517c 100644
+--- a/src/lib/units/timestamp.js
++++ b/src/lib/units/timestamp.js
+@@ -13,7 +13,7 @@ addFormatToken('x', 0, 0, 'valueOf');
+ addRegexToken('x', matchSigned);
+ addRegexToken('X', matchTimestamp);
+ addParseToken('X', function (input, array, config) {
+-    config._d = new Date(parseFloat(input) * 1000);
++    config._d = new Date(Number.parseFloat(input) * 1000);
+ });
+ addParseToken('x', function (input, array, config) {
+     config._d = new Date(toInt(input));
+-- 
+2.51.1.windows.1
+

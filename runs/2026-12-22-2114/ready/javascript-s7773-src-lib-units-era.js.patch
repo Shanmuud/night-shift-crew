@@ -1,0 +1,27 @@
+From 044a529b23390d3b02ea7bbfdae415073e11174a Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 23:29:17 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-units-era.js
+Tirion-Session: sess_329d39cd752c995d
+---
+ src/lib/units/era.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/era.js b/src/lib/units/era.js
+index bc05622..6cc8725 100644
+--- a/src/lib/units/era.js
++++ b/src/lib/units/era.js
+@@ -52,7 +52,7 @@ addParseToken(['yo'], function (input, array, config, token) {
+     if (config._locale.eraYearOrdinalParse) {
+         array[YEAR] = config._locale.eraYearOrdinalParse(input, match);
+     } else {
+-        array[YEAR] = parseInt(input, 10);
++        array[YEAR] = Number.parseInt(input, 10);
+     }
+ });
+ 
+-- 
+2.51.1.windows.1
+

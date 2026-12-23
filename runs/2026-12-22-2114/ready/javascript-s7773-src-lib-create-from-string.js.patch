@@ -1,0 +1,53 @@
+From dcc51d520d6ec134c256f2d911a1afd19f37330b Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 21:40:34 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-create-from-string.js
+Tirion-Session: sess_4044c9b8e470e240
+---
+ src/lib/create/from-string.js | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/src/lib/create/from-string.js b/src/lib/create/from-string.js
+index 58739b9..60fcdb7 100644
+--- a/src/lib/create/from-string.js
++++ b/src/lib/create/from-string.js
+@@ -126,20 +126,20 @@ function extractFromRFC2822Strings(
+     var result = [
+         untruncateYear(yearStr),
+         defaultLocaleMonthsShort.indexOf(monthStr),
+-        parseInt(dayStr, 10),
+-        parseInt(hourStr, 10),
+-        parseInt(minuteStr, 10),
++        Number.parseInt(dayStr, 10),
++        Number.parseInt(hourStr, 10),
++        Number.parseInt(minuteStr, 10),
+     ];
+ 
+     if (secondStr) {
+-        result.push(parseInt(secondStr, 10));
++        result.push(Number.parseInt(secondStr, 10));
+     }
+ 
+     return result;
+ }
+ 
+ function untruncateYear(yearStr) {
+-    var year = parseInt(yearStr, 10);
++    var year = Number.parseInt(yearStr, 10);
+     if (year <= 49) {
+         return 2000 + year;
+     } else if (year <= 999) {
+@@ -182,7 +182,7 @@ function calculateOffset(obsOffset, militaryOffset, numOffset) {
+         // the only allowed military tz is Z
+         return 0;
+     } else {
+-        var hm = parseInt(numOffset, 10),
++        var hm = Number.parseInt(numOffset, 10),
+             m = hm % 100,
+             h = (hm - m) / 100;
+         return h * 60 + m;
+-- 
+2.51.1.windows.1
+

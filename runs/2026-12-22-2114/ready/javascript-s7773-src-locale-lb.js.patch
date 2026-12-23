@@ -1,0 +1,29 @@
+From fa779c1b45b2af23c3bc5f01bac8204306e8d616 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:03:03 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-locale-lb.js
+Tirion-Session: sess_dde19fdfe8713b42
+---
+ src/locale/lb.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/locale/lb.js b/src/locale/lb.js
+index f01e662..8820028 100644
+--- a/src/locale/lb.js
++++ b/src/locale/lb.js
+@@ -37,8 +37,8 @@ function processPastTime(string) {
+  * @returns {boolean}
+  */
+ function eifelerRegelAppliesToNumber(number) {
+-    number = parseInt(number, 10);
+-    if (isNaN(number)) {
++    number = Number.parseInt(number, 10);
++    if (Number.isNaN(number)) {
+         return false;
+     }
+     if (number < 0) {
+-- 
+2.51.1.windows.1
+

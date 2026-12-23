@@ -1,0 +1,22 @@
+{
+  "shiftId": "2026-12-22-2114",
+  "startedAt": "2026-12-22T15:44:17.065Z",
+  "endsAt": "2026-12-22T22:14:17.065Z",
+  "status": "ended",
+  "resumed": true,
+  "attempted": 51,
+  "restarts": [
+    {
+      "at": null,
+      "resumedAt": "2026-12-22T18:37:39.865Z",
+      "slug": "javascript-s6861-src-lib-locale-invalid.js",
+      "step": "tirion_fix"
+    }
+  ],
+  "lastHeartbeatAt": "2026-12-22T22:07:47.155Z",
+  "sweeps": 10,
+  "lastSweepAt": "2026-12-22T22:02:56.679Z",
+  "lastSweepNew": false,
+  "idleLogged": true,
+  "endedAt": "2026-12-22T22:14:17.070Z"
+}

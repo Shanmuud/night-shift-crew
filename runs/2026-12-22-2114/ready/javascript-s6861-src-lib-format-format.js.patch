@@ -1,0 +1,35 @@
+From 13148d9f413a5722ef1037cc5679f25d16f54217 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 21:25:02 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-format-format.js
+Tirion-Session: sess_4dd0d18db514c3e5
+---
+ src/lib/format/format.js | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/lib/format/format.js b/src/lib/format/format.js
+index 7abe260..f61073a 100644
+--- a/src/lib/format/format.js
++++ b/src/lib/format/format.js
+@@ -1,12 +1,13 @@
+ import zeroFill from '../utils/zero-fill';
+ import isFunction from '../utils/is-function';
+ 
+-var formattingTokens =
++const formattingTokens =
+         /(\[[^\[]*\])|(\\)?([Hh]mm(ss)?|Mo|MM?M?M?|Do|DDDo|DD?D?D?|ddd?d?|do?|w[o|w]?|W[o|W]?|Qo?|N{1,5}|YYYYYY|YYYYY|YYYY|YY|y{2,4}|yo?|gg(ggg?)?|GG(GGG?)?|e|E|a|A|hh?|HH?|kk?|mm?|ss?|S{1,9}|x|X|zz?|ZZ?|.)/g,
+-    localFormattingTokens = /(\[[^\[]*\])|(\\)?(LTS|LT|LL?L?L?|l{1,4})/g,
+-    formatFunctions = {},
+     formatTokenFunctions = {};
+ 
++var localFormattingTokens = /(\[[^\[]*\])|(\\)?(LTS|LT|LL?L?L?|l{1,4})/g,
++    formatFunctions = {};
++
+ export { formattingTokens, formatTokenFunctions };
+ 
+ // token:    'M'
+-- 
+2.51.1.windows.1
+

@@ -1,0 +1,775 @@
+{
+  "workflowRunId": "workflow_run_b2f82f92-f3bf-4f07-b2c6-7f546008cf33",
+  "checkpoint": {
+    "id": "workflow_checkpoint_5a0285a5-7bda-4db2-9e46-bb4203dcb541",
+    "phase": "finished",
+    "superstep": 9,
+    "createdAt": "2026-12-22T16:29:16.118Z",
+    "completedNodeIds": [
+      "input",
+      "prepare_worktree",
+      "brief",
+      "tirion_fix",
+      "commit",
+      "verify",
+      "sonar_check",
+      "review",
+      "decide",
+      "final"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "prepare_worktree",
+      "brief",
+      "tirion_fix",
+      "commit",
+      "verify",
+      "sonar_check",
+      "review",
+      "decide",
+      "final"
+    ],
+    "matchedEdgeIds": [
+      "input-prepare-worktree",
+      "prepare-worktree-brief",
+      "brief-tirion-fix",
+      "tirion-fix-commit",
+      "commit-verify",
+      "verify-sonar-check",
+      "sonar-check-review",
+      "review-decide",
+      "decide-final"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "risk": "None."
+      },
+      "nodes": {
+        "input": {
+          "risk": "None."
+        },
+        "prepare_worktree": {
+          "id": "tool_call_b1705de3-efed-400f-9af9-a96fc3312925",
+          "name": "prepare_worktree",
+          "ok": true,
+          "content": {
+            "dir": "C:\\nsw\\w-d27ff68f",
+            "baseSha": "485d9a7d709bd5f3869a7ad24630cf0746d072dc",
+            "reused": false,
+            "briefContext": "Rule: javascript:S7773 — Number static methods and properties should be preferred over global equivalents\nIntent: \nFile: src/lib/moment/constructor.js\nIssues:\n- line 63: Prefer `Number.NaN` over `NaN`.\n- line 65: Prefer `Number.NaN` over `NaN`.\nCode excerpts:\n48:         for (i = 0; i < momentPropertiesLen; i++) {\n49:             prop = momentProperties[i];\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n---\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n79:     );\n80: }"
+          },
+          "metadata": {
+            "durationMs": 1067
+          }
+        },
+        "brief": {
+          "id": "run_d9b77abc-dadb-4792-84ba-6a84fe4afacc",
+          "agentId": "fixer",
+          "sessionId": "session_db071b8a-edd6-48b4-9dd7-5f4e5e786226",
+          "traceId": "trace_ae431a73-538e-4d38-affb-df2f037822d6",
+          "content": "src/lib/moment/constructor.js — javascript:S7773: replace global `NaN` with `Number.NaN` at the reported lines; intent: prefer `Number` static properties over global equivalents.\n\nConstraints:\n- Change only the issues required.\n- Keep behaviour identical.\n- Do not touch tests, docs, package files, or any other files.\n- Do not add dependencies.\n- Do not reformat unrelated code.\n- Stop if the fix would change behaviour.\n- Do not run the test suite or any build.\n- The crew’s Gatekeeper runs the tests after you.\n- Only edit the specified file.",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "tirion_fix": {
+          "id": "tool_call_8d00cfa1-96e9-4db4-8647-366726ad0c07",
+          "name": "tirion_fix",
+          "ok": true,
+          "content": {
+            "sessionId": "sess_e59bd68ab79b492b",
+            "costUsd": 0.02,
+            "toolCalls": 4,
+            "filesTouched": [
+              "src/lib/moment/constructor.js"
+            ],
+            "durationSec": 25,
+            "outcome": "completed",
+            "answer": "Replaced both global `NaN` usages with `Number.NaN` in `src/lib/moment/constructor.js`.\n\nNo tests or build run, per instruction.",
+            "exitCode": 0,
+            "timedOut": false
+          },
+          "metadata": {
+            "durationMs": 32500
+          }
+        },
+        "commit": {
+          "id": "tool_call_1b759e4e-4759-4812-a44a-1444f7d995bb",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "sha": "a9cdbe86076c25643d9ee51a8a7442fe4b577dcb",
+            "noChange": false
+          },
+          "metadata": {
+            "durationMs": 640
+          }
+        },
+        "verify": {
+          "id": "tool_call_57f41cc3-96b4-494d-902f-7bdee2d901f0",
+          "name": "verify",
+          "ok": true,
+          "content": {
+            "tests": {
+              "passed": true,
+              "timedOut": false,
+              "stdout": "Running \"transpile\" task\n\nRunning \"clean:build\" (clean) task\n>> 0 paths cleaned.\n\nRunning \"transpile-raw\" task\n>> build/umd/moment.js\n>> build/esm/moment.js\n>> build/umd/locale/*.js\n>> build/umd/test/moment/*.js\n>> build/umd/test/locale/*.js\n>> build/umd/min/locales.js\n>> build/umd/min/moment-with-locales.js\n\nRunning \"concat:tests\" (concat) task\n\nRunning \"qtest\" task\n\nGlobal summary:\n┌───────┬───────┬────────────┬────────┬────────┬─────────┐\n│ Files │ Tests │ Assertions │ Failed │ Passed │ Runtime │\n├───────┼───────┼────────────┼────────┼────────┼─────────┤\n│ 1     │ 3871  │ 162849     │ 0      │ 162849 │ 3822    │\n└───────┴───────┴────────────┴────────┴────────┴─────────┘\n\nDone.\n",
+              "stderr": ": src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\duration\\create.js\nCircular dependency: src\\lib\\moment\\add-subtract.js -> src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\moment\\add-subtract.js\nCircular dependency: src\\lib\\moment\\get-set.js -> src\\lib\\units\\year.js -> src\\lib\\moment\\get-set.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\valid.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\day-of-week.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\check-overflow.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\create\\from-string-and-format.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-array.js -> src\\lib\\create\\local.js -> src\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\valid.js -> build\\tmp\\lib\\create\\utc.js -> build\\tmp\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\moment\\get-set.js -> build\\tmp\\lib\\units\\year.js -> build\\tmp\\lib\\moment\\get-set.js\nCircular dependency: build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-string.js -> build\\tmp\\lib\\create\\from-string-and-format.js\nCircular dependency: build\\tmp\\lib\\create\\local.js -> build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\from-string-and-array.js -> build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-array.js -> build\\tmp\\lib\\create\\local.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\duration\\constructor.js -> build\\tmp\\lib\\duration\\valid.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\moment\\add-subtract.js -> build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\moment\\add-subtract.js\n(node:26472) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32804) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\nDeprecation warning: testing deprecation\nArguments: \nError\n    at C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:175:25\n    at Object.<anonymous> (C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:193:9)\n    at runTest (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2697:35)\n    at Test.run (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2680:9)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2951:16\n    at processTaskQueue (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2271:26)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2275:13\n"
+            },
+            "guard": {
+              "passed": true,
+              "files": [
+                {
+                  "path": "src/lib/moment/constructor.js",
+                  "added": 2,
+                  "removed": 2
+                }
+              ],
+              "lines": 4,
+              "reason": ""
+            },
+            "diff": {
+              "files": [
+                {
+                  "path": "src/lib/moment/constructor.js",
+                  "added": 2,
+                  "removed": 2
+                }
+              ],
+              "added": 2,
+              "removed": 2,
+              "text": "diff --git a/src/lib/moment/constructor.js b/src/lib/moment/constructor.js\nindex b86de8b..0f553db 100644\n--- a/src/lib/moment/constructor.js\n+++ b/src/lib/moment/constructor.js\n@@ -60,9 +60,9 @@ export function copyConfig(to, from) {\n // Moment prototype object\n export function Moment(config) {\n     copyConfig(this, config);\n-    this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n+    this._d = new Date(config._d != null ? config._d.getTime() : Number.NaN);\n     if (!this.isValid()) {\n-        this._d = new Date(NaN);\n+        this._d = new Date(Number.NaN);\n     }\n     // Prevent infinite loop in case updateOffset creates new moment\n     // objects.\n"
+            }
+          },
+          "metadata": {
+            "durationMs": 15778
+          }
+        },
+        "sonar_check": {
+          "id": "tool_call_474a1edb-0c03-419f-aa4c-dfe96d52ed05",
+          "name": "sonar_check",
+          "ok": true,
+          "content": {
+            "targetGone": true,
+            "remaining": [],
+            "introduced": [],
+            "gate": {
+              "status": "OK",
+              "conditions": [
+                {
+                  "status": "OK",
+                  "metricKey": "new_coverage",
+                  "comparator": "LT",
+                  "errorThreshold": "80",
+                  "actualValue": "0.0"
+                },
+                {
+                  "status": "OK",
+                  "metricKey": "new_duplicated_lines_density",
+                  "comparator": "GT",
+                  "errorThreshold": "3",
+                  "actualValue": "0.0"
+                },
+                {
+                  "status": "OK",
+                  "metricKey": "new_violations",
+                  "comparator": "GT",
+                  "errorThreshold": "0",
+                  "actualValue": "0"
+                }
+              ],
+              "ignoredConditions": true,
+              "period": {
+                "mode": "PREVIOUS_VERSION",
+                "date": "2026-12-22T16:26:00+0000",
+                "parameter": "base-javascript-s7773-src-lib-moment-constructor.js-1"
+              },
+              "caycStatus": "compliant"
+            },
+            "newCodeIssues": [],
+            "reason": "",
+            "passed": true,
+            "baseSha": "485d9a7d709bd5f3869a7ad24630cf0746d072dc"
+          },
+          "metadata": {
+            "durationMs": 194063
+          }
+        },
+        "review": {
+          "id": "run_5ed6cb24-d03d-4523-bdd6-1297fc18308a",
+          "agentId": "gatekeeper",
+          "sessionId": "session_10c1d1c8-4499-4d07-8c6e-46f3f0ff6d6f",
+          "traceId": "trace_d1ab204c-102a-42a9-aaf3-cce051778294",
+          "content": "{\"verdict\":\"approve\",\"note\":\"The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green.\"}",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "decide": {
+          "id": "tool_call_b8861fb5-5456-4ff5-a307-9bf6672e2808",
+          "name": "decide",
+          "ok": true,
+          "content": {
+            "ready": true,
+            "branch": "nightshift/javascript-s7773-src-lib-moment-constructor.js",
+            "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\ready\\javascript-s7773-src-lib-moment-constructor.js.patch",
+            "gatekeeper": {
+              "verdict": "approve",
+              "note": "The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green."
+            }
+          },
+          "metadata": {
+            "durationMs": 1533
+          }
+        },
+        "final": {
+          "ready": true,
+          "branch": "nightshift/javascript-s7773-src-lib-moment-constructor.js",
+          "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\ready\\javascript-s7773-src-lib-moment-constructor.js.patch",
+          "gatekeeper": {
+            "verdict": "approve",
+            "note": "The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green."
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-22T16:25:05.777Z",
+          "endedAt": "2026-12-22T16:25:05.777Z",
+          "input": {
+            "risk": "None."
+          },
+          "output": {
+            "risk": "None."
+          }
+        },
+        {
+          "nodeId": "prepare_worktree",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-22T16:25:05.782Z",
+          "endedAt": "2026-12-22T16:25:06.850Z",
+          "input": {
+            "risk": "None."
+          },
+          "output": {
+            "id": "tool_call_b1705de3-efed-400f-9af9-a96fc3312925",
+            "name": "prepare_worktree",
+            "ok": true,
+            "content": {
+              "dir": "C:\\nsw\\w-d27ff68f",
+              "baseSha": "485d9a7d709bd5f3869a7ad24630cf0746d072dc",
+              "reused": false,
+              "briefContext": "Rule: javascript:S7773 — Number static methods and properties should be preferred over global equivalents\nIntent: \nFile: src/lib/moment/constructor.js\nIssues:\n- line 63: Prefer `Number.NaN` over `NaN`.\n- line 65: Prefer `Number.NaN` over `NaN`.\nCode excerpts:\n48:         for (i = 0; i < momentPropertiesLen; i++) {\n49:             prop = momentProperties[i];\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n---\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n79:     );\n80: }"
+            },
+            "metadata": {
+              "durationMs": 1067
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_b1705de3-efed-400f-9af9-a96fc3312925",
+            "name": "prepare_worktree",
+            "ok": true,
+            "content": {
+              "dir": "C:\\nsw\\w-d27ff68f",
+              "baseSha": "485d9a7d709bd5f3869a7ad24630cf0746d072dc",
+              "reused": false,
+              "briefContext": "Rule: javascript:S7773 — Number static methods and properties should be preferred over global equivalents\nIntent: \nFile: src/lib/moment/constructor.js\nIssues:\n- line 63: Prefer `Number.NaN` over `NaN`.\n- line 65: Prefer `Number.NaN` over `NaN`.\nCode excerpts:\n48:         for (i = 0; i < momentPropertiesLen; i++) {\n49:             prop = momentProperties[i];\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n---\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n79:     );\n80: }"
+            },
+            "metadata": {
+              "durationMs": 1067
+            }
+          }
+        },
+        {
+          "nodeId": "brief",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-22T16:25:06.866Z",
+          "endedAt": "2026-12-22T16:25:09.278Z",
+          "input": "Rule: javascript:S7773 — Number static methods and properties should be preferred over global equivalents\nIntent: \nFile: src/lib/moment/constructor.js\nIssues:\n- line 63: Prefer `Number.NaN` over `NaN`.\n- line 65: Prefer `Number.NaN` over `NaN`.\nCode excerpts:\n48:         for (i = 0; i < momentPropertiesLen; i++) {\n49:             prop = momentProperties[i];\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n---\n50:             val = from[prop];\n51:             if (!isUndefined(val)) {\n52:                 to[prop] = val;\n53:             }\n54:         }\n55:     }\n56: \n57:     return to;\n58: }\n59: \n60: // Moment prototype object\n61: export function Moment(config) {\n62:     copyConfig(this, config);\n63:     this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n64:     if (!this.isValid()) {\n65:         this._d = new Date(NaN);\n66:     }\n67:     // Prevent infinite loop in case updateOffset creates new moment\n68:     // objects.\n69:     if (updateInProgress === false) {\n70:         updateInProgress = true;\n71:         hooks.updateOffset(this);\n72:         updateInProgress = false;\n73:     }\n74: }\n75: \n76: export function isMoment(obj) {\n77:     return (\n78:         obj instanceof Moment || (obj != null && obj._isAMomentObject != null)\n79:     );\n80: }",
+          "output": {
+            "id": "run_d9b77abc-dadb-4792-84ba-6a84fe4afacc",
+            "agentId": "fixer",
+            "sessionId": "session_db071b8a-edd6-48b4-9dd7-5f4e5e786226",
+            "traceId": "trace_ae431a73-538e-4d38-affb-df2f037822d6",
+            "content": "src/lib/moment/constructor.js — javascript:S7773: replace global `NaN` with `Number.NaN` at the reported lines; intent: prefer `Number` static properties over global equivalents.\n\nConstraints:\n- Change only the issues required.\n- Keep behaviour identical.\n- Do not touch tests, docs, package files, or any other files.\n- Do not add dependencies.\n- Do not reformat unrelated code.\n- Stop if the fix would change behaviour.\n- Do not run the test suite or any build.\n- The crew’s Gatekeeper runs the tests after you.\n- Only edit the specified file.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_d9b77abc-dadb-4792-84ba-6a84fe4afacc",
+          "runtimeTraceId": "trace_ae431a73-538e-4d38-affb-df2f037822d6"
+        },
+        {
+          "nodeId": "tirion_fix",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-22T16:25:09.290Z",
+          "endedAt": "2026-12-22T16:25:41.791Z",
+          "input": {
+            "id": "run_d9b77abc-dadb-4792-84ba-6a84fe4afacc",
+            "agentId": "fixer",
+            "sessionId": "session_db071b8a-edd6-48b4-9dd7-5f4e5e786226",
+            "traceId": "trace_ae431a73-538e-4d38-affb-df2f037822d6",
+            "content": "src/lib/moment/constructor.js — javascript:S7773: replace global `NaN` with `Number.NaN` at the reported lines; intent: prefer `Number` static properties over global equivalents.\n\nConstraints:\n- Change only the issues required.\n- Keep behaviour identical.\n- Do not touch tests, docs, package files, or any other files.\n- Do not add dependencies.\n- Do not reformat unrelated code.\n- Stop if the fix would change behaviour.\n- Do not run the test suite or any build.\n- The crew’s Gatekeeper runs the tests after you.\n- Only edit the specified file.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_8d00cfa1-96e9-4db4-8647-366726ad0c07",
+            "name": "tirion_fix",
+            "ok": true,
+            "content": {
+              "sessionId": "sess_e59bd68ab79b492b",
+              "costUsd": 0.02,
+              "toolCalls": 4,
+              "filesTouched": [
+                "src/lib/moment/constructor.js"
+              ],
+              "durationSec": 25,
+              "outcome": "completed",
+              "answer": "Replaced both global `NaN` usages with `Number.NaN` in `src/lib/moment/constructor.js`.\n\nNo tests or build run, per instruction.",
+              "exitCode": 0,
+              "timedOut": false
+            },
+            "metadata": {
+              "durationMs": 32500
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_8d00cfa1-96e9-4db4-8647-366726ad0c07",
+            "name": "tirion_fix",
+            "ok": true,
+            "content": {
+              "sessionId": "sess_e59bd68ab79b492b",
+              "costUsd": 0.02,
+              "toolCalls": 4,
+              "filesTouched": [
+                "src/lib/moment/constructor.js"
+              ],
+              "durationSec": 25,
+              "outcome": "completed",
+              "answer": "Replaced both global `NaN` usages with `Number.NaN` in `src/lib/moment/constructor.js`.\n\nNo tests or build run, per instruction.",
+              "exitCode": 0,
+              "timedOut": false
+            },
+            "metadata": {
+              "durationMs": 32500
+            }
+          }
+        },
+        {
+          "nodeId": "commit",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-22T16:25:41.804Z",
+          "endedAt": "2026-12-22T16:25:42.445Z",
+          "input": {
+            "id": "tool_call_8d00cfa1-96e9-4db4-8647-366726ad0c07",
+            "name": "tirion_fix",
+            "ok": true,
+            "content": {
+              "sessionId": "sess_e59bd68ab79b492b",
+              "costUsd": 0.02,
+              "toolCalls": 4,
+              "filesTouched": [
+                "src/lib/moment/constructor.js"
+              ],
+              "durationSec": 25,
+              "outcome": "completed",
+              "answer": "Replaced both global `NaN` usages with `Number.NaN` in `src/lib/moment/constructor.js`.\n\nNo tests or build run, per instruction.",
+              "exitCode": 0,
+              "timedOut": false
+            },
+            "metadata": {
+              "durationMs": 32500
+            }
+          },
+          "output": {
+            "id": "tool_call_1b759e4e-4759-4812-a44a-1444f7d995bb",
+            "name": "commit",
+            "ok": true,
+            "content": {
+              "sha": "a9cdbe86076c25643d9ee51a8a7442fe4b577dcb",
+              "noChange": false
+            },
+            "metadata": {
+              "durationMs": 640
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_1b759e4e-4759-4812-a44a-1444f7d995bb",
+            "name": "commit",
+            "ok": true,
+            "content": {
+              "sha": "a9cdbe86076c25643d9ee51a8a7442fe4b577dcb",
+              "noChange": false
+            },
+            "metadata": {
+              "durationMs": 640
+            }
+          }
+        },
+        {
+          "nodeId": "verify",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-22T16:25:42.465Z",
+          "endedAt": "2026-12-22T16:25:58.244Z",
+          "input": {
+            "id": "tool_call_1b759e4e-4759-4812-a44a-1444f7d995bb",
+            "name": "commit",
+            "ok": true,
+            "content": {
+              "sha": "a9cdbe86076c25643d9ee51a8a7442fe4b577dcb",
+              "noChange": false
+            },
+            "metadata": {
+              "durationMs": 640
+            }
+          },
+          "output": {
+            "id": "tool_call_57f41cc3-96b4-494d-902f-7bdee2d901f0",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "tests": {
+                "passed": true,
+                "timedOut": false,
+                "stdout": "Running \"transpile\" task\n\nRunning \"clean:build\" (clean) task\n>> 0 paths cleaned.\n\nRunning \"transpile-raw\" task\n>> build/umd/moment.js\n>> build/esm/moment.js\n>> build/umd/locale/*.js\n>> build/umd/test/moment/*.js\n>> build/umd/test/locale/*.js\n>> build/umd/min/locales.js\n>> build/umd/min/moment-with-locales.js\n\nRunning \"concat:tests\" (concat) task\n\nRunning \"qtest\" task\n\nGlobal summary:\n┌───────┬───────┬────────────┬────────┬────────┬─────────┐\n│ Files │ Tests │ Assertions │ Failed │ Passed │ Runtime │\n├───────┼───────┼────────────┼────────┼────────┼─────────┤\n│ 1     │ 3871  │ 162849     │ 0      │ 162849 │ 3822    │\n└───────┴───────┴────────────┴────────┴────────┴─────────┘\n\nDone.\n",
+                "stderr": ": src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\duration\\create.js\nCircular dependency: src\\lib\\moment\\add-subtract.js -> src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\moment\\add-subtract.js\nCircular dependency: src\\lib\\moment\\get-set.js -> src\\lib\\units\\year.js -> src\\lib\\moment\\get-set.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\valid.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\day-of-week.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\check-overflow.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\create\\from-string-and-format.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-array.js -> src\\lib\\create\\local.js -> src\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\valid.js -> build\\tmp\\lib\\create\\utc.js -> build\\tmp\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\moment\\get-set.js -> build\\tmp\\lib\\units\\year.js -> build\\tmp\\lib\\moment\\get-set.js\nCircular dependency: build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-string.js -> build\\tmp\\lib\\create\\from-string-and-format.js\nCircular dependency: build\\tmp\\lib\\create\\local.js -> build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\from-string-and-array.js -> build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-array.js -> build\\tmp\\lib\\create\\local.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\duration\\constructor.js -> build\\tmp\\lib\\duration\\valid.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\moment\\add-subtract.js -> build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\moment\\add-subtract.js\n(node:26472) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32804) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\nDeprecation warning: testing deprecation\nArguments: \nError\n    at C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:175:25\n    at Object.<anonymous> (C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:193:9)\n    at runTest (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2697:35)\n    at Test.run (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2680:9)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2951:16\n    at processTaskQueue (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2271:26)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2275:13\n"
+              },
+              "guard": {
+                "passed": true,
+                "files": [
+                  {
+                    "path": "src/lib/moment/constructor.js",
+                    "added": 2,
+                    "removed": 2
+                  }
+                ],
+                "lines": 4,
+                "reason": ""
+              },
+              "diff": {
+                "files": [
+                  {
+                    "path": "src/lib/moment/constructor.js",
+                    "added": 2,
+                    "removed": 2
+                  }
+                ],
+                "added": 2,
+                "removed": 2,
+                "text": "diff --git a/src/lib/moment/constructor.js b/src/lib/moment/constructor.js\nindex b86de8b..0f553db 100644\n--- a/src/lib/moment/constructor.js\n+++ b/src/lib/moment/constructor.js\n@@ -60,9 +60,9 @@ export function copyConfig(to, from) {\n // Moment prototype object\n export function Moment(config) {\n     copyConfig(this, config);\n-    this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n+    this._d = new Date(config._d != null ? config._d.getTime() : Number.NaN);\n     if (!this.isValid()) {\n-        this._d = new Date(NaN);\n+        this._d = new Date(Number.NaN);\n     }\n     // Prevent infinite loop in case updateOffset creates new moment\n     // objects.\n"
+              }
+            },
+            "metadata": {
+              "durationMs": 15778
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_57f41cc3-96b4-494d-902f-7bdee2d901f0",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "tests": {
+                "passed": true,
+                "timedOut": false,
+                "stdout": "Running \"transpile\" task\n\nRunning \"clean:build\" (clean) task\n>> 0 paths cleaned.\n\nRunning \"transpile-raw\" task\n>> build/umd/moment.js\n>> build/esm/moment.js\n>> build/umd/locale/*.js\n>> build/umd/test/moment/*.js\n>> build/umd/test/locale/*.js\n>> build/umd/min/locales.js\n>> build/umd/min/moment-with-locales.js\n\nRunning \"concat:tests\" (concat) task\n\nRunning \"qtest\" task\n\nGlobal summary:\n┌───────┬───────┬────────────┬────────┬────────┬─────────┐\n│ Files │ Tests │ Assertions │ Failed │ Passed │ Runtime │\n├───────┼───────┼────────────┼────────┼────────┼─────────┤\n│ 1     │ 3871  │ 162849     │ 0      │ 162849 │ 3822    │\n└───────┴───────┴────────────┴────────┴────────┴─────────┘\n\nDone.\n",
+                "stderr": ": src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\duration\\create.js\nCircular dependency: src\\lib\\moment\\add-subtract.js -> src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\moment\\add-subtract.js\nCircular dependency: src\\lib\\moment\\get-set.js -> src\\lib\\units\\year.js -> src\\lib\\moment\\get-set.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\valid.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\day-of-week.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\check-overflow.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\create\\from-string-and-format.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-array.js -> src\\lib\\create\\local.js -> src\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\valid.js -> build\\tmp\\lib\\create\\utc.js -> build\\tmp\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\moment\\get-set.js -> build\\tmp\\lib\\units\\year.js -> build\\tmp\\lib\\moment\\get-set.js\nCircular dependency: build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-string.js -> build\\tmp\\lib\\create\\from-string-and-format.js\nCircular dependency: build\\tmp\\lib\\create\\local.js -> build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\from-string-and-array.js -> build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-array.js -> build\\tmp\\lib\\create\\local.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\duration\\constructor.js -> build\\tmp\\lib\\duration\\valid.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\moment\\add-subtract.js -> build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\moment\\add-subtract.js\n(node:26472) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32804) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\nDeprecation warning: testing deprecation\nArguments: \nError\n    at C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:175:25\n    at Object.<anonymous> (C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:193:9)\n    at runTest (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2697:35)\n    at Test.run (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2680:9)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2951:16\n    at processTaskQueue (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2271:26)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2275:13\n"
+              },
+              "guard": {
+                "passed": true,
+                "files": [
+                  {
+                    "path": "src/lib/moment/constructor.js",
+                    "added": 2,
+                    "removed": 2
+                  }
+                ],
+                "lines": 4,
+                "reason": ""
+              },
+              "diff": {
+                "files": [
+                  {
+                    "path": "src/lib/moment/constructor.js",
+                    "added": 2,
+                    "removed": 2
+                  }
+                ],
+                "added": 2,
+                "removed": 2,
+                "text": "diff --git a/src/lib/moment/constructor.js b/src/lib/moment/constructor.js\nindex b86de8b..0f553db 100644\n--- a/src/lib/moment/constructor.js\n+++ b/src/lib/moment/constructor.js\n@@ -60,9 +60,9 @@ export function copyConfig(to, from) {\n // Moment prototype object\n export function Moment(config) {\n     copyConfig(this, config);\n-    this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n+    this._d = new Date(config._d != null ? config._d.getTime() : Number.NaN);\n     if (!this.isValid()) {\n-        this._d = new Date(NaN);\n+        this._d = new Date(Number.NaN);\n     }\n     // Prevent infinite loop in case updateOffset creates new moment\n     // objects.\n"
+              }
+            },
+            "metadata": {
+              "durationMs": 15778
+            }
+          }
+        },
+        {
+          "nodeId": "sonar_check",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-22T16:25:58.251Z",
+          "endedAt": "2026-12-22T16:29:12.317Z",
+          "input": {
+            "id": "tool_call_57f41cc3-96b4-494d-902f-7bdee2d901f0",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "tests": {
+                "passed": true,
+                "timedOut": false,
+                "stdout": "Running \"transpile\" task\n\nRunning \"clean:build\" (clean) task\n>> 0 paths cleaned.\n\nRunning \"transpile-raw\" task\n>> build/umd/moment.js\n>> build/esm/moment.js\n>> build/umd/locale/*.js\n>> build/umd/test/moment/*.js\n>> build/umd/test/locale/*.js\n>> build/umd/min/locales.js\n>> build/umd/min/moment-with-locales.js\n\nRunning \"concat:tests\" (concat) task\n\nRunning \"qtest\" task\n\nGlobal summary:\n┌───────┬───────┬────────────┬────────┬────────┬─────────┐\n│ Files │ Tests │ Assertions │ Failed │ Passed │ Runtime │\n├───────┼───────┼────────────┼────────┼────────┼─────────┤\n│ 1     │ 3871  │ 162849     │ 0      │ 162849 │ 3822    │\n└───────┴───────┴────────────┴────────┴────────┴─────────┘\n\nDone.\n",
+                "stderr": ": src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\duration\\create.js\nCircular dependency: src\\lib\\moment\\add-subtract.js -> src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\moment\\add-subtract.js\nCircular dependency: src\\lib\\moment\\get-set.js -> src\\lib\\units\\year.js -> src\\lib\\moment\\get-set.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\valid.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\day-of-week.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\check-overflow.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\create\\from-string-and-format.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-array.js -> src\\lib\\create\\local.js -> src\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\valid.js -> build\\tmp\\lib\\create\\utc.js -> build\\tmp\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\moment\\get-set.js -> build\\tmp\\lib\\units\\year.js -> build\\tmp\\lib\\moment\\get-set.js\nCircular dependency: build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-string.js -> build\\tmp\\lib\\create\\from-string-and-format.js\nCircular dependency: build\\tmp\\lib\\create\\local.js -> build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\from-string-and-array.js -> build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-array.js -> build\\tmp\\lib\\create\\local.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\duration\\constructor.js -> build\\tmp\\lib\\duration\\valid.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\moment\\add-subtract.js -> build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\moment\\add-subtract.js\n(node:26472) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32804) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\nDeprecation warning: testing deprecation\nArguments: \nError\n    at C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:175:25\n    at Object.<anonymous> (C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:193:9)\n    at runTest (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2697:35)\n    at Test.run (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2680:9)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2951:16\n    at processTaskQueue (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2271:26)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2275:13\n"
+              },
+              "guard": {
+                "passed": true,
+                "files": [
+                  {
+                    "path": "src/lib/moment/constructor.js",
+                    "added": 2,
+                    "removed": 2
+                  }
+                ],
+                "lines": 4,
+                "reason": ""
+              },
+              "diff": {
+                "files": [
+                  {
+                    "path": "src/lib/moment/constructor.js",
+                    "added": 2,
+                    "removed": 2
+                  }
+                ],
+                "added": 2,
+                "removed": 2,
+                "text": "diff --git a/src/lib/moment/constructor.js b/src/lib/moment/constructor.js\nindex b86de8b..0f553db 100644\n--- a/src/lib/moment/constructor.js\n+++ b/src/lib/moment/constructor.js\n@@ -60,9 +60,9 @@ export function copyConfig(to, from) {\n // Moment prototype object\n export function Moment(config) {\n     copyConfig(this, config);\n-    this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n+    this._d = new Date(config._d != null ? config._d.getTime() : Number.NaN);\n     if (!this.isValid()) {\n-        this._d = new Date(NaN);\n+        this._d = new Date(Number.NaN);\n     }\n     // Prevent infinite loop in case updateOffset creates new moment\n     // objects.\n"
+              }
+            },
+            "metadata": {
+              "durationMs": 15778
+            }
+          },
+          "output": {
+            "id": "tool_call_474a1edb-0c03-419f-aa4c-dfe96d52ed05",
+            "name": "sonar_check",
+            "ok": true,
+            "content": {
+              "targetGone": true,
+              "remaining": [],
+              "introduced": [],
+              "gate": {
+                "status": "OK",
+                "conditions": [
+                  {
+                    "status": "OK",
+                    "metricKey": "new_coverage",
+                    "comparator": "LT",
+                    "errorThreshold": "80",
+                    "actualValue": "0.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_duplicated_lines_density",
+                    "comparator": "GT",
+                    "errorThreshold": "3",
+                    "actualValue": "0.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_violations",
+                    "comparator": "GT",
+                    "errorThreshold": "0",
+                    "actualValue": "0"
+                  }
+                ],
+                "ignoredConditions": true,
+                "period": {
+                  "mode": "PREVIOUS_VERSION",
+                  "date": "2026-12-22T16:26:00+0000",
+                  "parameter": "base-javascript-s7773-src-lib-moment-constructor.js-1"
+                },
+                "caycStatus": "compliant"
+              },
+              "newCodeIssues": [],
+              "reason": "",
+              "passed": true,
+              "baseSha": "485d9a7d709bd5f3869a7ad24630cf0746d072dc"
+            },
+            "metadata": {
+              "durationMs": 194063
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_474a1edb-0c03-419f-aa4c-dfe96d52ed05",
+            "name": "sonar_check",
+            "ok": true,
+            "content": {
+              "targetGone": true,
+              "remaining": [],
+              "introduced": [],
+              "gate": {
+                "status": "OK",
+                "conditions": [
+                  {
+                    "status": "OK",
+                    "metricKey": "new_coverage",
+                    "comparator": "LT",
+                    "errorThreshold": "80",
+                    "actualValue": "0.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_duplicated_lines_density",
+                    "comparator": "GT",
+                    "errorThreshold": "3",
+                    "actualValue": "0.0"
+                  },
+                  {
+                    "status": "OK",
+                    "metricKey": "new_violations",
+                    "comparator": "GT",
+                    "errorThreshold": "0",
+                    "actualValue": "0"
+                  }
+                ],
+                "ignoredConditions": true,
+                "period": {
+                  "mode": "PREVIOUS_VERSION",
+                  "date": "2026-12-22T16:26:00+0000",
+                  "parameter": "base-javascript-s7773-src-lib-moment-constructor.js-1"
+                },
+                "caycStatus": "compliant"
+              },
+              "newCodeIssues": [],
+              "reason": "",
+              "passed": true,
+              "baseSha": "485d9a7d709bd5f3869a7ad24630cf0746d072dc"
+            },
+            "metadata": {
+              "durationMs": 194063
+            }
+          }
+        },
+        {
+          "nodeId": "review",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 7,
+          "startedAt": "2026-12-22T16:29:12.346Z",
+          "endedAt": "2026-12-22T16:29:14.548Z",
+          "input": "## Brief\nsrc/lib/moment/constructor.js — javascript:S7773: replace global `NaN` with `Number.NaN` at the reported lines; intent: prefer `Number` static properties over global equivalents.\n\nConstraints:\n- Change only the issues required.\n- Keep behaviour identical.\n- Do not touch tests, docs, package files, or any other files.\n- Do not add dependencies.\n- Do not reformat unrelated code.\n- Stop if the fix would change behaviour.\n- Do not run the test suite or any build.\n- The crew’s Gatekeeper runs the tests after you.\n- Only edit the specified file.\n\n## Risk\nNone.\n\n## Diff\ndiff --git a/src/lib/moment/constructor.js b/src/lib/moment/constructor.js\nindex b86de8b..0f553db 100644\n--- a/src/lib/moment/constructor.js\n+++ b/src/lib/moment/constructor.js\n@@ -60,9 +60,9 @@ export function copyConfig(to, from) {\n // Moment prototype object\n export function Moment(config) {\n     copyConfig(this, config);\n-    this._d = new Date(config._d != null ? config._d.getTime() : NaN);\n+    this._d = new Date(config._d != null ? config._d.getTime() : Number.NaN);\n     if (!this.isValid()) {\n-        this._d = new Date(NaN);\n+        this._d = new Date(Number.NaN);\n     }\n     // Prevent infinite loop in case updateOffset creates new moment\n     // objects.\n\n\n## Tests\nPassed: true\nOutput tail: Running \"transpile\" task\n\nRunning \"clean:build\" (clean) task\n>> 0 paths cleaned.\n\nRunning \"transpile-raw\" task\n>> build/umd/moment.js\n>> build/esm/moment.js\n>> build/umd/locale/*.js\n>> build/umd/test/moment/*.js\n>> build/umd/test/locale/*.js\n>> build/umd/min/locales.js\n>> build/umd/min/moment-with-locales.js\n\nRunning \"concat:tests\" (concat) task\n\nRunning \"qtest\" task\n\nGlobal summary:\n┌───────┬───────┬────────────┬────────┬────────┬─────────┐\n│ Files │ Tests │ Assertions │ Failed │ Passed │ Runtime │\n├───────┼───────┼────────────┼────────┼────────┼─────────┤\n│ 1     │ 3871  │ 162849     │ 0      │ 162849 │ 3822    │\n└───────┴───────┴────────────┴────────┴────────┴─────────┘\n\nDone.\n\n: src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\duration\\create.js\nCircular dependency: src\\lib\\moment\\add-subtract.js -> src\\lib\\duration\\create.js -> src\\lib\\units\\offset.js -> src\\lib\\moment\\add-subtract.js\nCircular dependency: src\\lib\\moment\\get-set.js -> src\\lib\\units\\year.js -> src\\lib\\moment\\get-set.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\valid.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\locale\\locales.js -> src\\lib\\locale\\base-config.js -> src\\lib\\units\\day-of-week.js -> src\\lib\\create\\utc.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\check-overflow.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\create\\from-string-and-format.js\nCircular dependency: src\\lib\\units\\month.js -> src\\lib\\create\\utc.js -> src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-string.js -> src\\lib\\units\\month.js\nCircular dependency: src\\lib\\create\\from-anything.js -> src\\lib\\create\\from-string-and-array.js -> src\\lib\\create\\from-string-and-format.js -> src\\lib\\create\\from-array.js -> src\\lib\\create\\local.js -> src\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\valid.js -> build\\tmp\\lib\\create\\utc.js -> build\\tmp\\lib\\create\\from-anything.js\nCircular dependency: build\\tmp\\lib\\moment\\get-set.js -> build\\tmp\\lib\\units\\year.js -> build\\tmp\\lib\\moment\\get-set.js\nCircular dependency: build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-string.js -> build\\tmp\\lib\\create\\from-string-and-format.js\nCircular dependency: build\\tmp\\lib\\create\\local.js -> build\\tmp\\lib\\create\\from-anything.js -> build\\tmp\\lib\\create\\from-string-and-array.js -> build\\tmp\\lib\\create\\from-string-and-format.js -> build\\tmp\\lib\\create\\from-array.js -> build\\tmp\\lib\\create\\local.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\duration\\constructor.js -> build\\tmp\\lib\\duration\\valid.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\duration\\create.js\nCircular dependency: build\\tmp\\lib\\moment\\add-subtract.js -> build\\tmp\\lib\\duration\\create.js -> build\\tmp\\lib\\units\\offset.js -> build\\tmp\\lib\\moment\\add-subtract.js\n(node:26472) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\n(node:32804) Warning: Accessing non-existent property 'VERSION' of module exports inside circular dependency\n(Use `node --trace-warnings ...` to show where the warning was created)\nDeprecation warning: testing deprecation\nArguments: \nError\n    at C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:175:25\n    at Object.<anonymous> (C:\\nsw\\w-d27ff68f\\build\\umd\\test\\moment\\deprecate.js:193:9)\n    at runTest (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2697:35)\n    at Test.run (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2680:9)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2951:16\n    at processTaskQueue (~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2271:26)\n    at ~\\.t3\\projects\\wemakewebdev-hack\\workspace\\target\\node_modules\\qunit\\qunit\\qunit.js:2275:13\n\n\n## Diff guard\n{\"passed\":true,\"files\":[{\"path\":\"src/lib/moment/constructor.js\",\"added\":2,\"removed\":2}],\"lines\":4,\"reason\":\"\"}\n\n## SonarQube\nTarget gone: true\nIntroduced issues: \nGate status: OK\nGate result: \nNew-code issues: ",
+          "output": {
+            "id": "run_5ed6cb24-d03d-4523-bdd6-1297fc18308a",
+            "agentId": "gatekeeper",
+            "sessionId": "session_10c1d1c8-4499-4d07-8c6e-46f3f0ff6d6f",
+            "traceId": "trace_d1ab204c-102a-42a9-aaf3-cce051778294",
+            "content": "{\"verdict\":\"approve\",\"note\":\"The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green.\"}",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_5ed6cb24-d03d-4523-bdd6-1297fc18308a",
+          "runtimeTraceId": "trace_d1ab204c-102a-42a9-aaf3-cce051778294"
+        },
+        {
+          "nodeId": "decide",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 8,
+          "startedAt": "2026-12-22T16:29:14.562Z",
+          "endedAt": "2026-12-22T16:29:16.096Z",
+          "input": {
+            "id": "run_5ed6cb24-d03d-4523-bdd6-1297fc18308a",
+            "agentId": "gatekeeper",
+            "sessionId": "session_10c1d1c8-4499-4d07-8c6e-46f3f0ff6d6f",
+            "traceId": "trace_d1ab204c-102a-42a9-aaf3-cce051778294",
+            "content": "{\"verdict\":\"approve\",\"note\":\"The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green.\"}",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_b8861fb5-5456-4ff5-a307-9bf6672e2808",
+            "name": "decide",
+            "ok": true,
+            "content": {
+              "ready": true,
+              "branch": "nightshift/javascript-s7773-src-lib-moment-constructor.js",
+              "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\ready\\javascript-s7773-src-lib-moment-constructor.js.patch",
+              "gatekeeper": {
+                "verdict": "approve",
+                "note": "The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green."
+              }
+            },
+            "metadata": {
+              "durationMs": 1533
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_b8861fb5-5456-4ff5-a307-9bf6672e2808",
+            "name": "decide",
+            "ok": true,
+            "content": {
+              "ready": true,
+              "branch": "nightshift/javascript-s7773-src-lib-moment-constructor.js",
+              "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\ready\\javascript-s7773-src-lib-moment-constructor.js.patch",
+              "gatekeeper": {
+                "verdict": "approve",
+                "note": "The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green."
+              }
+            },
+            "metadata": {
+              "durationMs": 1533
+            }
+          }
+        },
+        {
+          "nodeId": "final",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 9,
+          "startedAt": "2026-12-22T16:29:16.106Z",
+          "endedAt": "2026-12-22T16:29:16.106Z",
+          "input": {
+            "ready": true,
+            "branch": "nightshift/javascript-s7773-src-lib-moment-constructor.js",
+            "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\ready\\javascript-s7773-src-lib-moment-constructor.js.patch",
+            "gatekeeper": {
+              "verdict": "approve",
+              "note": "The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green."
+            }
+          },
+          "output": {
+            "ready": true,
+            "branch": "nightshift/javascript-s7773-src-lib-moment-constructor.js",
+            "patch": "~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\ready\\javascript-s7773-src-lib-moment-constructor.js.patch",
+            "gatekeeper": {
+              "verdict": "approve",
+              "note": "The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green."
+            }
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "ed7019a3d8b317956f45b1e348c31ba404a8503f370b88f2002cb865b212b5a6"
+  }
+}

@@ -1,0 +1,27 @@
+From f820813160d8cda1282cf7acd0dbb6f1d3b0878f Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:48:06 +0530
+Subject: [PATCH] nightshift: fix javascript:S7767
+
+Nightshift-Issue: javascript-s7767-src-locale-sv.js
+Tirion-Session: sess_19c48232e7371bcd
+---
+ src/locale/sv.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/locale/sv.js b/src/locale/sv.js
+index 4a37cdb..6fa0929 100644
+--- a/src/locale/sv.js
++++ b/src/locale/sv.js
+@@ -50,7 +50,7 @@ export default moment.defineLocale('sv', {
+     ordinal: function (number) {
+         var b = number % 10,
+             output =
+-                ~~((number % 100) / 10) === 1
++                Math.trunc((number % 100) / 10) === 1
+                     ? ':e'
+                     : b === 1
+                       ? ':a'
+-- 
+2.51.1.windows.1
+

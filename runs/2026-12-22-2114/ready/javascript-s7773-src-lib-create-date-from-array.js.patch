@@ -1,0 +1,36 @@
+From 93465f55afcde7420d6b662bd63c344636a7c7c6 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:53:05 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-create-date-from-array.js
+Tirion-Session: sess_06ba33049d4c94ef
+---
+ src/lib/create/date-from-array.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/lib/create/date-from-array.js b/src/lib/create/date-from-array.js
+index 3d3498d..73dc76e 100644
+--- a/src/lib/create/date-from-array.js
++++ b/src/lib/create/date-from-array.js
+@@ -6,7 +6,7 @@ export function createDate(y, m, d, h, M, s, ms) {
+     if (y < 100 && y >= 0) {
+         // preserve leap years using a full 400 year cycle, then reset
+         date = new Date(y + 400, m, d, h, M, s, ms);
+-        if (isFinite(date.getFullYear())) {
++        if (Number.isFinite(date.getFullYear())) {
+             date.setFullYear(y);
+         }
+     } else {
+@@ -24,7 +24,7 @@ export function createUTCDate(y) {
+         // preserve leap years using a full 400 year cycle, then reset
+         args[0] = y + 400;
+         date = new Date(Date.UTC.apply(null, args));
+-        if (isFinite(date.getUTCFullYear())) {
++        if (Number.isFinite(date.getUTCFullYear())) {
+             date.setUTCFullYear(y);
+         }
+     } else {
+-- 
+2.51.1.windows.1
+

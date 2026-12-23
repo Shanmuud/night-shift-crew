@@ -1,0 +1,41 @@
+Brief:
+File: src/sonar.mjs; Rule: javascript:S8786
+
+src/sonar.mjs — javascript:S8786: Regular expressions should not cause non-linear backtracking
+
+Issue line 50: `effort.matchAll(/(\d+)\s*(h|min)/gi)` — intent: simplify the regex to avoid super-linear backtracking while preserving the same matched minutes parsing.
+
+Issue line 60: `.replace(/^-+|-+$/g, "")` — intent: simplify the regex to avoid super-linear backtracking while preserving the same slug-trimming behavior.
+
+Constraints:
+- Change only the issues required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew's Gatekeeper runs the tests after you.
+- Only edit the file.
+
+This is behaviour-sensitive: keep behaviour identical for every input you can see.
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsws\w-1accaccd --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs-self\\2026-12-22-2124\\briefs\\javascript-s8786-src-sonar.mjs.md" --access workspace
+
+stdout:
+Updated `src/sonar.mjs` only:
+
+- Made duration-unit regex matching non-capturing and derived unit from the full match.
+- Split slug edge-trimming into two linear replacements.
+
+Tests/build not run per instruction.
+
+
+stderr:
+tirion: session sess_4a49e6dba16d489b
+tool: read_slice, src/sonar.mjs
+tool: apply_patch, src/sonar.mjs
+tirion: completed in 45s, 2 tool calls, 1 file, gpt-5.6-terra, 37,108 input and 1,887 output tokens, $0.04, session sess_4a49e6dba16d489b
+

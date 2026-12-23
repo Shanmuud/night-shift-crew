@@ -1,0 +1,48 @@
+From 62aaa740b84ff62b229657c20f55a68e0e4dd20d Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:13:14 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-utils-keys.js
+Tirion-Session: sess_c2bdfebdd5717c01
+---
+ src/lib/utils/keys.js | 24 +++++++++---------------
+ 1 file changed, 9 insertions(+), 15 deletions(-)
+
+diff --git a/src/lib/utils/keys.js b/src/lib/utils/keys.js
+index 1996e64..4dbc226 100644
+--- a/src/lib/utils/keys.js
++++ b/src/lib/utils/keys.js
+@@ -1,20 +1,14 @@
+ import hasOwnProp from './has-own-prop';
+ 
+-var keys;
+-
+-if (Object.keys) {
+-    keys = Object.keys;
+-} else {
+-    keys = function (obj) {
+-        var i,
+-            res = [];
+-        for (i in obj) {
+-            if (hasOwnProp(obj, i)) {
+-                res.push(i);
+-            }
++const keys = Object.keys ? Object.keys : function (obj) {
++    var i,
++        res = [];
++    for (i in obj) {
++        if (hasOwnProp(obj, i)) {
++            res.push(i);
+         }
+-        return res;
+-    };
+-}
++    }
++    return res;
++};
+ 
+ export { keys as default };
+-- 
+2.51.1.windows.1
+

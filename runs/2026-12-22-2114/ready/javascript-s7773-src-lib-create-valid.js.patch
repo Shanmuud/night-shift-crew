@@ -1,0 +1,36 @@
+From f254a1d40b761b762413ead24469db64f26b7f56 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:58:04 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-create-valid.js
+Tirion-Session: sess_a69764c0827beb64
+---
+ src/lib/create/valid.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/lib/create/valid.js b/src/lib/create/valid.js
+index e4813c6..3ecc48f 100644
+--- a/src/lib/create/valid.js
++++ b/src/lib/create/valid.js
+@@ -6,7 +6,7 @@ import some from '../utils/some';
+ export function isValid(m) {
+     var flags = null,
+         parsedParts = false,
+-        isNowValid = m._d && !isNaN(m._d.getTime());
++        isNowValid = m._d && !Number.isNaN(m._d.getTime());
+     if (isNowValid) {
+         flags = getParsingFlags(m);
+         parsedParts = some.call(flags.parsedDateParts, function (i) {
+@@ -40,7 +40,7 @@ export function isValid(m) {
+ }
+ 
+ export function createInvalid(flags) {
+-    var m = createUTC(NaN);
++    var m = createUTC(Number.NaN);
+     if (flags != null) {
+         extend(getParsingFlags(m), flags);
+     } else {
+-- 
+2.51.1.windows.1
+

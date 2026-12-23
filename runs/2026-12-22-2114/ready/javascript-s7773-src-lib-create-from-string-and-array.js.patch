@@ -1,0 +1,27 @@
+From 6b7255631f06d329ce6c34e708c6e3f9d139de8a Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:49:24 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-create-from-string-and-array.js
+Tirion-Session: sess_0d2e05204c0cf61a
+---
+ src/lib/create/from-string-and-array.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/create/from-string-and-array.js b/src/lib/create/from-string-and-array.js
+index 4e64167..5138d17 100644
+--- a/src/lib/create/from-string-and-array.js
++++ b/src/lib/create/from-string-and-array.js
+@@ -17,7 +17,7 @@ export function configFromStringAndArray(config) {
+ 
+     if (configfLen === 0) {
+         getParsingFlags(config).invalidFormat = true;
+-        config._d = new Date(NaN);
++        config._d = new Date(Number.NaN);
+         return;
+     }
+ 
+-- 
+2.51.1.windows.1
+

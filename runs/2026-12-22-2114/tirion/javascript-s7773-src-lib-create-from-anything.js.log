@@ -1,0 +1,36 @@
+Brief:
+File: src/lib/create/from-anything.js; Rule: javascript:S7773
+
+src/lib/create/from-anything.js — Rule javascript:S7773: prefer `Number.parseInt` over global `parseInt` (intent: use the `Number` static method instead of the global equivalent)
+
+Constraints:
+- Change only the issue required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew's Gatekeeper runs the tests after you.
+- Only edit the file.
+
+Implement:
+- In `src/lib/create/from-anything.js`, line 75, replace `parseInt(obj, 10)` with `Number.parseInt(obj, 10)`.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-2591d0b7 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7773-src-lib-create-from-anything.js.md" --access workspace
+
+stdout:
+Updated `src/lib/create/from-anything.js` to use `Number.parseInt(obj, 10)`. No tests or build run, per instruction.
+
+
+stderr:
+tirion: session sess_c2af4d1042aad504
+tool: read_slice, src/lib/create/from-anything.js
+tool: apply_patch, src/lib/create/from-anything.js
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: completed in 25s, 2 tool calls, 1 file, gpt-5.6-terra, 32,759 input and 257 output tokens, $0.01, session sess_c2af4d1042aad504
+

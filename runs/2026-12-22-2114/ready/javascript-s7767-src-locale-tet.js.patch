@@ -1,0 +1,27 @@
+From 3cb6f7f40dab31aaea2b43e365f2d9cca38ce874 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:53:08 +0530
+Subject: [PATCH] nightshift: fix javascript:S7767
+
+Nightshift-Issue: javascript-s7767-src-locale-tet.js
+Tirion-Session: sess_05bd96fee259a3b5
+---
+ src/locale/tet.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/locale/tet.js b/src/locale/tet.js
+index 5f7d95c..9ef520f 100644
+--- a/src/locale/tet.js
++++ b/src/locale/tet.js
+@@ -50,7 +50,7 @@ export default moment.defineLocale('tet', {
+     ordinal: function (number) {
+         var b = number % 10,
+             output =
+-                ~~((number % 100) / 10) === 1
++                Math.trunc((number % 100) / 10) === 1
+                     ? 'th'
+                     : b === 1
+                       ? 'st'
+-- 
+2.51.1.windows.1
+

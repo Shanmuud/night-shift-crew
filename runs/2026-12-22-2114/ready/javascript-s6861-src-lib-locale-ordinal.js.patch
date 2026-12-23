@@ -1,0 +1,24 @@
+From 48778f4e2e7db003d834f73bb4eaab45f183edc0 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 21:29:53 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-locale-ordinal.js
+Tirion-Session: sess_b429a1658b1ab758
+---
+ src/lib/locale/ordinal.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/locale/ordinal.js b/src/lib/locale/ordinal.js
+index db44f33..96929bd 100644
+--- a/src/lib/locale/ordinal.js
++++ b/src/lib/locale/ordinal.js
+@@ -1,4 +1,4 @@
+-var defaultOrdinal = '%d',
++const defaultOrdinal = '%d',
+     defaultDayOfMonthOrdinalParse = /\d{1,2}/;
+ 
+ export { defaultOrdinal, defaultDayOfMonthOrdinalParse };
+-- 
+2.51.1.windows.1
+

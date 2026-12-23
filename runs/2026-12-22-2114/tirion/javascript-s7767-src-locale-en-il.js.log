@@ -1,0 +1,41 @@
+Brief:
+File: src/locale/en-il.js; Rule: javascript:S7767
+
+src/locale/en-il.js — javascript:S7767: replace `~~` truncation with `Math.trunc` while keeping behavior identical.
+
+Constraints:
+- Change only the issue required.
+- Keep behavior identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behavior.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit the specified file.
+
+Issue:
+- line 53: `Use Math.trunc instead of ~~` — rule intent: avoid bitwise operators for numeric truncation.
+
+Implementation brief:
+- In `src/locale/en-il.js`, update the `ordinal` function so the truncation of `(number % 100) / 10` uses `Math.trunc(...)` instead of `~~(...)`.
+- Preserve the existing conditional logic, indentation style, and returned string values exactly.
+
+This is behaviour-sensitive: keep behaviour identical for every input you can see.
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-0d694aa9 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7767-src-locale-en-il.js.md" --access workspace
+
+stdout:
+Updated `src/locale/en-il.js` line 53 to use `Math.trunc(...)` instead of `~~(...)`.
+
+No tests or builds run, per instruction.
+
+
+stderr:
+tirion: session sess_2f15fc7567c23447
+tool: read_slice, src/locale/en-il.js
+tool: apply_patch, src/locale/en-il.js
+tirion: completed in 16s, 2 tool calls, 1 file, gpt-5.6-terra, 33,386 input and 577 output tokens, $0.02, session sess_2f15fc7567c23447
+

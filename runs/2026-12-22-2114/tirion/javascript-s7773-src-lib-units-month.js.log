@@ -1,0 +1,41 @@
+Brief:
+File: src/lib/units/month.js; Rule: javascript:S7773
+
+src/lib/units/month.js — javascript:S7773: prefer Number static methods/properties over global equivalents
+
+Constraints:
+- Change only the issues required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew's Gatekeeper runs the tests after you.
+- Only edit the file.
+
+Issues to fix in this file:
+- line 25: Prefer `Number.isNaN` over `isNaN`.
+- line 25: Prefer `Number.isNaN` over `isNaN`.
+- line 26: Prefer `Number.NaN` over `NaN`.
+
+Implementation brief:
+- In `daysInMonth(year, month)`, replace the two `isNaN(...)` checks with `Number.isNaN(...)`.
+- Replace `return NaN;` with `return Number.NaN;`.
+- Keep the rest of the function unchanged.
+
+This is behaviour-sensitive: keep behaviour identical for every input you can see.
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-fa99ab92 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7773-src-lib-units-month.js.md" --access workspace
+
+stdout:
+Stopped without editing: `Number.isNaN` does not preserve `isNaN` behavior for coercible non-number inputs (for example, `"1"`). The requested replacement would change `daysInMonth` behavior, conflicting with the behavior-identical constraint.
+
+
+stderr:
+tirion: session sess_b4c3ee57dd480dbf
+tool: read_slice, src/lib/units/month.js
+tirion: completed in 10s, 1 tool call, 1 file, gpt-5.6-terra, 22,667 input and 263 output tokens, $0.01, session sess_b4c3ee57dd480dbf
+

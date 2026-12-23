@@ -1,0 +1,481 @@
+{
+  "workflowRunId": "workflow_run_dc7e8884-2474-4eb9-981b-e1642fe6fb4f",
+  "checkpoint": {
+    "id": "workflow_checkpoint_eae2a5da-ff94-4885-a84a-7cbeea6d0476",
+    "phase": "failed",
+    "superstep": 6,
+    "createdAt": "2026-12-22T15:58:49.357Z",
+    "completedNodeIds": [
+      "input",
+      "prepare_worktree",
+      "brief",
+      "tirion_fix",
+      "commit",
+      "verify"
+    ],
+    "scheduledNodeIds": [
+      "input",
+      "prepare_worktree",
+      "brief",
+      "tirion_fix",
+      "commit",
+      "verify",
+      "sonar_check"
+    ],
+    "matchedEdgeIds": [
+      "input-prepare-worktree",
+      "prepare-worktree-brief",
+      "brief-tirion-fix",
+      "tirion-fix-commit",
+      "commit-verify",
+      "verify-sonar-check"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "risk": "Behaviour-sensitive: verify identical behaviour for every visible input."
+      },
+      "nodes": {
+        "input": {
+          "risk": "Behaviour-sensitive: verify identical behaviour for every visible input."
+        },
+        "prepare_worktree": {
+          "id": "tool_call_b120f5e7-7728-4126-8a3a-707721128920",
+          "name": "prepare_worktree",
+          "ok": true,
+          "content": {
+            "dir": "C:\\nsws\\w-9efe8d88",
+            "baseSha": "35531a019c63e18f8ba51485495e3a29d50a4cbe",
+            "reused": false,
+            "briefContext": "Rule: javascript:S8786 — Regular expressions should not cause non-linear backtracking\nIntent: \nFile: src/agents/gatekeeper.mjs\nIssues:\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\nCode excerpts:\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: \n---\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: "
+          },
+          "metadata": {
+            "durationMs": 558
+          }
+        },
+        "brief": {
+          "id": "run_fd7274ac-78d4-42d9-a1af-ee6a501ffee8",
+          "agentId": "fixer",
+          "sessionId": "session_73b16a04-f8b8-4a7d-b016-c14784e88b5f",
+          "traceId": "trace_d2c8e116-a1f7-4559-b23d-9dd67eb7bd2d",
+          "content": "src/agents/gatekeeper.mjs — javascript:S8786: non-linear backtracking regex in `parse()`\n\nImplementation brief:\n\n- Change only `src/agents/gatekeeper.mjs`.\n- Keep behaviour identical.\n- Do not touch tests, docs, package files, or any other files.\n- Do not add dependencies.\n- Do not reformat unrelated code.\n- Stop if the fix would change behaviour.\n- Do not run the test suite or any build.\n- The crew’s Gatekeeper runs the tests after you.\n- Only edit the file.\n\nIssue line and message:\n- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`\n- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`\n\nRule intent:\n- Prevent regex patterns that can backtrack super-linearly on crafted input.\n\nRequired fix:\n- In `parse(text)`, replace the vulnerable regex usage with an equivalent, linear-time approach that preserves the current parsing behaviour for valid inputs.\n- Preserve the existing fallback order and the same reject-on-invalid-output behavior.\n- If any change would alter how current inputs are parsed, stop and do not broaden the fix.",
+          "toolResults": [],
+          "learningItems": 0,
+          "memoriesWritten": 0
+        },
+        "tirion_fix": {
+          "id": "tool_call_846eeb6e-0fa3-43b3-816e-b22330885d0e",
+          "name": "tirion_fix",
+          "ok": true,
+          "content": {
+            "sessionId": "sess_92f2644f780f0d4a",
+            "costUsd": 0.05,
+            "toolCalls": 3,
+            "filesTouched": [
+              "src/agents/gatekeeper.mjs"
+            ],
+            "durationSec": 53,
+            "outcome": "completed",
+            "answer": "Updated `src/agents/gatekeeper.mjs` only.\n\nReplaced backtracking regex parsing with `indexOf`/slice-based linear parsing while retaining fenced-JSON precedence, brace fallback, and invalid-output rejection. No tests or build run per brief.",
+            "exitCode": 0,
+            "timedOut": false
+          },
+          "metadata": {
+            "durationMs": 58818
+          }
+        },
+        "commit": {
+          "id": "tool_call_b5a09fc2-a155-4e19-9d4d-a0ff8072f8ae",
+          "name": "commit",
+          "ok": true,
+          "content": {
+            "sha": "f14e7f1e25708058684b2edceace846488145f5f",
+            "noChange": false
+          },
+          "metadata": {
+            "durationMs": 738
+          }
+        },
+        "verify": {
+          "id": "tool_call_01c0f437-feae-475c-a0a7-e8ef0c3fed1e",
+          "name": "verify",
+          "ok": true,
+          "content": {
+            "tests": {
+              "passed": true,
+              "timedOut": false,
+              "stdout": "\n> ***@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ CLI help runs when spawned as a module (4883.313ms)\n✔ configured shell commands run and retain their output tail (313.432ms)\n✔ loadConfig applies defaults, types values, and resolves paths (1.4795ms)\n✔ loadConfig names invalid variables and defers secret validation (0.7345ms)\n✔ effects journals completed work and skips repeats (21.5086ms)\n✔ effects mark restarted work as interrupted and find duplicate completions (20.818ms)\n✔ git adapter creates and reuses a worktree (1953.8522ms)\n✔ git adapter summarizes, commits, locates trailers, branches, and writes patches (3449.9143ms)\n✔ git adapter removes linked worktrees without deleting target dependencies (1582.8941ms)\n✔ ledger persists issues, orders queued work, and counts statuses (44.8905ms)\n✔ ledger permits transient retry transitions (37.1521ms)\n✔ ledger rejects illegal transitions and makes safe slugs (5.6972ms)\n✔ logger writes machine and human shift logs (24.9572ms)\n✔ model uses a scripted responder for offline turns (1.4573ms)\n✔ model builds a real provider from its configured model spec (6.8622ms)\n✔ worktree names are compact and deterministic (1.8947ms)\n(node:13100) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ sweep queues safe items and records deterministic skips (1104.4062ms)\n✔ Scout facts identify S6861 assignments and Number replacement semantics (648.3867ms)\n✔ fix workflow creates ready patch and done checkpoint (3691.8952ms)\n✔ local candidate scans base then fix with distinct project versions (3322.3331ms)\n✔ fix workflow logs missing target dependencies as an operator problem (657.1715ms)\n✔ parsers accept fenced JSON and fail safe on garbage (0.52ms)\n✔ resume does not duplicate completed Tirion or commit effects (3130.509ms)\n✔ workflow failures identify and redact their failed step (4.4316ms)\n(node:25788) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ short shift writes a complete morning report (4495.0728ms)\n✔ pull-the-plug helpers compare completed nodes around a resumed kill target (1.5747ms)\n✔ Omega scoring covers passing and failing evidence (0.3253ms)\n✔ work-together scoring covers passing and failing evidence (0.5262ms)\n✔ redact replaces configured and environment secret values (2.1929ms)\n✔ Sonar client pages issues, queries gates, and caches rules (11.4355ms)\n✔ groupIntoItems caps groups and compares issue multisets without line numbers (3.1431ms)\n✔ scanner errors redact the Sonar token (13.1147ms)\n✔ scan runs the scanner and waits for its compute task (24.1103ms)\n✔ fake Sonar removes issues whose source line is marked fixed (29.0729ms)\n✔ store reads and atomically writes JSON (35.2599ms)\n✔ store appends JSONL and ignores only a torn final line (41.6954ms)\n✔ restart decisions back off fast failures and reset after a stable run (2.8606ms)\n✔ restart decisions stop at the configured maximum (0.3212ms)\n✔ supervisor helpers describe exits and ended shifts (0.4243ms)\n✔ Tirion output parser returns the answer and optional summary fields (2.8601ms)\n✔ Tirion parser reads stderr metadata and marks incomplete runs (1.4177ms)\n✔ fake Tirion fixes declared lines and leaves a useful transcript (33.2637ms)\nℹ tests 42\nℹ suites 0\nℹ pass 42\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 17620.8772\n",
+              "stderr": ""
+            },
+            "guard": {
+              "passed": true,
+              "files": [
+                {
+                  "path": "src/agents/gatekeeper.mjs",
+                  "added": 20,
+                  "removed": 2
+                }
+              ],
+              "lines": 22,
+              "reason": ""
+            },
+            "diff": {
+              "files": [
+                {
+                  "path": "src/agents/gatekeeper.mjs",
+                  "added": 20,
+                  "removed": 2
+                }
+              ],
+              "added": 20,
+              "removed": 2,
+              "text": "diff --git a/src/agents/gatekeeper.mjs b/src/agents/gatekeeper.mjs\nindex 22e6402..7d7b500 100644\n--- a/src/agents/gatekeeper.mjs\n+++ b/src/agents/gatekeeper.mjs\n@@ -19,8 +19,26 @@ export function buildInput({ brief, diff, tests, guard, sonar }) {\n /** Parse a Gatekeeper response, failing safe on invalid output. */\n export function parse(text) {\n   try {\n-    const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n-    const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n+    const fenced = String(text);\n+    const openingFence = fenced.indexOf(\"```\");\n+    let output;\n+    if (openingFence !== -1) {\n+      let contentStart = openingFence + 3;\n+      if (fenced.slice(contentStart, contentStart + 4).toLowerCase() === \"json\") contentStart += 4;\n+      const content = fenced.slice(contentStart);\n+      contentStart += content.length - content.trimStart().length;\n+      const closingFence = fenced.indexOf(\"```\", contentStart);\n+      if (closingFence !== -1) output = fenced.slice(contentStart, closingFence);\n+    }\n+\n+    if (output === undefined) {\n+      const plain = String(text);\n+      const openingBrace = plain.indexOf(\"{\");\n+      const closingBrace = plain.lastIndexOf(\"}\");\n+      if (openingBrace !== -1 && closingBrace > openingBrace) output = plain.slice(openingBrace, closingBrace + 1);\n+    }\n+\n+    const value = JSON.parse(output ?? text);\n     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n   } catch {\n"
+            }
+          },
+          "metadata": {
+            "durationMs": 18334
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "input",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-22T15:56:22.479Z",
+          "endedAt": "2026-12-22T15:56:22.479Z",
+          "input": {
+            "risk": "Behaviour-sensitive: verify identical behaviour for every visible input."
+          },
+          "output": {
+            "risk": "Behaviour-sensitive: verify identical behaviour for every visible input."
+          }
+        },
+        {
+          "nodeId": "prepare_worktree",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-22T15:56:22.492Z",
+          "endedAt": "2026-12-22T15:56:23.050Z",
+          "input": {
+            "risk": "Behaviour-sensitive: verify identical behaviour for every visible input."
+          },
+          "output": {
+            "id": "tool_call_b120f5e7-7728-4126-8a3a-707721128920",
+            "name": "prepare_worktree",
+            "ok": true,
+            "content": {
+              "dir": "C:\\nsws\\w-9efe8d88",
+              "baseSha": "35531a019c63e18f8ba51485495e3a29d50a4cbe",
+              "reused": false,
+              "briefContext": "Rule: javascript:S8786 — Regular expressions should not cause non-linear backtracking\nIntent: \nFile: src/agents/gatekeeper.mjs\nIssues:\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\nCode excerpts:\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: \n---\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: "
+            },
+            "metadata": {
+              "durationMs": 558
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_b120f5e7-7728-4126-8a3a-707721128920",
+            "name": "prepare_worktree",
+            "ok": true,
+            "content": {
+              "dir": "C:\\nsws\\w-9efe8d88",
+              "baseSha": "35531a019c63e18f8ba51485495e3a29d50a4cbe",
+              "reused": false,
+              "briefContext": "Rule: javascript:S8786 — Regular expressions should not cause non-linear backtracking\nIntent: \nFile: src/agents/gatekeeper.mjs\nIssues:\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\nCode excerpts:\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: \n---\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: "
+            },
+            "metadata": {
+              "durationMs": 558
+            }
+          }
+        },
+        {
+          "nodeId": "brief",
+          "kind": "agent",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-22T15:56:23.065Z",
+          "endedAt": "2026-12-22T15:56:25.543Z",
+          "input": "Rule: javascript:S8786 — Regular expressions should not cause non-linear backtracking\nIntent: \nFile: src/agents/gatekeeper.mjs\nIssues:\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\n- line 22: Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\nCode excerpts:\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: \n---\n7:     name: \"Gatekeeper\",\n8:     model: model.id,\n9:     tools: [],\n10:     instructions: `ROLE: gatekeeper\\nYou are a strict reviewer. Approve only a minimal change that exactly follows the brief and preserves behaviour. When the risk says behaviour-sensitive, scrutinize every visible input path for identical behaviour. Answer only JSON { \"verdict\": \"approve\"|\"reject\", \"note\" }. The note is one or two plain sentences for the morning handover.`\n11:   };\n12: }\n13: \n14: /** Build the Gatekeeper review input. */\n15: export function buildInput({ brief, diff, tests, guard, sonar }) {\n16:   return `Brief:\\n${brief}\\n\\nDiff:\\n${diff}\\n\\nTests:\\n${JSON.stringify(tests)}\\nDiff guard:\\n${JSON.stringify(guard)}\\nSonarQube:\\n${JSON.stringify(sonar)}`;\n17: }\n18: \n19: /** Parse a Gatekeeper response, failing safe on invalid output. */\n20: export function parse(text) {\n21:   try {\n22:     const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n23:     const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n24:     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n25:     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n26:   } catch {\n27:     return { verdict: \"reject\", note: \"Gatekeeper output was not valid JSON.\" };\n28:   }\n29: }\n30: \n31: /** Return the deterministic offline Gatekeeper reply. */\n32: export function scriptedReply() {\n33:   return JSON.stringify({ verdict: \"approve\", note: \"Scripted review approved the minimal change.\" });\n34: }\n35: ",
+          "output": {
+            "id": "run_fd7274ac-78d4-42d9-a1af-ee6a501ffee8",
+            "agentId": "fixer",
+            "sessionId": "session_73b16a04-f8b8-4a7d-b016-c14784e88b5f",
+            "traceId": "trace_d2c8e116-a1f7-4559-b23d-9dd67eb7bd2d",
+            "content": "src/agents/gatekeeper.mjs — javascript:S8786: non-linear backtracking regex in `parse()`\n\nImplementation brief:\n\n- Change only `src/agents/gatekeeper.mjs`.\n- Keep behaviour identical.\n- Do not touch tests, docs, package files, or any other files.\n- Do not add dependencies.\n- Do not reformat unrelated code.\n- Stop if the fix would change behaviour.\n- Do not run the test suite or any build.\n- The crew’s Gatekeeper runs the tests after you.\n- Only edit the file.\n\nIssue line and message:\n- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`\n- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`\n\nRule intent:\n- Prevent regex patterns that can backtrack super-linearly on crafted input.\n\nRequired fix:\n- In `parse(text)`, replace the vulnerable regex usage with an equivalent, linear-time approach that preserves the current parsing behaviour for valid inputs.\n- Preserve the existing fallback order and the same reject-on-invalid-output behavior.\n- If any change would alter how current inputs are parsed, stop and do not broaden the fix.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "runtimeRunId": "run_fd7274ac-78d4-42d9-a1af-ee6a501ffee8",
+          "runtimeTraceId": "trace_d2c8e116-a1f7-4559-b23d-9dd67eb7bd2d"
+        },
+        {
+          "nodeId": "tirion_fix",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-22T15:56:25.553Z",
+          "endedAt": "2026-12-22T15:57:24.372Z",
+          "input": {
+            "id": "run_fd7274ac-78d4-42d9-a1af-ee6a501ffee8",
+            "agentId": "fixer",
+            "sessionId": "session_73b16a04-f8b8-4a7d-b016-c14784e88b5f",
+            "traceId": "trace_d2c8e116-a1f7-4559-b23d-9dd67eb7bd2d",
+            "content": "src/agents/gatekeeper.mjs — javascript:S8786: non-linear backtracking regex in `parse()`\n\nImplementation brief:\n\n- Change only `src/agents/gatekeeper.mjs`.\n- Keep behaviour identical.\n- Do not touch tests, docs, package files, or any other files.\n- Do not add dependencies.\n- Do not reformat unrelated code.\n- Stop if the fix would change behaviour.\n- Do not run the test suite or any build.\n- The crew’s Gatekeeper runs the tests after you.\n- Only edit the file.\n\nIssue line and message:\n- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`\n- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`\n\nRule intent:\n- Prevent regex patterns that can backtrack super-linearly on crafted input.\n\nRequired fix:\n- In `parse(text)`, replace the vulnerable regex usage with an equivalent, linear-time approach that preserves the current parsing behaviour for valid inputs.\n- Preserve the existing fallback order and the same reject-on-invalid-output behavior.\n- If any change would alter how current inputs are parsed, stop and do not broaden the fix.",
+            "toolResults": [],
+            "learningItems": 0,
+            "memoriesWritten": 0
+          },
+          "output": {
+            "id": "tool_call_846eeb6e-0fa3-43b3-816e-b22330885d0e",
+            "name": "tirion_fix",
+            "ok": true,
+            "content": {
+              "sessionId": "sess_92f2644f780f0d4a",
+              "costUsd": 0.05,
+              "toolCalls": 3,
+              "filesTouched": [
+                "src/agents/gatekeeper.mjs"
+              ],
+              "durationSec": 53,
+              "outcome": "completed",
+              "answer": "Updated `src/agents/gatekeeper.mjs` only.\n\nReplaced backtracking regex parsing with `indexOf`/slice-based linear parsing while retaining fenced-JSON precedence, brace fallback, and invalid-output rejection. No tests or build run per brief.",
+              "exitCode": 0,
+              "timedOut": false
+            },
+            "metadata": {
+              "durationMs": 58818
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_846eeb6e-0fa3-43b3-816e-b22330885d0e",
+            "name": "tirion_fix",
+            "ok": true,
+            "content": {
+              "sessionId": "sess_92f2644f780f0d4a",
+              "costUsd": 0.05,
+              "toolCalls": 3,
+              "filesTouched": [
+                "src/agents/gatekeeper.mjs"
+              ],
+              "durationSec": 53,
+              "outcome": "completed",
+              "answer": "Updated `src/agents/gatekeeper.mjs` only.\n\nReplaced backtracking regex parsing with `indexOf`/slice-based linear parsing while retaining fenced-JSON precedence, brace fallback, and invalid-output rejection. No tests or build run per brief.",
+              "exitCode": 0,
+              "timedOut": false
+            },
+            "metadata": {
+              "durationMs": 58818
+            }
+          }
+        },
+        {
+          "nodeId": "commit",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-22T15:57:24.386Z",
+          "endedAt": "2026-12-22T15:57:25.125Z",
+          "input": {
+            "id": "tool_call_846eeb6e-0fa3-43b3-816e-b22330885d0e",
+            "name": "tirion_fix",
+            "ok": true,
+            "content": {
+              "sessionId": "sess_92f2644f780f0d4a",
+              "costUsd": 0.05,
+              "toolCalls": 3,
+              "filesTouched": [
+                "src/agents/gatekeeper.mjs"
+              ],
+              "durationSec": 53,
+              "outcome": "completed",
+              "answer": "Updated `src/agents/gatekeeper.mjs` only.\n\nReplaced backtracking regex parsing with `indexOf`/slice-based linear parsing while retaining fenced-JSON precedence, brace fallback, and invalid-output rejection. No tests or build run per brief.",
+              "exitCode": 0,
+              "timedOut": false
+            },
+            "metadata": {
+              "durationMs": 58818
+            }
+          },
+          "output": {
+            "id": "tool_call_b5a09fc2-a155-4e19-9d4d-a0ff8072f8ae",
+            "name": "commit",
+            "ok": true,
+            "content": {
+              "sha": "f14e7f1e25708058684b2edceace846488145f5f",
+              "noChange": false
+            },
+            "metadata": {
+              "durationMs": 738
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_b5a09fc2-a155-4e19-9d4d-a0ff8072f8ae",
+            "name": "commit",
+            "ok": true,
+            "content": {
+              "sha": "f14e7f1e25708058684b2edceace846488145f5f",
+              "noChange": false
+            },
+            "metadata": {
+              "durationMs": 738
+            }
+          }
+        },
+        {
+          "nodeId": "verify",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-22T15:57:25.141Z",
+          "endedAt": "2026-12-22T15:57:43.477Z",
+          "input": {
+            "id": "tool_call_b5a09fc2-a155-4e19-9d4d-a0ff8072f8ae",
+            "name": "commit",
+            "ok": true,
+            "content": {
+              "sha": "f14e7f1e25708058684b2edceace846488145f5f",
+              "noChange": false
+            },
+            "metadata": {
+              "durationMs": 738
+            }
+          },
+          "output": {
+            "id": "tool_call_01c0f437-feae-475c-a0a7-e8ef0c3fed1e",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "tests": {
+                "passed": true,
+                "timedOut": false,
+                "stdout": "\n> ***@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ CLI help runs when spawned as a module (4883.313ms)\n✔ configured shell commands run and retain their output tail (313.432ms)\n✔ loadConfig applies defaults, types values, and resolves paths (1.4795ms)\n✔ loadConfig names invalid variables and defers secret validation (0.7345ms)\n✔ effects journals completed work and skips repeats (21.5086ms)\n✔ effects mark restarted work as interrupted and find duplicate completions (20.818ms)\n✔ git adapter creates and reuses a worktree (1953.8522ms)\n✔ git adapter summarizes, commits, locates trailers, branches, and writes patches (3449.9143ms)\n✔ git adapter removes linked worktrees without deleting target dependencies (1582.8941ms)\n✔ ledger persists issues, orders queued work, and counts statuses (44.8905ms)\n✔ ledger permits transient retry transitions (37.1521ms)\n✔ ledger rejects illegal transitions and makes safe slugs (5.6972ms)\n✔ logger writes machine and human shift logs (24.9572ms)\n✔ model uses a scripted responder for offline turns (1.4573ms)\n✔ model builds a real provider from its configured model spec (6.8622ms)\n✔ worktree names are compact and deterministic (1.8947ms)\n(node:13100) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ sweep queues safe items and records deterministic skips (1104.4062ms)\n✔ Scout facts identify S6861 assignments and Number replacement semantics (648.3867ms)\n✔ fix workflow creates ready patch and done checkpoint (3691.8952ms)\n✔ local candidate scans base then fix with distinct project versions (3322.3331ms)\n✔ fix workflow logs missing target dependencies as an operator problem (657.1715ms)\n✔ parsers accept fenced JSON and fail safe on garbage (0.52ms)\n✔ resume does not duplicate completed Tirion or commit effects (3130.509ms)\n✔ workflow failures identify and redact their failed step (4.4316ms)\n(node:25788) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ short shift writes a complete morning report (4495.0728ms)\n✔ pull-the-plug helpers compare completed nodes around a resumed kill target (1.5747ms)\n✔ Omega scoring covers passing and failing evidence (0.3253ms)\n✔ work-together scoring covers passing and failing evidence (0.5262ms)\n✔ redact replaces configured and environment secret values (2.1929ms)\n✔ Sonar client pages issues, queries gates, and caches rules (11.4355ms)\n✔ groupIntoItems caps groups and compares issue multisets without line numbers (3.1431ms)\n✔ scanner errors redact the Sonar token (13.1147ms)\n✔ scan runs the scanner and waits for its compute task (24.1103ms)\n✔ fake Sonar removes issues whose source line is marked fixed (29.0729ms)\n✔ store reads and atomically writes JSON (35.2599ms)\n✔ store appends JSONL and ignores only a torn final line (41.6954ms)\n✔ restart decisions back off fast failures and reset after a stable run (2.8606ms)\n✔ restart decisions stop at the configured maximum (0.3212ms)\n✔ supervisor helpers describe exits and ended shifts (0.4243ms)\n✔ Tirion output parser returns the answer and optional summary fields (2.8601ms)\n✔ Tirion parser reads stderr metadata and marks incomplete runs (1.4177ms)\n✔ fake Tirion fixes declared lines and leaves a useful transcript (33.2637ms)\nℹ tests 42\nℹ suites 0\nℹ pass 42\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 17620.8772\n",
+                "stderr": ""
+              },
+              "guard": {
+                "passed": true,
+                "files": [
+                  {
+                    "path": "src/agents/gatekeeper.mjs",
+                    "added": 20,
+                    "removed": 2
+                  }
+                ],
+                "lines": 22,
+                "reason": ""
+              },
+              "diff": {
+                "files": [
+                  {
+                    "path": "src/agents/gatekeeper.mjs",
+                    "added": 20,
+                    "removed": 2
+                  }
+                ],
+                "added": 20,
+                "removed": 2,
+                "text": "diff --git a/src/agents/gatekeeper.mjs b/src/agents/gatekeeper.mjs\nindex 22e6402..7d7b500 100644\n--- a/src/agents/gatekeeper.mjs\n+++ b/src/agents/gatekeeper.mjs\n@@ -19,8 +19,26 @@ export function buildInput({ brief, diff, tests, guard, sonar }) {\n /** Parse a Gatekeeper response, failing safe on invalid output. */\n export function parse(text) {\n   try {\n-    const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n-    const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n+    const fenced = String(text);\n+    const openingFence = fenced.indexOf(\"```\");\n+    let output;\n+    if (openingFence !== -1) {\n+      let contentStart = openingFence + 3;\n+      if (fenced.slice(contentStart, contentStart + 4).toLowerCase() === \"json\") contentStart += 4;\n+      const content = fenced.slice(contentStart);\n+      contentStart += content.length - content.trimStart().length;\n+      const closingFence = fenced.indexOf(\"```\", contentStart);\n+      if (closingFence !== -1) output = fenced.slice(contentStart, closingFence);\n+    }\n+\n+    if (output === undefined) {\n+      const plain = String(text);\n+      const openingBrace = plain.indexOf(\"{\");\n+      const closingBrace = plain.lastIndexOf(\"}\");\n+      if (openingBrace !== -1 && closingBrace > openingBrace) output = plain.slice(openingBrace, closingBrace + 1);\n+    }\n+\n+    const value = JSON.parse(output ?? text);\n     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n   } catch {\n"
+              }
+            },
+            "metadata": {
+              "durationMs": 18334
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_01c0f437-feae-475c-a0a7-e8ef0c3fed1e",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "tests": {
+                "passed": true,
+                "timedOut": false,
+                "stdout": "\n> ***@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ CLI help runs when spawned as a module (4883.313ms)\n✔ configured shell commands run and retain their output tail (313.432ms)\n✔ loadConfig applies defaults, types values, and resolves paths (1.4795ms)\n✔ loadConfig names invalid variables and defers secret validation (0.7345ms)\n✔ effects journals completed work and skips repeats (21.5086ms)\n✔ effects mark restarted work as interrupted and find duplicate completions (20.818ms)\n✔ git adapter creates and reuses a worktree (1953.8522ms)\n✔ git adapter summarizes, commits, locates trailers, branches, and writes patches (3449.9143ms)\n✔ git adapter removes linked worktrees without deleting target dependencies (1582.8941ms)\n✔ ledger persists issues, orders queued work, and counts statuses (44.8905ms)\n✔ ledger permits transient retry transitions (37.1521ms)\n✔ ledger rejects illegal transitions and makes safe slugs (5.6972ms)\n✔ logger writes machine and human shift logs (24.9572ms)\n✔ model uses a scripted responder for offline turns (1.4573ms)\n✔ model builds a real provider from its configured model spec (6.8622ms)\n✔ worktree names are compact and deterministic (1.8947ms)\n(node:13100) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ sweep queues safe items and records deterministic skips (1104.4062ms)\n✔ Scout facts identify S6861 assignments and Number replacement semantics (648.3867ms)\n✔ fix workflow creates ready patch and done checkpoint (3691.8952ms)\n✔ local candidate scans base then fix with distinct project versions (3322.3331ms)\n✔ fix workflow logs missing target dependencies as an operator problem (657.1715ms)\n✔ parsers accept fenced JSON and fail safe on garbage (0.52ms)\n✔ resume does not duplicate completed Tirion or commit effects (3130.509ms)\n✔ workflow failures identify and redact their failed step (4.4316ms)\n(node:25788) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ short shift writes a complete morning report (4495.0728ms)\n✔ pull-the-plug helpers compare completed nodes around a resumed kill target (1.5747ms)\n✔ Omega scoring covers passing and failing evidence (0.3253ms)\n✔ work-together scoring covers passing and failing evidence (0.5262ms)\n✔ redact replaces configured and environment secret values (2.1929ms)\n✔ Sonar client pages issues, queries gates, and caches rules (11.4355ms)\n✔ groupIntoItems caps groups and compares issue multisets without line numbers (3.1431ms)\n✔ scanner errors redact the Sonar token (13.1147ms)\n✔ scan runs the scanner and waits for its compute task (24.1103ms)\n✔ fake Sonar removes issues whose source line is marked fixed (29.0729ms)\n✔ store reads and atomically writes JSON (35.2599ms)\n✔ store appends JSONL and ignores only a torn final line (41.6954ms)\n✔ restart decisions back off fast failures and reset after a stable run (2.8606ms)\n✔ restart decisions stop at the configured maximum (0.3212ms)\n✔ supervisor helpers describe exits and ended shifts (0.4243ms)\n✔ Tirion output parser returns the answer and optional summary fields (2.8601ms)\n✔ Tirion parser reads stderr metadata and marks incomplete runs (1.4177ms)\n✔ fake Tirion fixes declared lines and leaves a useful transcript (33.2637ms)\nℹ tests 42\nℹ suites 0\nℹ pass 42\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 17620.8772\n",
+                "stderr": ""
+              },
+              "guard": {
+                "passed": true,
+                "files": [
+                  {
+                    "path": "src/agents/gatekeeper.mjs",
+                    "added": 20,
+                    "removed": 2
+                  }
+                ],
+                "lines": 22,
+                "reason": ""
+              },
+              "diff": {
+                "files": [
+                  {
+                    "path": "src/agents/gatekeeper.mjs",
+                    "added": 20,
+                    "removed": 2
+                  }
+                ],
+                "added": 20,
+                "removed": 2,
+                "text": "diff --git a/src/agents/gatekeeper.mjs b/src/agents/gatekeeper.mjs\nindex 22e6402..7d7b500 100644\n--- a/src/agents/gatekeeper.mjs\n+++ b/src/agents/gatekeeper.mjs\n@@ -19,8 +19,26 @@ export function buildInput({ brief, diff, tests, guard, sonar }) {\n /** Parse a Gatekeeper response, failing safe on invalid output. */\n export function parse(text) {\n   try {\n-    const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n-    const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n+    const fenced = String(text);\n+    const openingFence = fenced.indexOf(\"```\");\n+    let output;\n+    if (openingFence !== -1) {\n+      let contentStart = openingFence + 3;\n+      if (fenced.slice(contentStart, contentStart + 4).toLowerCase() === \"json\") contentStart += 4;\n+      const content = fenced.slice(contentStart);\n+      contentStart += content.length - content.trimStart().length;\n+      const closingFence = fenced.indexOf(\"```\", contentStart);\n+      if (closingFence !== -1) output = fenced.slice(contentStart, closingFence);\n+    }\n+\n+    if (output === undefined) {\n+      const plain = String(text);\n+      const openingBrace = plain.indexOf(\"{\");\n+      const closingBrace = plain.lastIndexOf(\"}\");\n+      if (openingBrace !== -1 && closingBrace > openingBrace) output = plain.slice(openingBrace, closingBrace + 1);\n+    }\n+\n+    const value = JSON.parse(output ?? text);\n     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n   } catch {\n"
+              }
+            },
+            "metadata": {
+              "durationMs": 18334
+            }
+          }
+        },
+        {
+          "nodeId": "sonar_check",
+          "kind": "tool",
+          "status": "failed",
+          "superstep": 6,
+          "startedAt": "2026-12-22T15:57:43.492Z",
+          "endedAt": "2026-12-22T15:58:49.356Z",
+          "input": {
+            "id": "tool_call_01c0f437-feae-475c-a0a7-e8ef0c3fed1e",
+            "name": "verify",
+            "ok": true,
+            "content": {
+              "tests": {
+                "passed": true,
+                "timedOut": false,
+                "stdout": "\n> ***@1.0.0 test\n> node --test test/*.test.mjs\n\n✔ CLI help runs when spawned as a module (4883.313ms)\n✔ configured shell commands run and retain their output tail (313.432ms)\n✔ loadConfig applies defaults, types values, and resolves paths (1.4795ms)\n✔ loadConfig names invalid variables and defers secret validation (0.7345ms)\n✔ effects journals completed work and skips repeats (21.5086ms)\n✔ effects mark restarted work as interrupted and find duplicate completions (20.818ms)\n✔ git adapter creates and reuses a worktree (1953.8522ms)\n✔ git adapter summarizes, commits, locates trailers, branches, and writes patches (3449.9143ms)\n✔ git adapter removes linked worktrees without deleting target dependencies (1582.8941ms)\n✔ ledger persists issues, orders queued work, and counts statuses (44.8905ms)\n✔ ledger permits transient retry transitions (37.1521ms)\n✔ ledger rejects illegal transitions and makes safe slugs (5.6972ms)\n✔ logger writes machine and human shift logs (24.9572ms)\n✔ model uses a scripted responder for offline turns (1.4573ms)\n✔ model builds a real provider from its configured model spec (6.8622ms)\n✔ worktree names are compact and deterministic (1.8947ms)\n(node:13100) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ sweep queues safe items and records deterministic skips (1104.4062ms)\n✔ Scout facts identify S6861 assignments and Number replacement semantics (648.3867ms)\n✔ fix workflow creates ready patch and done checkpoint (3691.8952ms)\n✔ local candidate scans base then fix with distinct project versions (3322.3331ms)\n✔ fix workflow logs missing target dependencies as an operator problem (657.1715ms)\n✔ parsers accept fenced JSON and fail safe on garbage (0.52ms)\n✔ resume does not duplicate completed Tirion or commit effects (3130.509ms)\n✔ workflow failures identify and redact their failed step (4.4316ms)\n(node:25788) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step\n(Use `node --trace-warnings ...` to show where the warning was created)\n✔ short shift writes a complete morning report (4495.0728ms)\n✔ pull-the-plug helpers compare completed nodes around a resumed kill target (1.5747ms)\n✔ Omega scoring covers passing and failing evidence (0.3253ms)\n✔ work-together scoring covers passing and failing evidence (0.5262ms)\n✔ redact replaces configured and environment secret values (2.1929ms)\n✔ Sonar client pages issues, queries gates, and caches rules (11.4355ms)\n✔ groupIntoItems caps groups and compares issue multisets without line numbers (3.1431ms)\n✔ scanner errors redact the Sonar token (13.1147ms)\n✔ scan runs the scanner and waits for its compute task (24.1103ms)\n✔ fake Sonar removes issues whose source line is marked fixed (29.0729ms)\n✔ store reads and atomically writes JSON (35.2599ms)\n✔ store appends JSONL and ignores only a torn final line (41.6954ms)\n✔ restart decisions back off fast failures and reset after a stable run (2.8606ms)\n✔ restart decisions stop at the configured maximum (0.3212ms)\n✔ supervisor helpers describe exits and ended shifts (0.4243ms)\n✔ Tirion output parser returns the answer and optional summary fields (2.8601ms)\n✔ Tirion parser reads stderr metadata and marks incomplete runs (1.4177ms)\n✔ fake Tirion fixes declared lines and leaves a useful transcript (33.2637ms)\nℹ tests 42\nℹ suites 0\nℹ pass 42\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 17620.8772\n",
+                "stderr": ""
+              },
+              "guard": {
+                "passed": true,
+                "files": [
+                  {
+                    "path": "src/agents/gatekeeper.mjs",
+                    "added": 20,
+                    "removed": 2
+                  }
+                ],
+                "lines": 22,
+                "reason": ""
+              },
+              "diff": {
+                "files": [
+                  {
+                    "path": "src/agents/gatekeeper.mjs",
+                    "added": 20,
+                    "removed": 2
+                  }
+                ],
+                "added": 20,
+                "removed": 2,
+                "text": "diff --git a/src/agents/gatekeeper.mjs b/src/agents/gatekeeper.mjs\nindex 22e6402..7d7b500 100644\n--- a/src/agents/gatekeeper.mjs\n+++ b/src/agents/gatekeeper.mjs\n@@ -19,8 +19,26 @@ export function buildInput({ brief, diff, tests, guard, sonar }) {\n /** Parse a Gatekeeper response, failing safe on invalid output. */\n export function parse(text) {\n   try {\n-    const match = String(text).match(/```(?:json)?\\s*([\\s\\S]*?)```/i) ?? String(text).match(/\\{[\\s\\S]*\\}/);\n-    const value = JSON.parse(match?.[1] ?? match?.[0] ?? text);\n+    const fenced = String(text);\n+    const openingFence = fenced.indexOf(\"```\");\n+    let output;\n+    if (openingFence !== -1) {\n+      let contentStart = openingFence + 3;\n+      if (fenced.slice(contentStart, contentStart + 4).toLowerCase() === \"json\") contentStart += 4;\n+      const content = fenced.slice(contentStart);\n+      contentStart += content.length - content.trimStart().length;\n+      const closingFence = fenced.indexOf(\"```\", contentStart);\n+      if (closingFence !== -1) output = fenced.slice(contentStart, closingFence);\n+    }\n+\n+    if (output === undefined) {\n+      const plain = String(text);\n+      const openingBrace = plain.indexOf(\"{\");\n+      const closingBrace = plain.lastIndexOf(\"}\");\n+      if (openingBrace !== -1 && closingBrace > openingBrace) output = plain.slice(openingBrace, closingBrace + 1);\n+    }\n+\n+    const value = JSON.parse(output ?? text);\n     if (![\"approve\", \"reject\"].includes(value.verdict)) throw new Error();\n     return { verdict: value.verdict, note: String(value.note ?? \"\") };\n   } catch {\n"
+              }
+            },
+            "metadata": {
+              "durationMs": 18334
+            }
+          },
+          "error": "Sonar API request failed (400): api/issues/search"
+        }
+      ]
+    },
+    "graphFingerprint": "ed7019a3d8b317956f45b1e348c31ba404a8503f370b88f2002cb865b212b5a6"
+  }
+}

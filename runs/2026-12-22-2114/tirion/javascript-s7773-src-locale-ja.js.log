@@ -1,0 +1,35 @@
+Brief:
+File: src/locale/ja.js; Rule: javascript:S7773
+
+src/locale/ja.js — javascript:S7773: use `Number.parseInt` instead of global `parseInt`
+
+Issue:
+- line 67: `Prefer Number.parseInt over parseInt.` Rule intent: prefer `Number` static methods and properties over global equivalents.
+
+Constraints:
+- Change only the issue required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit `src/locale/ja.js`.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-d42c4e72 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7773-src-locale-ja.js.md" --access workspace
+
+stdout:
+Updated `src/locale/ja.js` to use `Number.parseInt`, preserving behavior. No tests or builds run per instruction.
+
+
+stderr:
+tirion: session sess_f0a0143103ce8f70
+tool: read_slice, src/locale/ja.js
+tool: apply_patch, src/locale/ja.js
+tirion: completed in 16s, 2 tool calls, 1 file, gpt-5.6-terra, 32,952 input and 268 output tokens, $0.01, session sess_f0a0143103ce8f70
+

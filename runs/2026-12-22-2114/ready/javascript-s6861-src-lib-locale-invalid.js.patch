@@ -1,0 +1,24 @@
+From aa2fb33af06b4fb29f44fb578c9a809867b05ee2 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:07:56 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-locale-invalid.js
+Tirion-Session: sess_078970b5258d1018
+---
+ src/lib/locale/invalid.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/locale/invalid.js b/src/lib/locale/invalid.js
+index baf1a86..9b00ef9 100644
+--- a/src/lib/locale/invalid.js
++++ b/src/lib/locale/invalid.js
+@@ -1,4 +1,4 @@
+-export var defaultInvalidDate = 'Invalid date';
++export const defaultInvalidDate = 'Invalid date';
+ 
+ export function invalidDate() {
+     return this._invalidDate;
+-- 
+2.51.1.windows.1
+

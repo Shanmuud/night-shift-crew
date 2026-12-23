@@ -1,0 +1,27 @@
+From 91bdf91aff8e9c1802f6e33df70777b9e5a3a2df Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:25:49 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-units-hour.js
+Tirion-Session: sess_ef4918b48b5ca391
+---
+ src/lib/units/hour.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/hour.js b/src/lib/units/hour.js
+index f24815f..b882f3e 100644
+--- a/src/lib/units/hour.js
++++ b/src/lib/units/hour.js
+@@ -136,7 +136,7 @@ export function localeIsPM(input) {
+     return (input + '').toLowerCase().charAt(0) === 'p';
+ }
+ 
+-export var defaultLocaleMeridiemParse = /[ap]\.?m?\.?/i,
++export const defaultLocaleMeridiemParse = /[ap]\.?m?\.?/i,
+     // Setting the hour should keep the time, because the user explicitly
+     // specified which hour they want. So trying to maintain the same hour (in
+     // a new timezone) makes sense. Adding/subtracting hours does not follow
+-- 
+2.51.1.windows.1
+

@@ -2,7 +2,7 @@
 # started 2026-12-22T19:30:32+05:30
 # command: tirion -C . --prompt @prompts/01-foundation.md --access workspace --allow-network=registry.npmjs.org
 
-tirion: repo profile created: C:\Users\operator\.t3\projects\wemakewebdev-hack; languages: Markdown 4; packages: none; commands: none; semantic: Markdown=supported; ignored: vcs_metadata 1 paths
+tirion: repo profile created: ~\.t3\projects\wemakewebdev-hack; languages: Markdown 4; packages: none; commands: none; semantic: Markdown=supported; ignored: vcs_metadata 1 paths
 tirion: session sess_f5a21eada6b27300
 tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
 tool: read_slice, docs/DESIGN.md

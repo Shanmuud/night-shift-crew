@@ -1,0 +1,38 @@
+Brief:
+File: src/lib/moment/min-max.js; Rule: javascript:S6861
+
+src/lib/moment/min-max.js — javascript:S6861 Mutable variables should not be exported
+
+Issue:
+- line 6: “Exporting mutable 'var' binding, use 'const' instead.”  
+  Rule intent: exported bindings should be immutable to avoid reassignment and make module state safer and more predictable.
+
+Constraints:
+- Change only the issue required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit the file.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-a33ccb53 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s6861-src-lib-moment-min-max.js.md" --access workspace
+
+stdout:
+Changed `src/lib/moment/min-max.js`: `prototypeMin`/`prototypeMax` export declaration now uses `const`.
+
+No tests or builds run per instructions.
+
+
+stderr:
+tirion: session sess_fb2ecc0fe5b146e5
+tool: read_slice, src/lib/moment/min-max.js
+tool: apply_patch, src/lib/moment/min-max.js
+tirion: completed in 13s, 2 tool calls, 1 file, gpt-5.6-terra, 33,319 input and 283 output tokens, $0.01, session sess_fb2ecc0fe5b146e5
+

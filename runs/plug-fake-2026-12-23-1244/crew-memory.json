@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "records": [
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule js:R1 in src/target.js was ready: Scripted review approved the minimal change.",
+      "tags": [
+        "lesson",
+        "js:R1"
+      ],
+      "importance": 0.7,
+      "id": "mem_dfe6c95c-d5c7-490d-9d72-379c58a9d764",
+      "createdAt": "2026-12-23T07:15:31.748Z",
+      "updatedAt": "2026-12-23T07:15:31.748Z"
+    }
+  ],
+  "blocks": [],
+  "links": [],
+  "operationsInMutationOrder": true,
+  "operations": [
+    {
+      "id": "memop_87f95d62-8a81-44bc-b813-35ff8084ecc0",
+      "kind": "record.put",
+      "createdAt": "2026-12-23T07:15:31.836Z",
+      "memoryId": "mem_dfe6c95c-d5c7-490d-9d72-379c58a9d764",
+      "after": {
+        "id": "mem_dfe6c95c-d5c7-490d-9d72-379c58a9d764",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule js:R1 in src/target.js was ready: Scripted review approved the minimal change.",
+        "tags": [
+          "lesson",
+          "js:R1"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-23T07:15:31.748Z",
+        "updatedAt": "2026-12-23T07:15:31.748Z"
+      }
+    }
+  ]
+}

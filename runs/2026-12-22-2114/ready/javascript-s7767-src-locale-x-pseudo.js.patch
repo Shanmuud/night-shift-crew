@@ -1,0 +1,27 @@
+From 344ddf8063f15fbbd09bceeec22c5d103b582bfb Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:58:07 +0530
+Subject: [PATCH] nightshift: fix javascript:S7767
+
+Nightshift-Issue: javascript-s7767-src-locale-x-pseudo.js
+Tirion-Session: sess_84d2fde7ee220e42
+---
+ src/locale/x-pseudo.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/locale/x-pseudo.js b/src/locale/x-pseudo.js
+index 90df555..53eebec 100644
+--- a/src/locale/x-pseudo.js
++++ b/src/locale/x-pseudo.js
+@@ -55,7 +55,7 @@ export default moment.defineLocale('x-pseudo', {
+     ordinal: function (number) {
+         var b = number % 10,
+             output =
+-                ~~((number % 100) / 10) === 1
++                Math.trunc((number % 100) / 10) === 1
+                     ? 'th'
+                     : b === 1
+                       ? 'st'
+-- 
+2.51.1.windows.1
+

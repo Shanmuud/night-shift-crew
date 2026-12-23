@@ -1,0 +1,24 @@
+From 00015c4bd1ca05439951898c9ed0c8a554a7ff5f Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:18:02 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-units-constants.js
+Tirion-Session: sess_ba134355fb8e53ac
+---
+ src/lib/units/constants.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/constants.js b/src/lib/units/constants.js
+index da36dbd..6ee7cbf 100644
+--- a/src/lib/units/constants.js
++++ b/src/lib/units/constants.js
+@@ -1,4 +1,4 @@
+-export var YEAR = 0,
++export const YEAR = 0,
+     MONTH = 1,
+     DATE = 2,
+     HOUR = 3,
+-- 
+2.51.1.windows.1
+

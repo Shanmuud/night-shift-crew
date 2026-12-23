@@ -1,0 +1,18 @@
+{"ts":"2026-12-23T07:14:58.168Z","key":"baseline:217f104cce6839b80f9c99c5c1487d05564cabb4","status":"started"}
+{"ts":"2026-12-23T07:14:58.173Z","key":"baseline:217f104cce6839b80f9c99c5c1487d05564cabb4","status":"done","result":[{"key":"plug-1","rule":"js:R1","component":"project:src/target.js","line":1,"message":"fix","type":"CODE_SMELL","severity":"MAJOR"}]}
+{"ts":"2026-12-23T07:14:59.751Z","key":"sweep:1","status":"started"}
+{"ts":"2026-12-23T07:14:59.751Z","key":"sweep:1","status":"done","result":[{"key":"plug-1","rule":"js:R1","component":"project:src/target.js","line":1,"message":"fix","type":"CODE_SMELL","severity":"MAJOR"}]}
+{"ts":"2026-12-23T07:15:05.915Z","key":"js-r1-src-target.js:worktree:1","status":"started"}
+{"ts":"2026-12-23T07:15:07.572Z","key":"js-r1-src-target.js:worktree:1","status":"done","result":{"dir":"~\\.t3\\projects\\wemakewebdev-hack\\runs\\worktrees\\w-6930f7b3","baseSha":"217f104cce6839b80f9c99c5c1487d05564cabb4","reused":false,"briefContext":"Rule: js:R1 — js:R1\nIntent: Fake description for js:R1.\nFile: src/target.js\nIssues:\n- line 1: fix\nCode excerpts:\n1: const target = 1;\n2: "}}
+{"ts":"2026-12-23T07:15:10.567Z","key":"js-r1-src-target.js:tirion:1","status":"started"}
+{"ts":"2026-12-23T07:15:10.579Z","key":"js-r1-src-target.js:tirion:1","status":"done","result":{"exitCode":0,"timedOut":false,"sessionId":"fake","costUsd":0,"toolCalls":1,"filesTouched":["src/target.js"],"durationSec":0,"outcome":"completed","answer":"Fake Tirion fixed src/target.js."}}
+{"ts":"2026-12-23T07:15:12.117Z","key":"js-r1-src-target.js:commit:1","status":"started"}
+{"ts":"2026-12-23T07:15:15.200Z","key":"js-r1-src-target.js:commit:1","status":"done","result":{"sha":"9eebc18d54376f32ad309312852e921892feb62f","noChange":false}}
+{"ts":"2026-12-23T07:15:24.381Z","key":"js-r1-src-target.js:scan:9eebc18d54376f32ad309312852e921892feb62f","status":"started"}
+{"ts":"2026-12-23T07:15:27.535Z","key":"js-r1-src-target.js:scan:9eebc18d54376f32ad309312852e921892feb62f","status":"done","result":{"targetGone":true,"remaining":[],"introduced":[],"gate":{"status":"OK","conditions":[]},"newCodeIssues":[],"reason":"","passed":true,"baseSha":"217f104cce6839b80f9c99c5c1487d05564cabb4"}}
+{"ts":"2026-12-23T07:15:29.111Z","key":"js-r1-src-target.js:mark-ready","status":"started"}
+{"ts":"2026-12-23T07:15:31.742Z","key":"js-r1-src-target.js:mark-ready","status":"done","result":{"ready":true,"branch":"nightshift/js-r1-src-target.js","patch":"~\\.t3\\projects\\wemakewebdev-hack\\runs\\plug-fake-2026-12-23-1244\\2026-12-23-1244\\ready\\js-r1-src-target.js.patch","gatekeeper":{"verdict":"approve","note":"Scripted review approved the minimal change."}}}
+{"ts":"2026-12-23T07:15:31.744Z","key":"js-r1-src-target.js:lesson:ready","status":"started"}
+{"ts":"2026-12-23T07:15:31.841Z","key":"js-r1-src-target.js:lesson:ready","status":"done"}
+{"ts":"2026-12-23T07:15:31.842Z","key":"js-r1-src-target.js:cleanup:1","status":"started"}
+{"ts":"2026-12-23T07:15:32.844Z","key":"js-r1-src-target.js:cleanup:1","status":"done"}

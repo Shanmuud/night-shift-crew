@@ -1,0 +1,24 @@
+From 058b83a2fc817ec188998d58b70dd20f0bdcb3b0 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:20:36 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-units-day-of-month.js
+Tirion-Session: sess_966eb2e3568082a3
+---
+ src/lib/units/day-of-month.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/day-of-month.js b/src/lib/units/day-of-month.js
+index 41b3193..a650751 100644
+--- a/src/lib/units/day-of-month.js
++++ b/src/lib/units/day-of-month.js
+@@ -32,4 +32,4 @@ addParseToken('Do', function (input, array) {
+ 
+ // MOMENTS
+ 
+-export var getSetDayOfMonth = makeGetSet('Date', true);
++export const getSetDayOfMonth = makeGetSet('Date', true);
+-- 
+2.51.1.windows.1
+

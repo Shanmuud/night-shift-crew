@@ -1,0 +1,43 @@
+Brief:
+File: src/lib/create/from-string.js; Rule: javascript:S7773
+
+src/lib/create/from-string.js — javascript:S7773
+
+Issue intent: prefer `Number.parseInt` over the global `parseInt` to use the `Number` static method consistently.
+
+Required changes in this file only:
+- line 129: replace `parseInt(dayStr, 10)` with `Number.parseInt(dayStr, 10)`
+- line 130: replace `parseInt(hourStr, 10)` with `Number.parseInt(hourStr, 10)`
+- line 131: replace `parseInt(minuteStr, 10)` with `Number.parseInt(minuteStr, 10)`
+- line 135: replace `parseInt(secondStr, 10)` with `Number.parseInt(secondStr, 10)`
+- line 142: replace `parseInt(yearStr, 10)` with `Number.parseInt(yearStr, 10)`
+- line 185: replace `parseInt(numOffset, 10)` with `Number.parseInt(numOffset, 10)`
+
+Constraints:
+- change only the issues required
+- keep behaviour identical
+- do not touch tests, docs, package files, or any other files
+- do not add dependencies
+- do not reformat unrelated code
+- stop if the fix would change behaviour
+- do not run the test suite or any build
+- the crew’s Gatekeeper runs the tests after you
+- only edit the file
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-a6d2644b --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7773-src-lib-create-from-string.js.md" --access workspace
+
+stdout:
+Updated only `src/lib/create/from-string.js` with the six required `Number.parseInt` replacements. No tests or builds were run, per instruction.
+
+
+stderr:
+warning: C:\nsw\w-a6d2644b was deleted and recreated as a checkout of the same repository; it continues workspace c396d5324032efe957321b1d334d3adc and its sessions, workspace c396d5324032efe957321b1d334d3adc, path C:\nsw\w-a6d2644b
+tirion: session sess_4044c9b8e470e240
+tool: read_slice, src/lib/create/from-string.js
+tool: apply_patch, src/lib/create/from-string.js
+tirion: completed in 15s, 2 tool calls, 1 file, gpt-5.6-terra, 34,402 input and 428 output tokens, $0.02, session sess_4044c9b8e470e240
+

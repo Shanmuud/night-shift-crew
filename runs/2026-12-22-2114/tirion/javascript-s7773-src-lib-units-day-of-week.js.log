@@ -1,0 +1,41 @@
+Brief:
+File: src/lib/units/day-of-week.js; Rule: javascript:S7773
+
+src/lib/units/day-of-week.js — javascript:S7773: prefer Number static methods/properties over global equivalents; intent is to use Number.isNaN, Number.parseInt, and Number.NaN where applicable without changing behavior.Apply only the required S7773 fixes in `src/lib/units/day-of-week.js`.
+
+Issues and required replacements:
+- line 72: `isNaN` → `Number.isNaN`
+- line 73: `parseInt` → `Number.parseInt`
+- line 88: `isNaN` → `Number.isNaN`
+- line 285: `NaN` → `Number.NaN`
+- line 299: `NaN` → `Number.NaN`
+- line 307: `NaN` → `Number.NaN`
+
+Constraints:
+- Change only the issues required.
+- Keep behavior identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behavior.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit the file.
+
+This is behaviour-sensitive: keep behaviour identical for every input you can see.
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-eed84671 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7773-src-lib-units-day-of-week.js.md" --access workspace
+
+stdout:
+No changes made: replacing the two global `isNaN` calls with `Number.isNaN` would change coercion behavior for string and non-number inputs, conflicting with the behavior-preservation constraint.
+
+
+stderr:
+tirion: session sess_d5f71f24f23bff66
+tool: read_slice, src/lib/units/day-of-week.js
+tool: read_slice, src/lib/units/day-of-week.js
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: completed in 16s, 2 tool calls, 1 file, gpt-5.6-terra, 33,758 input and 488 output tokens, $0.02, session sess_d5f71f24f23bff66
+

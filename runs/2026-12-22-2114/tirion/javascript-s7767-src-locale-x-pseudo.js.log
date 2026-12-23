@@ -1,0 +1,34 @@
+Brief:
+File: src/locale/x-pseudo.js; Rule: javascript:S7767
+
+src/locale/x-pseudo.js — Rule javascript:S7767: replace bitwise truncation with Math.trunc
+
+- Issue line 58: `~~((number % 100) / 10) === 1` uses bitwise truncation; change to `Math.trunc((number % 100) / 10) === 1` to satisfy the rule intent without altering behavior.
+
+Constraints:
+- Change only the issue required.
+- Keep behavior identical.
+- Do not touch tests, docs, package files, or other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behavior.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit the file.
+
+This is behaviour-sensitive: keep behaviour identical for every input you can see.
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-71cfb415 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7767-src-locale-x-pseudo.js.md" --access workspace
+
+stdout:
+Updated `src/locale/x-pseudo.js` line 58 to use `Math.trunc(...)` in place of bitwise truncation. No tests or builds run per instruction.
+
+
+stderr:
+tirion: session sess_84d2fde7ee220e42
+tool: read_slice, src/locale/x-pseudo.js
+tool: apply_patch, src/locale/x-pseudo.js
+tirion: completed in 11s, 2 tool calls, 1 file, gpt-5.6-terra, 33,024 input and 244 output tokens, $0.01, session sess_84d2fde7ee220e42
+

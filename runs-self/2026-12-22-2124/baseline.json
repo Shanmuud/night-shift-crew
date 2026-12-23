@@ -1,0 +1,677 @@
+{
+  "sha": "9d1c1480f4372cf05391c739f385a8dc62f2470d",
+  "issues": [
+    {
+      "key": "2c425d0f-596c-4bc0-a656-2dcaa67be724",
+      "rule": "javascript:S5850",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/workflows/scout-sweep.mjs",
+      "project": "nightshift-crew",
+      "line": 32,
+      "hash": "8ed35b2d1192a05900650229f295be61",
+      "textRange": {
+        "startLine": 32,
+        "endLine": 32,
+        "startOffset": 18,
+        "endOffset": 86
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "type-dependent"
+      ],
+      "creationDate": "2026-12-22T15:18:47+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "cdb06ee1-7fc9-422f-8005-b6c17a54f296",
+      "rule": "javascript:S2189",
+      "severity": "BLOCKER",
+      "component": "nightshift-crew:src/shift.mjs",
+      "project": "nightshift-crew",
+      "line": 207,
+      "hash": "da3e11ae664adafdd8f3e5f80cacf8d7",
+      "textRange": {
+        "startLine": 207,
+        "endLine": 207,
+        "startOffset": 10,
+        "endOffset": 23
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "'stopRequested' is not modified in this loop.",
+      "effort": "15min",
+      "debt": "15min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [],
+      "creationDate": "2026-12-22T14:38:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "BLOCKER"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "4de6dc99-1e56-4553-a028-b8836379772d",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/agents/gatekeeper.mjs",
+      "project": "nightshift-crew",
+      "line": 22,
+      "hash": "8e90912ee15257828e150dff83519638",
+      "textRange": {
+        "startLine": 22,
+        "endLine": 22,
+        "startOffset": 37,
+        "endOffset": 68
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "6f11018f-7b65-4667-9b67-7f35099e1faa",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/agents/gatekeeper.mjs",
+      "project": "nightshift-crew",
+      "line": 22,
+      "hash": "8e90912ee15257828e150dff83519638",
+      "textRange": {
+        "startLine": 22,
+        "endLine": 22,
+        "startOffset": 92,
+        "endOffset": 105
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "6e302547-3ab5-4e17-b9c3-9839aca20dbe",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/agents/scout.mjs",
+      "project": "nightshift-crew",
+      "line": 19,
+      "hash": "ba8acd8925f461ebde2eac3b8b8699f0",
+      "textRange": {
+        "startLine": 19,
+        "endLine": 19,
+        "startOffset": 78,
+        "endOffset": 97
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "830da41b-bb62-4320-8d71-8cfaffabc4ba",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/agents/scout.mjs",
+      "project": "nightshift-crew",
+      "line": 19,
+      "hash": "ba8acd8925f461ebde2eac3b8b8699f0",
+      "textRange": {
+        "startLine": 19,
+        "endLine": 19,
+        "startOffset": 23,
+        "endOffset": 54
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "b5cea043-bddf-49bd-9862-e1e74bef9cae",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/ledger.mjs",
+      "project": "nightshift-crew",
+      "line": 122,
+      "hash": "c1b96dddb7c8fc5265bcc491b091b16e",
+      "textRange": {
+        "startLine": 122,
+        "endLine": 122,
+        "startOffset": 13,
+        "endOffset": 23
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "cbcd80c1-c9d5-43c6-8389-aaaded687c61",
+      "rule": "javascript:S5850",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/sonar.mjs",
+      "project": "nightshift-crew",
+      "line": 14,
+      "hash": "a1944bb3edeb770dfe3a6c3a04705b8c",
+      "textRange": {
+        "startLine": 14,
+        "endLine": 14,
+        "startOffset": 10,
+        "endOffset": 89
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "type-dependent"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "8c21e7e5-c67d-4c2f-8180-efcf9a9dd555",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/workflows/fix-issue.mjs",
+      "project": "nightshift-crew",
+      "line": 28,
+      "hash": "5323b7b9c76805ce417ac3535e9cb72d",
+      "textRange": {
+        "startLine": 28,
+        "endLine": 28,
+        "startOffset": 13,
+        "endOffset": 23
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "9074b1c1-a787-45d8-b58d-6e03cd36b305",
+      "rule": "javascript:S5850",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/workflows/fix-issue.mjs",
+      "project": "nightshift-crew",
+      "line": 80,
+      "hash": "1229cb32d3310f116cd2716154881d43",
+      "textRange": {
+        "startLine": 80,
+        "endLine": 80,
+        "startOffset": 5,
+        "endOffset": 103
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "type-dependent"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "fbae30f5-448f-40d6-bc1a-1c488ca0a486",
+      "rule": "javascript:S5850",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/workflows/scout-sweep.mjs",
+      "project": "nightshift-crew",
+      "line": 27,
+      "hash": "d8768735cde660b16a169403a7c9a240",
+      "textRange": {
+        "startLine": 27,
+        "endLine": 27,
+        "startOffset": 7,
+        "endOffset": 82
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Group parts of the regex together to make the intended operator precedence explicit.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "type-dependent"
+      ],
+      "creationDate": "2026-12-22T14:31:22+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "09732c5d-0075-47bf-b176-db4256b690f5",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/sonar.mjs",
+      "project": "nightshift-crew",
+      "line": 50,
+      "hash": "99db959c24a6eb141160b5f7b8fc7671",
+      "textRange": {
+        "startLine": 50,
+        "endLine": 50,
+        "startOffset": 38,
+        "endOffset": 57
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:18:15+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "eb4c50a1-8b25-4ec5-8d19-4ad22dfed8a6",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/sonar.mjs",
+      "project": "nightshift-crew",
+      "line": 60,
+      "hash": "c1b96dddb7c8fc5265bcc491b091b16e",
+      "textRange": {
+        "startLine": 60,
+        "endLine": 60,
+        "startOffset": 15,
+        "endOffset": 25
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:18:15+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "406fbd28-965a-4855-ac5f-9b647ce2e9c1",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/tirion.mjs",
+      "project": "nightshift-crew",
+      "line": 31,
+      "hash": "13595f90f3a8a2b0c2877ecfcc7c1179",
+      "textRange": {
+        "startLine": 31,
+        "endLine": 31,
+        "startOffset": 29,
+        "endOffset": 59
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:18:15+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "00c30f7b-5cb5-4f95-ba22-9d43ed65647e",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "component": "nightshift-crew:src/tirion.mjs",
+      "project": "nightshift-crew",
+      "line": 170,
+      "hash": "f01cb72ee7bf4afd5887310a93e787e0",
+      "textRange": {
+        "startLine": 170,
+        "endLine": 170,
+        "startOffset": 33,
+        "endOffset": 58
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "210134850+shanmuud@users.noreply.github.com",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-22T14:18:15+0000",
+      "updateDate": "2026-12-22T15:52:33+0000",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    }
+  ]
+}

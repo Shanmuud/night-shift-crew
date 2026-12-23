@@ -1,0 +1,35 @@
+Brief:
+File: src/lib/units/timestamp.js; Rule: javascript:S7773
+
+src/lib/units/timestamp.js — javascript:S7773: prefer `Number.parseFloat` over global `parseFloat` to satisfy the rule intent without changing behavior.
+
+Issue:
+- line 16: `parseFloat` is the global numeric parser; use `Number.parseFloat` instead per `javascript:S7773` intent.
+
+Constraints to follow:
+- Change only the issue required.
+- Keep behavior identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behavior.
+- Do not run the test suite or any build.
+- The crew's Gatekeeper runs the tests after you.
+- Only edit `src/lib/units/timestamp.js`.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsw\w-9998a5b8 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\2026-12-22-2114\\briefs\\javascript-s7773-src-lib-units-timestamp.js.md" --access workspace
+
+stdout:
+Updated `src/lib/units/timestamp.js` to use `Number.parseFloat(input)`. No tests or build run, per instruction.
+
+
+stderr:
+tirion: session sess_0d33ee8aea0487ac
+tool: read_slice, src/lib/units/timestamp.js
+tool: apply_patch, src/lib/units/timestamp.js
+tirion: completed in 15s, 2 tool calls, 1 file, gpt-5.6-terra, 32,756 input and 233 output tokens, $0.01, session sess_0d33ee8aea0487ac
+

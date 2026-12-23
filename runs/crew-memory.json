@@ -1,0 +1,1610 @@
+{
+  "version": 2,
+  "records": [
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/parse/regex.js was rejected: tests failed; new_violations 1 > 0; javascript:S3500 src/lib/parse/regex.js:50: Correct this attempt to modify \"regexes\" or use \"let\" in its declaration.; Gatekeeper rejected: The proposed const change introduces a new Sonar issue in the same file, so the fix is not behaviour-safe as submitted. Please keep the file limited to the minimal change that clears S6861 without creating additional findings.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_46198e4d-3863-4bb3-850e-612da94b1f4a",
+      "createdAt": "2026-12-22T15:48:12.036Z",
+      "updatedAt": "2026-12-22T15:48:12.036Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/day-of-week.js was ready: The change is narrowly scoped to the three exported weekday arrays and preserves runtime values and export names. No other behavior-sensitive code was altered.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_901b3447-ebd9-40b6-9406-f450db92e62c",
+      "createdAt": "2026-12-22T15:54:07.022Z",
+      "updatedAt": "2026-12-22T15:54:07.022Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/format/format.js was ready: The change is minimal and only makes the exported formatting token binding immutable while preserving the existing export shape and runtime behavior. No other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_30a72766-30bf-466b-912c-03f42e1d06c8",
+      "createdAt": "2026-12-22T15:58:49.493Z",
+      "updatedAt": "2026-12-22T15:58:49.493Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/locale/ordinal.js was ready: Minimal, behavior-preserving change: the exported locale ordinal string is now a const while keeping the same value and exports. Only the reported file was touched, and the change matches the rule without affecting runtime behavior.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_670478ed-8890-4d2e-a749-b917589edf32",
+      "createdAt": "2026-12-22T16:05:04.097Z",
+      "updatedAt": "2026-12-22T16:05:04.097Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/locale/base-config.js was ready: Minimal one-line change only in the requested file, switching the exported binding from var to const with identical runtime behavior. No unrelated files or formatting were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_38376940-4aff-4f63-aa89-4707cd16ec16",
+      "createdAt": "2026-12-22T16:10:02.839Z",
+      "updatedAt": "2026-12-22T16:10:02.839Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/create/from-string.js was ready: The change is limited to the six requested parseInt replacements in src/lib/create/from-string.js and preserves behavior. No unrelated files or logic were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_c36b9040-4849-4c4c-bb88-1e24576e974f",
+      "createdAt": "2026-12-22T16:13:40.719Z",
+      "updatedAt": "2026-12-22T16:13:40.719Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/moment/get-set.js was rejected: tests failed; Gatekeeper rejected: The diff matches the requested replacements, but the provided test output shows existing failures in setters behavior, so this change cannot be approved as-is. No extra files were touched, but the handover should flag the failing suite for the Gatekeeper to investigate.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_780fea27-adf5-49f9-9ccc-595d86445ae8",
+      "createdAt": "2026-12-22T16:18:14.136Z",
+      "updatedAt": "2026-12-22T16:18:14.136Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/duration/get.js was ready: The change is limited to the two requested NaN replacements in src/lib/duration/get.js and preserves behavior. No other files were touched, and the provided test run already passed.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_714ae699-5d13-46a2-af74-4eb8a9001cd7",
+      "createdAt": "2026-12-22T16:23:35.053Z",
+      "updatedAt": "2026-12-22T16:23:35.053Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/moment/constructor.js was ready: The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_510ae639-e400-46a7-b21b-82696167cb22",
+      "createdAt": "2026-12-22T16:29:14.918Z",
+      "updatedAt": "2026-12-22T16:29:14.918Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/moment/diff.js was ready: The patch is limited to the two requested NaN replacements in src/lib/moment/diff.js and preserves behavior. No other files were touched, and the supplied test run passed.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_6495749d-ec49-4f83-b1b3-7905ee477f61",
+      "createdAt": "2026-12-22T16:34:10.026Z",
+      "updatedAt": "2026-12-22T16:34:10.026Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/locale/calendar.js was ready: Minimal one-line change only: the exported binding was made const as requested. Behavior remains identical and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_286a9dcf-2c30-451b-8c3b-0c3a8de8a8d6",
+      "createdAt": "2026-12-22T16:39:00.510Z",
+      "updatedAt": "2026-12-22T16:39:00.510Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/locale/formats.js was ready: Minimal single-file change replaces exported var with const and keeps the object value unchanged. Tests passed and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_967b1906-d3eb-46e6-800e-f2d057605695",
+      "createdAt": "2026-12-22T16:43:50.868Z",
+      "updatedAt": "2026-12-22T16:43:50.868Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/locale/relative.js was ready: The change is minimal and exactly addresses the exported mutable binding by switching `var` to `const` in the only touched file. Behaviour and export shape remain unchanged.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_aa5c38b2-e3bd-4e27-967d-5c286251d226",
+      "createdAt": "2026-12-22T16:48:05.521Z",
+      "updatedAt": "2026-12-22T16:48:05.521Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/day-of-month.js was ready: Single-line export binding change matches the brief and keeps behaviour identical. No other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_13324f79-9009-4e2c-9708-b5c954361567",
+      "createdAt": "2026-12-22T16:53:00.270Z",
+      "updatedAt": "2026-12-22T16:53:00.270Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/hour.js was ready: The change is minimal and confined to the requested export, switching `var` to `const` without altering runtime behavior. No other files or unrelated code were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_efecd4c5-be13-4b01-966d-2fd6ab0ff17d",
+      "createdAt": "2026-12-22T16:58:42.866Z",
+      "updatedAt": "2026-12-22T16:58:42.866Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/minute.js was ready: Minimal safe change: exported mutable var was tightened to const in the requested file only. Tests passed and no behavior-sensitive paths were altered.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_6132fdf0-28e3-4791-ba51-8008a9c1ddfb",
+      "createdAt": "2026-12-22T17:03:29.246Z",
+      "updatedAt": "2026-12-22T17:03:29.246Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/second.js was ready: Minimal change only in src/lib/units/second.js: mutable exported var replaced with const, with no behavior impact. No other files were touched and tests already passed.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_b1110320-738c-456a-b6a5-6cdfaae8d19e",
+      "createdAt": "2026-12-22T17:10:45.510Z",
+      "updatedAt": "2026-12-22T17:10:45.510Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/week.js was ready: Minimal one-line change only in src/lib/units/week.js replaces the exported var with const and preserves behaviour. No other files or unrelated code were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_c56d005b-91e4-4810-9c61-2aedde52c452",
+      "createdAt": "2026-12-22T17:18:38.738Z",
+      "updatedAt": "2026-12-22T17:18:38.738Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/create/from-string-and-array.js was ready: The change is minimal and isolated to the requested file, replacing `NaN` with `Number.NaN` without affecting behavior. No other files were touched, and the diff matches the brief.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_068856b7-9ef5-4ef1-aaaf-ca93e6829924",
+      "createdAt": "2026-12-22T17:26:55.558Z",
+      "updatedAt": "2026-12-22T17:26:55.558Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/duration/as.js was ready: Single-line change matches the brief: `NaN` was replaced with `Number.NaN` in the invalid-duration guard only. No other files or behavior paths were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_040706f4-6782-4e2b-a1ad-b673f2e6074c",
+      "createdAt": "2026-12-22T17:34:57.024Z",
+      "updatedAt": "2026-12-22T17:34:57.024Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/units/offset.js was ready: Single-line change only in src/lib/units/offset.js, replacing the global NaN with Number.NaN as requested. Behaviour is identical and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_c4301aa7-a63f-450e-850d-976c4f557d04",
+      "createdAt": "2026-12-22T17:42:48.904Z",
+      "updatedAt": "2026-12-22T17:42:48.904Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/create/from-anything.js was ready: Single-file, single-line change matches the brief exactly and preserves behavior. No unrelated files were touched, and the provided test run is green.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_b672270b-2e4c-4eb6-b2d9-a66c2e19e114",
+      "createdAt": "2026-12-22T17:50:42.961Z",
+      "updatedAt": "2026-12-22T17:50:42.961Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/create/from-object.js was ready: Minimal one-line change only in src/lib/create/from-object.js, replacing global parseInt with Number.parseInt as requested. Behaviour should remain identical and the diff guard confirms no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_52badd1e-331a-4b5e-bed3-ad50f41dfc84",
+      "createdAt": "2026-12-22T17:58:36.714Z",
+      "updatedAt": "2026-12-22T17:58:36.714Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/units/era.js was ready: Single-line change in src/lib/units/era.js replaces global parseInt with Number.parseInt and preserves behavior. No other files were touched, and the supplied tests passed.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_f98f91a7-e487-4359-b86f-64484d4860b7",
+      "createdAt": "2026-12-22T18:06:43.453Z",
+      "updatedAt": "2026-12-22T18:06:43.453Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/units/timestamp.js was ready: Minimal rule-only change in the requested file: global parseFloat was replaced with Number.parseFloat without altering logic. No other files were touched, and the provided tests already passed.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_3ab802d1-fa45-48f5-a0c8-e65e200db56e",
+      "createdAt": "2026-12-22T18:14:44.793Z",
+      "updatedAt": "2026-12-22T18:14:44.793Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/units/year.js was ready: The change is minimal and limited to the requested replacement in src/lib/units/year.js. Behaviour should remain identical because Number.parseInt is the same function as parseInt for this usage.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_46a785e0-9d0c-4b88-a593-c3e2fe6c29d9",
+      "createdAt": "2026-12-22T18:23:32.992Z",
+      "updatedAt": "2026-12-22T18:23:32.992Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/locale/ja.js was ready: The change is minimal and limited to the requested global-to-Number.parseInt substitution in src/locale/ja.js. Behaviour should remain identical because the radix and fallback expression are unchanged.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_6997fc7c-06d0-48ce-b9cc-8e8cce37b1b0",
+      "createdAt": "2026-12-22T18:31:38.252Z",
+      "updatedAt": "2026-12-22T18:31:38.252Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/year.js was ready: Minimal one-line change only in src/lib/units/year.js, switching the exported binding from var to const as requested. Behavior should remain identical and the test run passed.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_07027393-0849-467f-9d55-59fa817cfc80",
+      "createdAt": "2026-12-22T18:37:11.410Z",
+      "updatedAt": "2026-12-22T18:37:11.410Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/locale/invalid.js was ready: Minimal fix only: the exported binding was changed from var to const in the requested file. Behavior is unchanged and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_d718fa4c-fe7e-40d1-87f8-bd57a85c4e3f",
+      "createdAt": "2026-12-22T18:39:58.935Z",
+      "updatedAt": "2026-12-22T18:39:58.935Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/moment/min-max.js was ready: Single-file change is minimal and directly addresses the exported mutable binding by switching var to const. Behaviour should remain identical because the binding is never reassigned, and tests already passed.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_4d13db8d-eb6f-4ac5-a4f8-825a6c0d3a14",
+      "createdAt": "2026-12-22T18:45:13.410Z",
+      "updatedAt": "2026-12-22T18:45:13.410Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/constants.js was ready: Minimal one-line change only: exported YEAR binding is now const, with no behavior impact. No other files were touched and the provided test run passed.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_57de891c-6cf2-409b-8c6e-0ef5589645c1",
+      "createdAt": "2026-12-22T18:50:09.759Z",
+      "updatedAt": "2026-12-22T18:50:09.759Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/units/day-of-week.js was rejected: No change was committed.; Gatekeeper rejected: No file change was committed, so the required S7773 replacements are still missing. Please apply only the specified edits in src/lib/units/day-of-week.js and preserve behavior exactly.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_c6500e80-0178-4542-be17-9a2ba982f1bb",
+      "createdAt": "2026-12-22T18:53:19.205Z",
+      "updatedAt": "2026-12-22T18:53:19.205Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/duration/valid.js was rejected: Gatekeeper rejected: The change is not behavior-identical: `isNaN(m[key])` was replaced with `Number.isNaN(+m[key])`, which alters coercion semantics for visible inputs. The brief only allowed the three specified global-to-Number substitutions, so this needs to be limited to those exact replacements.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_adb07820-61b1-45af-8455-9f4f07751f83",
+      "createdAt": "2026-12-22T19:05:07.710Z",
+      "updatedAt": "2026-12-22T19:05:07.710Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/units/month.js was rejected: No change was committed.; Gatekeeper rejected: No change was committed, so the requested `Number.isNaN`/`Number.NaN` substitution in `src/lib/units/month.js` is still missing. Please apply only that minimal edit and leave all other behavior unchanged.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_f3785c94-c26f-4e5d-91ad-44c67779dbd6",
+      "createdAt": "2026-12-22T19:08:12.728Z",
+      "updatedAt": "2026-12-22T19:08:12.728Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/units/millisecond.js was rejected: Gatekeeper rejected: The diff does not match the brief: it leaves `token` as a mutable `var`, so the exported bindings change beyond the requested minimal fix. Please keep behavior identical but replace the exported mutable declaration only as instructed.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_841f1548-6483-4559-8a9c-8df328e4161b",
+      "createdAt": "2026-12-22T19:15:03.804Z",
+      "updatedAt": "2026-12-22T19:15:03.804Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/duration/create.js was rejected: tests failed; Gatekeeper rejected: The diff matches the requested replacements, but the provided test output shows existing behavior-sensitive failures in the duration path, so I can’t approve unchanged-behavior claims from this handover. Please verify the file-only edit against the failing ISO 8601 cases before merging.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_294cfb92-69bf-4416-9db8-1da67df39a93",
+      "createdAt": "2026-12-22T19:19:41.124Z",
+      "updatedAt": "2026-12-22T19:19:41.124Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/create/date-from-array.js was ready: The diff is minimal and limited to the two requested `isFinite` replacements in the specified file. Behaviour should remain identical for these checks, and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_9393f6b1-388e-48f5-afb5-8e8c04258ebe",
+      "createdAt": "2026-12-22T19:25:05.338Z",
+      "updatedAt": "2026-12-22T19:25:05.338Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/lib/create/valid.js was ready: The change is limited to the requested Number static member substitutions in src/lib/create/valid.js. Behavior should remain identical for all visible inputs, and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_7bd16d41-fc70-4119-a9f9-f76fd9232b45",
+      "createdAt": "2026-12-22T19:31:33.215Z",
+      "updatedAt": "2026-12-22T19:31:33.215Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7773 in src/locale/lb.js was ready: Minimal behavior-preserving change only in src/locale/lb.js, matching the brief by swapping to Number.parseInt and Number.isNaN. No other files or unrelated code were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7773"
+      ],
+      "importance": 0.7,
+      "id": "mem_c967b024-9a50-4f62-abe9-9bd91d383e31",
+      "createdAt": "2026-12-22T19:37:32.818Z",
+      "updatedAt": "2026-12-22T19:37:32.818Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/utils/index-of.js was ready: The change is minimal and stays within the single allowed file. It replaces the mutable export binding with a const while preserving the existing fallback behavior and runtime branch selection.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_01209f14-df33-43c8-ab9a-4453508af5e7",
+      "createdAt": "2026-12-22T19:40:06.383Z",
+      "updatedAt": "2026-12-22T19:40:06.383Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/utils/keys.js was ready: The change is limited to replacing the exported mutable binding with an immutable one while preserving the existing feature-detection and fallback logic. Behaviour should remain identical for all visible inputs, and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_7b3de190-0fa1-4247-9b20-972e55c063c9",
+      "createdAt": "2026-12-22T19:45:09.342Z",
+      "updatedAt": "2026-12-22T19:45:09.342Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/utils/some.js was ready: The change is minimal and keeps the fallback behavior identical while removing the exported mutable binding. No other files were touched, and the provided test run passed.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_e8a18066-b24d-43cd-858d-645bf63ae568",
+      "createdAt": "2026-12-22T19:50:15.933Z",
+      "updatedAt": "2026-12-22T19:50:15.933Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/pl.js was rejected: No change was committed.; Gatekeeper rejected: No change was committed, so the issue remains unfixed. The requested minimal edit to src/locale/pl.js was not applied.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_cf1c6dec-e753-46af-a9fe-693c3459f57a",
+      "createdAt": "2026-12-22T19:53:15.077Z",
+      "updatedAt": "2026-12-22T19:53:15.077Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/en-il.js was ready: Minimal single-file change matches the brief: `~~` was replaced with `Math.trunc` in the ordinal branch only. Behavior should remain identical for the existing truncation use, and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_b982a7b5-7710-47e2-8867-b3e5f2a3373b",
+      "createdAt": "2026-12-22T20:01:33.114Z",
+      "updatedAt": "2026-12-22T20:01:33.114Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/en-in.js was ready: The change is minimal and limited to the requested truncation replacement in src/locale/en-in.js. Behaviour should remain identical for the ordinal logic, and no other files were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_34d8fd1d-f5da-47ef-941b-5bcaf26518fa",
+      "createdAt": "2026-12-22T20:05:10.156Z",
+      "updatedAt": "2026-12-22T20:05:10.156Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/en-nz.js was ready: Minimal one-line replacement in the specified locale file only. Behaviour is preserved for the visible input path, and no unrelated files or formatting were changed.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_db5090b3-e825-4a36-beb9-d5874a5037f9",
+      "createdAt": "2026-12-22T20:10:09.518Z",
+      "updatedAt": "2026-12-22T20:10:09.518Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/en-sg.js was ready: The change is minimal and confined to the requested file. Replacing `~~((number % 100) / 10)` with `Math.trunc((number % 100) / 10)` preserves the visible ordinal behavior for the same inputs.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_d21c8edc-9b7e-4bc2-9fca-9d23ae51dc5d",
+      "createdAt": "2026-12-22T20:15:18.677Z",
+      "updatedAt": "2026-12-22T20:15:18.677Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/sv.js was ready: Minimal single-file change only; `~~` was replaced with `Math.trunc` in the Swedish locale ordinal logic as requested. Behaviour should remain identical for all visible inputs, and no other files or formatting were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_8ff232a4-6420-4411-b6dc-ea3e7deeeba3",
+      "createdAt": "2026-12-22T20:20:05.136Z",
+      "updatedAt": "2026-12-22T20:20:05.136Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/tet.js was ready: The change is limited to src/locale/tet.js and replaces `~~` with `Math.trunc` in the same ordinal check. Behavior should remain identical for this expression, and no other files or paths were touched.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_4d425b2a-668d-41cd-ae50-c011d24f9956",
+      "createdAt": "2026-12-22T20:25:03.574Z",
+      "updatedAt": "2026-12-22T20:25:03.574Z"
+    },
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S7767 in src/locale/x-pseudo.js was ready: Minimal single-line change in the requested file only, replacing bitwise truncation with Math.trunc as specified. The diff preserves behavior for the visible input path and tests passed.",
+      "tags": [
+        "lesson",
+        "javascript:S7767"
+      ],
+      "importance": 0.7,
+      "id": "mem_28c798fc-e04b-4f3d-8d7c-11e5a26a91fa",
+      "createdAt": "2026-12-22T20:30:03.049Z",
+      "updatedAt": "2026-12-22T20:30:03.049Z"
+    }
+  ],
+  "blocks": [],
+  "links": [],
+  "operationsInMutationOrder": true,
+  "operations": [
+    {
+      "id": "memop_dd8f14f3-47ef-4702-b8c0-458fea489c4e",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T15:48:12.169Z",
+      "memoryId": "mem_46198e4d-3863-4bb3-850e-612da94b1f4a",
+      "after": {
+        "id": "mem_46198e4d-3863-4bb3-850e-612da94b1f4a",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/parse/regex.js was rejected: tests failed; new_violations 1 > 0; javascript:S3500 src/lib/parse/regex.js:50: Correct this attempt to modify \"regexes\" or use \"let\" in its declaration.; Gatekeeper rejected: The proposed const change introduces a new Sonar issue in the same file, so the fix is not behaviour-safe as submitted. Please keep the file limited to the minimal change that clears S6861 without creating additional findings.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T15:48:12.036Z",
+        "updatedAt": "2026-12-22T15:48:12.036Z"
+      }
+    },
+    {
+      "id": "memop_028487b5-21b8-46e8-af28-493c961d36f7",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T15:54:07.118Z",
+      "memoryId": "mem_901b3447-ebd9-40b6-9406-f450db92e62c",
+      "after": {
+        "id": "mem_901b3447-ebd9-40b6-9406-f450db92e62c",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/day-of-week.js was ready: The change is narrowly scoped to the three exported weekday arrays and preserves runtime values and export names. No other behavior-sensitive code was altered.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T15:54:07.022Z",
+        "updatedAt": "2026-12-22T15:54:07.022Z"
+      }
+    },
+    {
+      "id": "memop_d595ecec-e608-4346-98b7-ded1906daa87",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T15:58:49.501Z",
+      "memoryId": "mem_30a72766-30bf-466b-912c-03f42e1d06c8",
+      "after": {
+        "id": "mem_30a72766-30bf-466b-912c-03f42e1d06c8",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/format/format.js was ready: The change is minimal and only makes the exported formatting token binding immutable while preserving the existing export shape and runtime behavior. No other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T15:58:49.493Z",
+        "updatedAt": "2026-12-22T15:58:49.493Z"
+      }
+    },
+    {
+      "id": "memop_44bbc8f0-5725-4e07-b347-8734062cebb9",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:05:04.109Z",
+      "memoryId": "mem_670478ed-8890-4d2e-a749-b917589edf32",
+      "after": {
+        "id": "mem_670478ed-8890-4d2e-a749-b917589edf32",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/locale/ordinal.js was ready: Minimal, behavior-preserving change: the exported locale ordinal string is now a const while keeping the same value and exports. Only the reported file was touched, and the change matches the rule without affecting runtime behavior.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:05:04.097Z",
+        "updatedAt": "2026-12-22T16:05:04.097Z"
+      }
+    },
+    {
+      "id": "memop_d58062fb-2279-4daa-abc4-886b07759173",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:10:02.847Z",
+      "memoryId": "mem_38376940-4aff-4f63-aa89-4707cd16ec16",
+      "after": {
+        "id": "mem_38376940-4aff-4f63-aa89-4707cd16ec16",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/locale/base-config.js was ready: Minimal one-line change only in the requested file, switching the exported binding from var to const with identical runtime behavior. No unrelated files or formatting were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:10:02.839Z",
+        "updatedAt": "2026-12-22T16:10:02.839Z"
+      }
+    },
+    {
+      "id": "memop_a1c2bf1f-d883-4c62-8a6a-4e5d7ce1164f",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:13:40.725Z",
+      "memoryId": "mem_c36b9040-4849-4c4c-bb88-1e24576e974f",
+      "after": {
+        "id": "mem_c36b9040-4849-4c4c-bb88-1e24576e974f",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/create/from-string.js was ready: The change is limited to the six requested parseInt replacements in src/lib/create/from-string.js and preserves behavior. No unrelated files or logic were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:13:40.719Z",
+        "updatedAt": "2026-12-22T16:13:40.719Z"
+      }
+    },
+    {
+      "id": "memop_e337037f-1d8b-4571-867f-f1577b8665f2",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:18:14.145Z",
+      "memoryId": "mem_780fea27-adf5-49f9-9ccc-595d86445ae8",
+      "after": {
+        "id": "mem_780fea27-adf5-49f9-9ccc-595d86445ae8",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/moment/get-set.js was rejected: tests failed; Gatekeeper rejected: The diff matches the requested replacements, but the provided test output shows existing failures in setters behavior, so this change cannot be approved as-is. No extra files were touched, but the handover should flag the failing suite for the Gatekeeper to investigate.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:18:14.136Z",
+        "updatedAt": "2026-12-22T16:18:14.136Z"
+      }
+    },
+    {
+      "id": "memop_5dc623e3-6627-4e30-9034-809d442e3fdd",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:23:35.063Z",
+      "memoryId": "mem_714ae699-5d13-46a2-af74-4eb8a9001cd7",
+      "after": {
+        "id": "mem_714ae699-5d13-46a2-af74-4eb8a9001cd7",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/duration/get.js was ready: The change is limited to the two requested NaN replacements in src/lib/duration/get.js and preserves behavior. No other files were touched, and the provided test run already passed.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:23:35.053Z",
+        "updatedAt": "2026-12-22T16:23:35.053Z"
+      }
+    },
+    {
+      "id": "memop_93610a0d-9a7f-41ac-8461-c69543632d8a",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:29:14.934Z",
+      "memoryId": "mem_510ae639-e400-46a7-b21b-82696167cb22",
+      "after": {
+        "id": "mem_510ae639-e400-46a7-b21b-82696167cb22",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/moment/constructor.js was ready: The change is limited to the reported NaN replacements in src/lib/moment/constructor.js and preserves behavior. No other files were touched, and the existing test results are green.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:29:14.918Z",
+        "updatedAt": "2026-12-22T16:29:14.918Z"
+      }
+    },
+    {
+      "id": "memop_4aa96ee0-fed8-4130-8f26-da44e0d5ca04",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:34:10.035Z",
+      "memoryId": "mem_6495749d-ec49-4f83-b1b3-7905ee477f61",
+      "after": {
+        "id": "mem_6495749d-ec49-4f83-b1b3-7905ee477f61",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/moment/diff.js was ready: The patch is limited to the two requested NaN replacements in src/lib/moment/diff.js and preserves behavior. No other files were touched, and the supplied test run passed.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:34:10.026Z",
+        "updatedAt": "2026-12-22T16:34:10.026Z"
+      }
+    },
+    {
+      "id": "memop_d9803ec1-c3e6-4786-9bf2-d3964688f524",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:39:00.520Z",
+      "memoryId": "mem_286a9dcf-2c30-451b-8c3b-0c3a8de8a8d6",
+      "after": {
+        "id": "mem_286a9dcf-2c30-451b-8c3b-0c3a8de8a8d6",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/locale/calendar.js was ready: Minimal one-line change only: the exported binding was made const as requested. Behavior remains identical and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:39:00.510Z",
+        "updatedAt": "2026-12-22T16:39:00.510Z"
+      }
+    },
+    {
+      "id": "memop_9c2deac7-e8c6-43cf-ab2e-26484f7688d7",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:43:50.875Z",
+      "memoryId": "mem_967b1906-d3eb-46e6-800e-f2d057605695",
+      "after": {
+        "id": "mem_967b1906-d3eb-46e6-800e-f2d057605695",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/locale/formats.js was ready: Minimal single-file change replaces exported var with const and keeps the object value unchanged. Tests passed and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:43:50.868Z",
+        "updatedAt": "2026-12-22T16:43:50.868Z"
+      }
+    },
+    {
+      "id": "memop_2fe42f07-457d-4db9-a4d8-9025ebee4e13",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:48:05.541Z",
+      "memoryId": "mem_aa5c38b2-e3bd-4e27-967d-5c286251d226",
+      "after": {
+        "id": "mem_aa5c38b2-e3bd-4e27-967d-5c286251d226",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/locale/relative.js was ready: The change is minimal and exactly addresses the exported mutable binding by switching `var` to `const` in the only touched file. Behaviour and export shape remain unchanged.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:48:05.521Z",
+        "updatedAt": "2026-12-22T16:48:05.521Z"
+      }
+    },
+    {
+      "id": "memop_cbcab4cf-b106-456a-bf56-50c04fef45f0",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:53:00.278Z",
+      "memoryId": "mem_13324f79-9009-4e2c-9708-b5c954361567",
+      "after": {
+        "id": "mem_13324f79-9009-4e2c-9708-b5c954361567",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/day-of-month.js was ready: Single-line export binding change matches the brief and keeps behaviour identical. No other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:53:00.270Z",
+        "updatedAt": "2026-12-22T16:53:00.270Z"
+      }
+    },
+    {
+      "id": "memop_d53efe05-89bf-4b54-96c5-bf05b68bba32",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T16:58:42.874Z",
+      "memoryId": "mem_efecd4c5-be13-4b01-966d-2fd6ab0ff17d",
+      "after": {
+        "id": "mem_efecd4c5-be13-4b01-966d-2fd6ab0ff17d",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/hour.js was ready: The change is minimal and confined to the requested export, switching `var` to `const` without altering runtime behavior. No other files or unrelated code were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T16:58:42.866Z",
+        "updatedAt": "2026-12-22T16:58:42.866Z"
+      }
+    },
+    {
+      "id": "memop_ff016264-2348-4b1b-91f2-b2d0cd7810ce",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:03:29.252Z",
+      "memoryId": "mem_6132fdf0-28e3-4791-ba51-8008a9c1ddfb",
+      "after": {
+        "id": "mem_6132fdf0-28e3-4791-ba51-8008a9c1ddfb",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/minute.js was ready: Minimal safe change: exported mutable var was tightened to const in the requested file only. Tests passed and no behavior-sensitive paths were altered.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:03:29.246Z",
+        "updatedAt": "2026-12-22T17:03:29.246Z"
+      }
+    },
+    {
+      "id": "memop_f4125556-31f5-49ce-9bad-08911010fc7b",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:10:45.547Z",
+      "memoryId": "mem_b1110320-738c-456a-b6a5-6cdfaae8d19e",
+      "after": {
+        "id": "mem_b1110320-738c-456a-b6a5-6cdfaae8d19e",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/second.js was ready: Minimal change only in src/lib/units/second.js: mutable exported var replaced with const, with no behavior impact. No other files were touched and tests already passed.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:10:45.510Z",
+        "updatedAt": "2026-12-22T17:10:45.510Z"
+      }
+    },
+    {
+      "id": "memop_2ea16067-c061-421c-a1ca-a2e81204fc1d",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:18:38.757Z",
+      "memoryId": "mem_c56d005b-91e4-4810-9c61-2aedde52c452",
+      "after": {
+        "id": "mem_c56d005b-91e4-4810-9c61-2aedde52c452",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/week.js was ready: Minimal one-line change only in src/lib/units/week.js replaces the exported var with const and preserves behaviour. No other files or unrelated code were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:18:38.738Z",
+        "updatedAt": "2026-12-22T17:18:38.738Z"
+      }
+    },
+    {
+      "id": "memop_5672994f-8ea8-45ba-adeb-f6dbcb51491b",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:26:55.599Z",
+      "memoryId": "mem_068856b7-9ef5-4ef1-aaaf-ca93e6829924",
+      "after": {
+        "id": "mem_068856b7-9ef5-4ef1-aaaf-ca93e6829924",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/create/from-string-and-array.js was ready: The change is minimal and isolated to the requested file, replacing `NaN` with `Number.NaN` without affecting behavior. No other files were touched, and the diff matches the brief.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:26:55.558Z",
+        "updatedAt": "2026-12-22T17:26:55.558Z"
+      }
+    },
+    {
+      "id": "memop_abf4738e-643c-4ab5-9333-2cb6347d9595",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:34:57.036Z",
+      "memoryId": "mem_040706f4-6782-4e2b-a1ad-b673f2e6074c",
+      "after": {
+        "id": "mem_040706f4-6782-4e2b-a1ad-b673f2e6074c",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/duration/as.js was ready: Single-line change matches the brief: `NaN` was replaced with `Number.NaN` in the invalid-duration guard only. No other files or behavior paths were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:34:57.024Z",
+        "updatedAt": "2026-12-22T17:34:57.024Z"
+      }
+    },
+    {
+      "id": "memop_6afaddf4-e58c-4906-b8ab-7f89864ba432",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:42:48.949Z",
+      "memoryId": "mem_c4301aa7-a63f-450e-850d-976c4f557d04",
+      "after": {
+        "id": "mem_c4301aa7-a63f-450e-850d-976c4f557d04",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/units/offset.js was ready: Single-line change only in src/lib/units/offset.js, replacing the global NaN with Number.NaN as requested. Behaviour is identical and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:42:48.904Z",
+        "updatedAt": "2026-12-22T17:42:48.904Z"
+      }
+    },
+    {
+      "id": "memop_4cf5c2c0-fe74-4eae-8d30-102e0b045fe2",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:50:42.981Z",
+      "memoryId": "mem_b672270b-2e4c-4eb6-b2d9-a66c2e19e114",
+      "after": {
+        "id": "mem_b672270b-2e4c-4eb6-b2d9-a66c2e19e114",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/create/from-anything.js was ready: Single-file, single-line change matches the brief exactly and preserves behavior. No unrelated files were touched, and the provided test run is green.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:50:42.961Z",
+        "updatedAt": "2026-12-22T17:50:42.961Z"
+      }
+    },
+    {
+      "id": "memop_3ce9494f-fbe5-4164-85da-c69b607881f3",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T17:58:36.733Z",
+      "memoryId": "mem_52badd1e-331a-4b5e-bed3-ad50f41dfc84",
+      "after": {
+        "id": "mem_52badd1e-331a-4b5e-bed3-ad50f41dfc84",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/create/from-object.js was ready: Minimal one-line change only in src/lib/create/from-object.js, replacing global parseInt with Number.parseInt as requested. Behaviour should remain identical and the diff guard confirms no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T17:58:36.714Z",
+        "updatedAt": "2026-12-22T17:58:36.714Z"
+      }
+    },
+    {
+      "id": "memop_c8904e60-2e20-4f61-bc71-d60964d726cc",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:06:43.474Z",
+      "memoryId": "mem_f98f91a7-e487-4359-b86f-64484d4860b7",
+      "after": {
+        "id": "mem_f98f91a7-e487-4359-b86f-64484d4860b7",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/units/era.js was ready: Single-line change in src/lib/units/era.js replaces global parseInt with Number.parseInt and preserves behavior. No other files were touched, and the supplied tests passed.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:06:43.453Z",
+        "updatedAt": "2026-12-22T18:06:43.453Z"
+      }
+    },
+    {
+      "id": "memop_94bb6148-581e-4c45-b1d1-1470c3f2004b",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:14:44.818Z",
+      "memoryId": "mem_3ab802d1-fa45-48f5-a0c8-e65e200db56e",
+      "after": {
+        "id": "mem_3ab802d1-fa45-48f5-a0c8-e65e200db56e",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/units/timestamp.js was ready: Minimal rule-only change in the requested file: global parseFloat was replaced with Number.parseFloat without altering logic. No other files were touched, and the provided tests already passed.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:14:44.793Z",
+        "updatedAt": "2026-12-22T18:14:44.793Z"
+      }
+    },
+    {
+      "id": "memop_9ae41450-9bb5-4ce4-82af-214df5a1a8ab",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:23:33.015Z",
+      "memoryId": "mem_46a785e0-9d0c-4b88-a593-c3e2fe6c29d9",
+      "after": {
+        "id": "mem_46a785e0-9d0c-4b88-a593-c3e2fe6c29d9",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/units/year.js was ready: The change is minimal and limited to the requested replacement in src/lib/units/year.js. Behaviour should remain identical because Number.parseInt is the same function as parseInt for this usage.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:23:32.992Z",
+        "updatedAt": "2026-12-22T18:23:32.992Z"
+      }
+    },
+    {
+      "id": "memop_bc6ba511-b13f-4805-9bfe-9ec58ebcfb11",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:31:38.275Z",
+      "memoryId": "mem_6997fc7c-06d0-48ce-b9cc-8e8cce37b1b0",
+      "after": {
+        "id": "mem_6997fc7c-06d0-48ce-b9cc-8e8cce37b1b0",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/locale/ja.js was ready: The change is minimal and limited to the requested global-to-Number.parseInt substitution in src/locale/ja.js. Behaviour should remain identical because the radix and fallback expression are unchanged.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:31:38.252Z",
+        "updatedAt": "2026-12-22T18:31:38.252Z"
+      }
+    },
+    {
+      "id": "memop_897154ac-2057-4522-8064-a56536a3f745",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:37:11.428Z",
+      "memoryId": "mem_07027393-0849-467f-9d55-59fa817cfc80",
+      "after": {
+        "id": "mem_07027393-0849-467f-9d55-59fa817cfc80",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/year.js was ready: Minimal one-line change only in src/lib/units/year.js, switching the exported binding from var to const as requested. Behavior should remain identical and the test run passed.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:37:11.410Z",
+        "updatedAt": "2026-12-22T18:37:11.410Z"
+      }
+    },
+    {
+      "id": "memop_d2000f49-0f6a-4509-a982-efd2780c690d",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:39:58.997Z",
+      "memoryId": "mem_d718fa4c-fe7e-40d1-87f8-bd57a85c4e3f",
+      "after": {
+        "id": "mem_d718fa4c-fe7e-40d1-87f8-bd57a85c4e3f",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/locale/invalid.js was ready: Minimal fix only: the exported binding was changed from var to const in the requested file. Behavior is unchanged and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:39:58.935Z",
+        "updatedAt": "2026-12-22T18:39:58.935Z"
+      }
+    },
+    {
+      "id": "memop_1a4be3a8-aa0e-4d6e-a1d7-d418ff3709a4",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:45:13.472Z",
+      "memoryId": "mem_4d13db8d-eb6f-4ac5-a4f8-825a6c0d3a14",
+      "after": {
+        "id": "mem_4d13db8d-eb6f-4ac5-a4f8-825a6c0d3a14",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/moment/min-max.js was ready: Single-file change is minimal and directly addresses the exported mutable binding by switching var to const. Behaviour should remain identical because the binding is never reassigned, and tests already passed.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:45:13.410Z",
+        "updatedAt": "2026-12-22T18:45:13.410Z"
+      }
+    },
+    {
+      "id": "memop_0367db9d-c8f4-44ac-882c-4bea1fd1cbfc",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:50:09.767Z",
+      "memoryId": "mem_57de891c-6cf2-409b-8c6e-0ef5589645c1",
+      "after": {
+        "id": "mem_57de891c-6cf2-409b-8c6e-0ef5589645c1",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/constants.js was ready: Minimal one-line change only: exported YEAR binding is now const, with no behavior impact. No other files were touched and the provided test run passed.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:50:09.759Z",
+        "updatedAt": "2026-12-22T18:50:09.759Z"
+      }
+    },
+    {
+      "id": "memop_851569fc-f052-437e-b752-47d2be991a27",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T18:53:19.214Z",
+      "memoryId": "mem_c6500e80-0178-4542-be17-9a2ba982f1bb",
+      "after": {
+        "id": "mem_c6500e80-0178-4542-be17-9a2ba982f1bb",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/units/day-of-week.js was rejected: No change was committed.; Gatekeeper rejected: No file change was committed, so the required S7773 replacements are still missing. Please apply only the specified edits in src/lib/units/day-of-week.js and preserve behavior exactly.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T18:53:19.205Z",
+        "updatedAt": "2026-12-22T18:53:19.205Z"
+      }
+    },
+    {
+      "id": "memop_81e7e3b2-48ff-4f1c-b82d-9f26e4545e0a",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:05:07.717Z",
+      "memoryId": "mem_adb07820-61b1-45af-8455-9f4f07751f83",
+      "after": {
+        "id": "mem_adb07820-61b1-45af-8455-9f4f07751f83",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/duration/valid.js was rejected: Gatekeeper rejected: The change is not behavior-identical: `isNaN(m[key])` was replaced with `Number.isNaN(+m[key])`, which alters coercion semantics for visible inputs. The brief only allowed the three specified global-to-Number substitutions, so this needs to be limited to those exact replacements.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:05:07.710Z",
+        "updatedAt": "2026-12-22T19:05:07.710Z"
+      }
+    },
+    {
+      "id": "memop_ebeb7879-67b5-45c4-9d73-c0c8621bfd73",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:08:12.733Z",
+      "memoryId": "mem_f3785c94-c26f-4e5d-91ad-44c67779dbd6",
+      "after": {
+        "id": "mem_f3785c94-c26f-4e5d-91ad-44c67779dbd6",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/units/month.js was rejected: No change was committed.; Gatekeeper rejected: No change was committed, so the requested `Number.isNaN`/`Number.NaN` substitution in `src/lib/units/month.js` is still missing. Please apply only that minimal edit and leave all other behavior unchanged.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:08:12.728Z",
+        "updatedAt": "2026-12-22T19:08:12.728Z"
+      }
+    },
+    {
+      "id": "memop_08d75685-9b18-42e7-bd34-b2486da1bced",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:15:03.809Z",
+      "memoryId": "mem_841f1548-6483-4559-8a9c-8df328e4161b",
+      "after": {
+        "id": "mem_841f1548-6483-4559-8a9c-8df328e4161b",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/units/millisecond.js was rejected: Gatekeeper rejected: The diff does not match the brief: it leaves `token` as a mutable `var`, so the exported bindings change beyond the requested minimal fix. Please keep behavior identical but replace the exported mutable declaration only as instructed.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:15:03.804Z",
+        "updatedAt": "2026-12-22T19:15:03.804Z"
+      }
+    },
+    {
+      "id": "memop_95ac2dcc-40b3-475d-add0-2c9f3c2a6a4d",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:19:41.188Z",
+      "memoryId": "mem_294cfb92-69bf-4416-9db8-1da67df39a93",
+      "after": {
+        "id": "mem_294cfb92-69bf-4416-9db8-1da67df39a93",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/duration/create.js was rejected: tests failed; Gatekeeper rejected: The diff matches the requested replacements, but the provided test output shows existing behavior-sensitive failures in the duration path, so I can’t approve unchanged-behavior claims from this handover. Please verify the file-only edit against the failing ISO 8601 cases before merging.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:19:41.124Z",
+        "updatedAt": "2026-12-22T19:19:41.124Z"
+      }
+    },
+    {
+      "id": "memop_211b014b-1ca4-4286-8b96-5c336f501e63",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:25:05.350Z",
+      "memoryId": "mem_9393f6b1-388e-48f5-afb5-8e8c04258ebe",
+      "after": {
+        "id": "mem_9393f6b1-388e-48f5-afb5-8e8c04258ebe",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/create/date-from-array.js was ready: The diff is minimal and limited to the two requested `isFinite` replacements in the specified file. Behaviour should remain identical for these checks, and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:25:05.338Z",
+        "updatedAt": "2026-12-22T19:25:05.338Z"
+      }
+    },
+    {
+      "id": "memop_f63a1445-2b17-4fc6-bb9c-a487c942d247",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:31:33.219Z",
+      "memoryId": "mem_7bd16d41-fc70-4119-a9f9-f76fd9232b45",
+      "after": {
+        "id": "mem_7bd16d41-fc70-4119-a9f9-f76fd9232b45",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/lib/create/valid.js was ready: The change is limited to the requested Number static member substitutions in src/lib/create/valid.js. Behavior should remain identical for all visible inputs, and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:31:33.215Z",
+        "updatedAt": "2026-12-22T19:31:33.215Z"
+      }
+    },
+    {
+      "id": "memop_d0f3b9ed-f160-419a-a270-a31a03ae63dc",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:37:32.822Z",
+      "memoryId": "mem_c967b024-9a50-4f62-abe9-9bd91d383e31",
+      "after": {
+        "id": "mem_c967b024-9a50-4f62-abe9-9bd91d383e31",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7773 in src/locale/lb.js was ready: Minimal behavior-preserving change only in src/locale/lb.js, matching the brief by swapping to Number.parseInt and Number.isNaN. No other files or unrelated code were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7773"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:37:32.818Z",
+        "updatedAt": "2026-12-22T19:37:32.818Z"
+      }
+    },
+    {
+      "id": "memop_cbde7f1c-9b67-4e24-a2d2-285f0fed8768",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:40:06.387Z",
+      "memoryId": "mem_01209f14-df33-43c8-ab9a-4453508af5e7",
+      "after": {
+        "id": "mem_01209f14-df33-43c8-ab9a-4453508af5e7",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/utils/index-of.js was ready: The change is minimal and stays within the single allowed file. It replaces the mutable export binding with a const while preserving the existing fallback behavior and runtime branch selection.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:40:06.383Z",
+        "updatedAt": "2026-12-22T19:40:06.383Z"
+      }
+    },
+    {
+      "id": "memop_46124642-23fa-421b-bbda-69250af63deb",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:45:09.346Z",
+      "memoryId": "mem_7b3de190-0fa1-4247-9b20-972e55c063c9",
+      "after": {
+        "id": "mem_7b3de190-0fa1-4247-9b20-972e55c063c9",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/utils/keys.js was ready: The change is limited to replacing the exported mutable binding with an immutable one while preserving the existing feature-detection and fallback logic. Behaviour should remain identical for all visible inputs, and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:45:09.342Z",
+        "updatedAt": "2026-12-22T19:45:09.342Z"
+      }
+    },
+    {
+      "id": "memop_4d730e0f-c0ba-48ee-8faf-cf62a3c6e5ed",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:50:15.939Z",
+      "memoryId": "mem_e8a18066-b24d-43cd-858d-645bf63ae568",
+      "after": {
+        "id": "mem_e8a18066-b24d-43cd-858d-645bf63ae568",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/utils/some.js was ready: The change is minimal and keeps the fallback behavior identical while removing the exported mutable binding. No other files were touched, and the provided test run passed.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:50:15.933Z",
+        "updatedAt": "2026-12-22T19:50:15.933Z"
+      }
+    },
+    {
+      "id": "memop_0d7cdb3a-d26c-4137-a45b-1ff4bf3ac381",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T19:53:15.082Z",
+      "memoryId": "mem_cf1c6dec-e753-46af-a9fe-693c3459f57a",
+      "after": {
+        "id": "mem_cf1c6dec-e753-46af-a9fe-693c3459f57a",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/pl.js was rejected: No change was committed.; Gatekeeper rejected: No change was committed, so the issue remains unfixed. The requested minimal edit to src/locale/pl.js was not applied.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T19:53:15.077Z",
+        "updatedAt": "2026-12-22T19:53:15.077Z"
+      }
+    },
+    {
+      "id": "memop_5076d143-2f9f-461b-be48-60d6143ba368",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T20:01:33.118Z",
+      "memoryId": "mem_b982a7b5-7710-47e2-8867-b3e5f2a3373b",
+      "after": {
+        "id": "mem_b982a7b5-7710-47e2-8867-b3e5f2a3373b",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/en-il.js was ready: Minimal single-file change matches the brief: `~~` was replaced with `Math.trunc` in the ordinal branch only. Behavior should remain identical for the existing truncation use, and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T20:01:33.114Z",
+        "updatedAt": "2026-12-22T20:01:33.114Z"
+      }
+    },
+    {
+      "id": "memop_a8fd7dc1-e76a-4786-8c89-41cb860ddb78",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T20:05:10.160Z",
+      "memoryId": "mem_34d8fd1d-f5da-47ef-941b-5bcaf26518fa",
+      "after": {
+        "id": "mem_34d8fd1d-f5da-47ef-941b-5bcaf26518fa",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/en-in.js was ready: The change is minimal and limited to the requested truncation replacement in src/locale/en-in.js. Behaviour should remain identical for the ordinal logic, and no other files were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T20:05:10.156Z",
+        "updatedAt": "2026-12-22T20:05:10.156Z"
+      }
+    },
+    {
+      "id": "memop_4053dad2-427b-49f0-ba17-736e5cd132a9",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T20:10:09.522Z",
+      "memoryId": "mem_db5090b3-e825-4a36-beb9-d5874a5037f9",
+      "after": {
+        "id": "mem_db5090b3-e825-4a36-beb9-d5874a5037f9",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/en-nz.js was ready: Minimal one-line replacement in the specified locale file only. Behaviour is preserved for the visible input path, and no unrelated files or formatting were changed.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T20:10:09.518Z",
+        "updatedAt": "2026-12-22T20:10:09.518Z"
+      }
+    },
+    {
+      "id": "memop_1cf9d350-0214-42fc-9ff9-3b84d552cbc3",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T20:15:18.681Z",
+      "memoryId": "mem_d21c8edc-9b7e-4bc2-9fca-9d23ae51dc5d",
+      "after": {
+        "id": "mem_d21c8edc-9b7e-4bc2-9fca-9d23ae51dc5d",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/en-sg.js was ready: The change is minimal and confined to the requested file. Replacing `~~((number % 100) / 10)` with `Math.trunc((number % 100) / 10)` preserves the visible ordinal behavior for the same inputs.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T20:15:18.677Z",
+        "updatedAt": "2026-12-22T20:15:18.677Z"
+      }
+    },
+    {
+      "id": "memop_ace442ae-0306-4d07-a270-1d9be50a8603",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T20:20:05.141Z",
+      "memoryId": "mem_8ff232a4-6420-4411-b6dc-ea3e7deeeba3",
+      "after": {
+        "id": "mem_8ff232a4-6420-4411-b6dc-ea3e7deeeba3",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/sv.js was ready: Minimal single-file change only; `~~` was replaced with `Math.trunc` in the Swedish locale ordinal logic as requested. Behaviour should remain identical for all visible inputs, and no other files or formatting were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T20:20:05.136Z",
+        "updatedAt": "2026-12-22T20:20:05.136Z"
+      }
+    },
+    {
+      "id": "memop_5e7daca7-41ec-4b16-88c2-11b2b089554a",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T20:25:03.578Z",
+      "memoryId": "mem_4d425b2a-668d-41cd-ae50-c011d24f9956",
+      "after": {
+        "id": "mem_4d425b2a-668d-41cd-ae50-c011d24f9956",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/tet.js was ready: The change is limited to src/locale/tet.js and replaces `~~` with `Math.trunc` in the same ordinal check. Behavior should remain identical for this expression, and no other files or paths were touched.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T20:25:03.574Z",
+        "updatedAt": "2026-12-22T20:25:03.574Z"
+      }
+    },
+    {
+      "id": "memop_a65f687b-56e3-404e-84f3-b68ea1942a5c",
+      "kind": "record.put",
+      "createdAt": "2026-12-22T20:30:03.054Z",
+      "memoryId": "mem_28c798fc-e04b-4f3d-8d7c-11e5a26a91fa",
+      "after": {
+        "id": "mem_28c798fc-e04b-4f3d-8d7c-11e5a26a91fa",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S7767 in src/locale/x-pseudo.js was ready: Minimal single-line change in the requested file only, replacing bitwise truncation with Math.trunc as specified. The diff preserves behavior for the visible input path and tests passed.",
+        "tags": [
+          "lesson",
+          "javascript:S7767"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-22T20:30:03.049Z",
+        "updatedAt": "2026-12-22T20:30:03.049Z"
+      }
+    }
+  ]
+}

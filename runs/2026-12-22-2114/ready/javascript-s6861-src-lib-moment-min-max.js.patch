@@ -1,0 +1,27 @@
+From 6a34bd5a5848e169d22263294e0a89e8b4615bd6 Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:13:02 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-moment-min-max.js
+Tirion-Session: sess_fb2ecc0fe5b146e5
+---
+ src/lib/moment/min-max.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/moment/min-max.js b/src/lib/moment/min-max.js
+index 2ea8955..d411f36 100644
+--- a/src/lib/moment/min-max.js
++++ b/src/lib/moment/min-max.js
+@@ -3,7 +3,7 @@ import isArray from '../utils/is-array';
+ import { createLocal } from '../create/local';
+ import { createInvalid } from '../create/valid';
+ 
+-export var prototypeMin = deprecate(
++export const prototypeMin = deprecate(
+         'moment().min is deprecated, use moment.max instead. http://momentjs.com/guides/#/warnings/min-max/',
+         function () {
+             var other = createLocal.apply(null, arguments);
+-- 
+2.51.1.windows.1
+

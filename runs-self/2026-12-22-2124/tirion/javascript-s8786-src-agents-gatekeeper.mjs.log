@@ -1,0 +1,48 @@
+Brief:
+File: src/agents/gatekeeper.mjs; Rule: javascript:S8786
+
+src/agents/gatekeeper.mjs — javascript:S8786: non-linear backtracking regex in `parse()`
+
+Implementation brief:
+
+- Change only `src/agents/gatekeeper.mjs`.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or any other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew’s Gatekeeper runs the tests after you.
+- Only edit the file.
+
+Issue line and message:
+- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`
+- line 22: `Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.`
+
+Rule intent:
+- Prevent regex patterns that can backtrack super-linearly on crafted input.
+
+Required fix:
+- In `parse(text)`, replace the vulnerable regex usage with an equivalent, linear-time approach that preserves the current parsing behaviour for valid inputs.
+- Preserve the existing fallback order and the same reject-on-invalid-output behavior.
+- If any change would alter how current inputs are parsed, stop and do not broaden the fix.
+
+This is behaviour-sensitive: keep behaviour identical for every input you can see.
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C C:\nsws\w-9efe8d88 --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs-self\\2026-12-22-2124\\briefs\\javascript-s8786-src-agents-gatekeeper.mjs.md" --access workspace
+
+stdout:
+Updated `src/agents/gatekeeper.mjs` only.
+
+Replaced backtracking regex parsing with `indexOf`/slice-based linear parsing while retaining fenced-JSON precedence, brace fallback, and invalid-output rejection. No tests or build run per brief.
+
+
+stderr:
+tirion: session sess_92f2644f780f0d4a
+tool: read_slice, src/agents/gatekeeper.mjs
+tool: apply_patch, src/agents/gatekeeper.mjs
+tool: diff_context
+tirion: completed in 53s, 3 tool calls, 1 file, gpt-5.6-terra, 50,418 input and 2,143 output tokens, $0.05, session sess_92f2644f780f0d4a
+

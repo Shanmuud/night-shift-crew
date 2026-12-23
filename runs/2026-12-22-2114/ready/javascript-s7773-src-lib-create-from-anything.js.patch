@@ -1,0 +1,27 @@
+From 774fd490fe88b0705c9a0096e69925c0db7fc77b Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 23:13:37 +0530
+Subject: [PATCH] nightshift: fix javascript:S7773
+
+Nightshift-Issue: javascript-s7773-src-lib-create-from-anything.js
+Tirion-Session: sess_c2af4d1042aad504
+---
+ src/lib/create/from-anything.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/create/from-anything.js b/src/lib/create/from-anything.js
+index 0c5d772..5e7d102 100644
+--- a/src/lib/create/from-anything.js
++++ b/src/lib/create/from-anything.js
+@@ -72,7 +72,7 @@ function configFromInput(config) {
+         configFromString(config);
+     } else if (isArray(input)) {
+         config._a = map(input.slice(0), function (obj) {
+-            return parseInt(obj, 10);
++            return Number.parseInt(obj, 10);
+         });
+         configFromArray(config);
+     } else if (isObject(input)) {
+-- 
+2.51.1.windows.1
+

@@ -1,0 +1,27 @@
+From 0268f4b0f4add7b9ff40c63f81f2641e1c93ef3d Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 01:28:09 +0530
+Subject: [PATCH] nightshift: fix javascript:S7767
+
+Nightshift-Issue: javascript-s7767-src-locale-en-il.js
+Tirion-Session: sess_2f15fc7567c23447
+---
+ src/locale/en-il.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/locale/en-il.js b/src/locale/en-il.js
+index 94908df..c20d1d8 100644
+--- a/src/locale/en-il.js
++++ b/src/locale/en-il.js
+@@ -50,7 +50,7 @@ export default moment.defineLocale('en-il', {
+     ordinal: function (number) {
+         var b = number % 10,
+             output =
+-                ~~((number % 100) / 10) === 1
++                Math.trunc((number % 100) / 10) === 1
+                     ? 'th'
+                     : b === 1
+                       ? 'st'
+-- 
+2.51.1.windows.1
+

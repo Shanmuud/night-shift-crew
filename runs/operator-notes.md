@@ -1,0 +1,5 @@
+# Operator notes (things a human did during runs, kept for honesty)
+- 2026-12-22 22:18 operator: `npm run plug -- --fake` failed at prepare_worktree: the fake fixture had no node_modules, so the 05d dependency precheck stopped it. Prompt 08c fixed the fixture; the failed run dir was moved to workspace/ (not evidence: its fake morning report would have counted in judge-check).
+- 2026-12-23 00:07:22 operator: the scheduled chaos script (chaos.ps1, armed for ~23:59) never fired: its process had exited by then, and the keep-awake helper had exited too. Keep-awake relaunched at 00:09. Operator ran the chaos test by hand instead: hard-killed the crew process (taskkill /F /T, PID 11316, `src/cli.mjs shift`) mid-step, without stopping it first. The supervisor is expected to restart it and the shift to resume from its checkpoint.
+
+- 2026-12-23 12:47 IST: home folder paths redacted before publishing (`node scripts/redact-paths.mjs --include runs --include runs-self --write`: 217 files in runs/, runs-self/ and tirion-log/). The morning report regenerates identically from the redacted ledger.

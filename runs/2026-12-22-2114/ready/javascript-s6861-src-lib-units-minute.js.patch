@@ -1,0 +1,24 @@
+From 2b29ece25a696e66adb3a9b5d634ef74cdcf558e Mon Sep 17 00:00:00 2001
+From: Shanmuud <210134850+Shanmuud@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 22:30:36 +0530
+Subject: [PATCH] nightshift: fix javascript:S6861
+
+Nightshift-Issue: javascript-s6861-src-lib-units-minute.js
+Tirion-Session: sess_4c845bf70c47bc85
+---
+ src/lib/units/minute.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/lib/units/minute.js b/src/lib/units/minute.js
+index 72f163f..9daba34 100644
+--- a/src/lib/units/minute.js
++++ b/src/lib/units/minute.js
+@@ -21,4 +21,4 @@ addParseToken(['m', 'mm'], MINUTE);
+ 
+ // MOMENTS
+ 
+-export var getSetMinute = makeGetSet('Minutes', false);
++export const getSetMinute = makeGetSet('Minutes', false);
+-- 
+2.51.1.windows.1
+
