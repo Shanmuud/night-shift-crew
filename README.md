@@ -20,6 +20,33 @@ Run `runs/2026-12-22-2114` worked unattended on Moment.js 2.30.1 for **6.50 hour
 Morning report: [`runs/2026-12-22-2114/morning-report.html`](runs/2026-12-22-2114/morning-report.html) ·
 fix details: [`docs/sonar-fixes.md`](docs/sonar-fixes.md) · SonarQube Cloud: _link added when the repo is published_.
 
+## Run the pull-the-plug test yourself
+
+About 40 seconds. You need only Node.js 22.18 or later and git. No API keys, Docker, SonarQube or Tirion.
+
+```sh
+git clone <this repo> night-shift-crew && cd night-shift-crew
+npm ci
+npm run plug -- --fake
+```
+
+It starts a real crew process on a small fixture repo, with a scripted model and stand-ins for Tirion and
+SonarQube. It hard-kills the process tree in the middle of the `sonar_check` step, starts the crew again and checks the evidence:
+
+```text
+PASS | resume identifies the same item and node | js-r1-src-target.js sonar_check
+PASS | no completed node was repeated | none
+PASS | no duplicate completed effects | none
+PASS | item reached a final status | ready
+PASS | kill target was reached | sonar_check
+```
+
+Real mode, `npm run plug`, does the same on the configured target (Moment.js here). It needs `.env` from
+`.env.example`: an `OPENAI_API_KEY`, a SonarQube server with `SONAR_HOST_URL` and `SONAR_TOKEN`, Tirion on
+`TIRION_BIN`, and the target in `TARGET_REPO` with its `node_modules` installed. It takes about 5 minutes. A passing
+real run is in [`runs/plug-2026-12-23-1252`](runs/plug-2026-12-23-1252); last night's unplanned kill is in
+[`runs/operator-notes.md`](runs/operator-notes.md).
+
 ## How it works
 
 ```mermaid
@@ -119,4 +146,4 @@ See [`.env.example`](.env.example) for every setting.
 
 Local SonarQube Community has no branch analysis, so candidate commits are scanned into a separate project key; Cloud mode uses branch analysis. The Gatekeeper model can only veto. GitHub PRs are off by default.
 
-Omega's `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` warning appears deliberately. The crew's own effects journal reconciles in-flight side effects by checking the world (including git and SonarQube) on resume after a hard kill, which is the recovery approach recommended by the Omega documentation.
+Crash safety has two layers. Omega's durable tool journal (`checkpoints/<slug>.tool-journal.json`, one per workflow run) replays tool nodes that finished before a kill instead of running them again. A node cut off mid-run runs again only because every crew tool declares itself `readOnly` or `idempotent`. The idempotent ones are guarded by the crew's effects journal (`effects.jsonl`), which checks git and SonarQube before it repeats anything. Omega would otherwise refuse to repeat a tool whose effect is unknown.

@@ -140,6 +140,7 @@ runs/<shiftId>/log.md                  human log, one line per event: `HH:MM:SS 
 runs/<shiftId>/effects.jsonl           side-effect journal
 runs/<shiftId>/checkpoints/<slug>.json latest Omega checkpoint for the issue workflow
 runs/<shiftId>/checkpoints/<slug>.history.jsonl
+runs/<shiftId>/checkpoints/<slug>.tool-journal.json  Omega durable tool journal (started/succeeded per tool node)
 runs/<shiftId>/tirion/<slug>.log       Tirion transcript for the issue (prompt + output)
 runs/<shiftId>/ready/<slug>.patch      patch of each ready fix
 runs/<shiftId>/morning-report.md|html
@@ -166,6 +167,11 @@ Every side effect calls `effects.once(key, fn)`:
 - Otherwise it appends `{key, status:"started"}`, runs `fn`, then appends `{key, status:"done", result}`.
 - Keys: `<slug>:worktree`, `<slug>:tirion:<attempt>`, `<slug>:commit:<attempt>`, `<slug>:scan:<sha>`,
   `<slug>:mark-ready`, `<slug>:reject`, `<slug>:cleanup`, `sweep:<n>`, `report`.
+
+Underneath, each workflow run also has Omega's own durable tool journal
+(`checkpoints/<slug>.tool-journal.json`, wired in `src/workflows/runner.mjs`). Omega replays a tool node that
+finished before a crash and does not run it again. A node that was cut off runs again only because every crew tool is
+annotated `readOnly` or `idempotent`; for the idempotent ones, this effects journal makes the repeat safe.
 
 A `started` with no `done` means the effect was in flight at a crash. The tool then checks the world
 before it runs again (for example, the commit step looks for an existing commit with the issue's
