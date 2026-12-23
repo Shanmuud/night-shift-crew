@@ -10,6 +10,7 @@ import { readJson, readJsonl, writeJsonAtomic } from "./store.mjs";
 import { outputSecrets, redact } from "./redact.mjs";
 import { runFixIssue } from "./workflows/fix-issue.mjs";
 import { runScoutSweep } from "./workflows/scout-sweep.mjs";
+import { removeOrphanBaseBranches } from "./git.mjs";
 import { writeMorningReport } from "./report.mjs";
 
 const MINUTE = 60_000;
@@ -141,7 +142,10 @@ async function runItem(ctx, state, item, now) {
       failedStep: failure.failedStep
     });
   }
-  state.attempted += 1;
+  state.attempts = (state.attempts ?? 0) + 1;
+  state.attemptedSlugs ??= [];
+  if (!state.attemptedSlugs.includes(item.slug)) state.attemptedSlugs.push(item.slug);
+  state.attempted = state.attemptedSlugs.length;
   if (ctx.hooks?.afterItem) await ctx.hooks.afterItem({ item, state });
   const floor = ctx.config.minMinutesPerIssue * MINUTE;
   await sleepUntil(now, started + floor, ctx.sleep);
@@ -195,6 +199,8 @@ export async function runShift({
   const log = createLogger({ runsDir: config.runsDir, shiftId: current.shiftId, echo: config.echo ?? true });
   const ctx = buildContext(config, current.shiftId, log);
   ctx.sleep = sleep;
+  const active = (await ctx.ledger.all()).some((item) => item.status === "in_progress");
+  await removeOrphanBaseBranches(config.targetRepo, active);
   const state = {
     ...(await readJson(join(ctx.shiftDir, "shift.json"), {})),
     ...current,

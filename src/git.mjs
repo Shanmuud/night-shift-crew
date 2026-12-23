@@ -74,6 +74,42 @@ export async function headSha(dir) {
   return stdout.trim();
 }
 
+export async function revisionSha(dir, ref) {
+  const { stdout } = await runGit(dir, ["rev-parse", ref]);
+  return stdout.trim();
+}
+
+export async function resetWorktree(dir, baseSha) {
+  await runGit(dir, ["reset", "--hard", baseSha]);
+  await runGit(dir, ["clean", "-fd"]);
+}
+
+export async function worktreeIsDirty(dir) {
+  const { stdout } = await runGit(dir, ["status", "--porcelain"]);
+  return Boolean(stdout.trim());
+}
+
+export async function removeBranch(repo, name) {
+  await runGit(repo, ["branch", "-D", name]);
+}
+
+export async function removeOrphanBaseBranches(repo, hasInProgressItems) {
+  if (hasInProgressItems) return;
+  const { stdout } = await runGit(repo, ["branch", "--list", "nightshift/base-*"]);
+  const branches = stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^\*\s*/, ""))
+    .filter(Boolean);
+  const { stdout: worktreeText } = await runGit(repo, ["worktree", "list", "--porcelain"]);
+  const worktrees = worktreeText.split(/\r?\n\r?\n/).map((block) => block.split(/\r?\n/));
+  for (const branch of branches) {
+    const worktree = worktrees.find((lines) => lines.includes(`branch refs/heads/${branch}`));
+    const directory = worktree?.find((line) => line.startsWith("worktree "))?.slice("worktree ".length);
+    if (directory) await removeWorktree(repo, directory);
+    await runGit(repo, ["branch", "-D", branch]);
+  }
+}
+
 /**
  * Return the checked-out branch name in a Git working tree.
  * @param {string} dir Git working tree directory.

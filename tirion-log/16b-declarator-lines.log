@@ -1,0 +1,64 @@
+# Tirion build transcript: 16b-declarator-lines
+# started 2026-12-23T12:40:02+05:30
+# command: tirion -C . --prompt @prompts/16b-declarator-lines.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: repo profile refreshed: C:\Users\operator\.t3\projects\wemakewebdev-hack; languages: HTML 9, JavaScript 55, Markdown 123; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 14 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
+tirion: session sess_696659e55187f301
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, prompts/16b-declarator-lines.md
+tool: read_slice, src/workflows/scout-sweep.mjs
+tool: glob, **/*scout-sweep*
+tool: read_slice, prompts/16b-declarator-lines.md, completed
+tool: read_slice, src/workflows/scout-sweep.mjs, completed
+tool: glob, **/*scout-sweep*, completed
+tool: grep, candidateFacts|S6861|match2
+tool: grep, candidateFacts|S6861|match2, completed
+tool: read_slice, test/crash-safety.test.mjs
+tool: read_slice, test/crash-safety.test.mjs, completed
+tool: apply_patch, src/workflows/scout-sweep.mjs
+tool: shell, npm.cmd run format -- src/workflows/scout-sweep.mjs test/crash-safety.test.mjs; npm.cmd test -- test/crash-safety.test.mjs
+warning: Access: The command reported a permission failure, but its exact target or producing directory is unresolved. The attempt may have completed other work. Prepare only the remaining operation and declare its exact required access before running it. The command may already have made partial changes. Prepare only the remaining operation and request its exact access before running it.
+warning: Access: The sandbox may have blocked `npm.cmd run format -- src/workflows/scout-sweep.mjs test/crash-safety.test.mjs; npm.cmd test -- test/crash-safety.test.mjs`, and nobody could be asked in this run, so it stayed confined.
+tool: shell, npm.cmd run format -- src/workflows/scout-sweep.mjs test/crash-safety.test.mjs; npm.cmd test -- test/crash-safety.test.mjs, failed: exit 1
+tool: apply_patch, src/workflows/scout-sweep.mjs, completed
+tool: read_tool_output, b6e1ae8f080a0fad7304ba5a90be6ad51594a1034363ec3ba2ddc9ffc58cebe4
+tool: diff_context
+tool: read_slice, package.json
+tool: read_tool_output, b6e1ae8f080a0fad7304ba5a90be6ad51594a1034363ec3ba2ddc9ffc58cebe4, completed
+tool: read_slice, package.json, completed
+tool: diff_context, completed
+tool: read_tool_output, b6e1ae8f080a0fad7304ba5a90be6ad51594a1034363ec3ba2ddc9ffc58cebe4
+tool: read_slice, src/workflows/scout-sweep.mjs
+tool: read_slice, test/crash-safety.test.mjs
+tool: read_tool_output, b6e1ae8f080a0fad7304ba5a90be6ad51594a1034363ec3ba2ddc9ffc58cebe4, completed
+tool: read_slice, src/workflows/scout-sweep.mjs, completed
+tool: read_slice, test/crash-safety.test.mjs, completed
+tool: shell, node_modules\.bin\prettier.cmd --write src/workflows/scout-sweep.mjs test/crash-safety.test.mjs; node --test test/crash-safety.test.mjs
+tool: shell, node_modules\.bin\prettier.cmd --write src/workflows/scout-sweep.mjs test/crash-safety.test.mjs; node --test test/crash-safety.test.mjs, completed
+tool: read_slice, workspace/target/src/lib/parse/regex.js
+tool: read_slice, workspace/target/src/lib/parse/regex.js, completed
+tool: shell, node --input-type=module -e "import { candidateFacts } from './src/workflows/scout-sweep.mjs'; const facts = await candidateFacts('workspace/target', { rule: 'js:S6861', file: 'src/lib/parse/regex.js', issues: [{ line: 1 }] }); for (const name of ['match2', 'regexes']) { const fact = facts.exportedNames.find((entry) => entry.name === name); console.log(JSON.stringify(fact)); }"
+tool: shell, node --input-type=module -e "import { candidateFacts } from './src/workflows/scout-sweep.mjs'; const facts = await candidateFacts('workspace/target', { rule: 'js:S6861', file: 'src/lib/parse/regex.js', issues: [{ line: 1 }] }); for (const name of ['match2', 'regexes']) { const fact = facts.exportedNames.find((entry) => entry.name === name); console.log(JSON.stringify(fact)); }", completed
+tool: shell, node_modules\.bin\prettier.cmd --check src/workflows/scout-sweep.mjs test/crash-safety.test.mjs
+tool: shell, node_modules\.bin\prettier.cmd --check src/workflows/scout-sweep.mjs test/crash-safety.test.mjs, completed
+tool: shell, node --test test/crash-safety.test.mjs
+tool: shell, node --test test/crash-safety.test.mjs, completed
+Implemented the declaration-span exclusion.
+
+- Scans now skip every line from `var`/`let` declaration start through its terminating semicolon in the item file.
+- Extended fixture assertion: `match2` is not reassigned; `regexes` is.
+- Formatted both changed files.
+- Focused test passed: `node --test test/crash-safety.test.mjs`.
+- Verified real Moment file: `match2` false; `regexes` true at line 50.
+
+Verified independently:
+
+- Prettier check passed for both changed files.
+- `node --test test/crash-safety.test.mjs` passed: 2/2 tests.
+cost: $0.137676 estimated for 251,463 input and 3,853 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 13 of 13 calls priced
+cost: 92.3% of input served from cache, 232,146 cached tokens read, 18,307 tokens written to cache
+cost: 13 requests sent, retries included
+tirion: completed in 2m 09s, 18 tool calls, 1 failed, 5 files, gpt-5.6-terra, 251,463 input and 3,853 output tokens, $0.14, session sess_696659e55187f301
+# finished 2026-12-23T12:42:16+05:30 exit 0

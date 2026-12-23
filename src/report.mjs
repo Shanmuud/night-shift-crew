@@ -529,7 +529,8 @@ function readyLine(facts, item) {
   return [
     `- [ ] ${item.file}: ${item.ruleName ?? item.rule} ⚠`,
     `  \`${diffCommand(facts, item)}\``,
-    `  Patch: ${item.reportPatchPath}`
+    `  Patch: ${item.reportPatchPath}`,
+    ...(item.note?.startsWith("base moved:") ? ["  base moved since the fix: rebase before review"] : [])
   ].join("\n");
 }
 
@@ -554,7 +555,8 @@ function readyRuleLine(group) {
   const result = allVerified
     ? `tests passed, Sonar issue gone and gate OK for all ${group.items.length}`
     : `${verified} of ${group.items.length} have the Sonar issue gone and gate OK`;
-  return `- ${group.name} (${group.key}): ${group.items.length} fixes; ${result}.`;
+  const baseMoved = group.items.some((item) => item.note?.startsWith("base moved:"));
+  return `- ${group.name} (${group.key}): ${group.items.length} fixes; ${result}.${baseMoved ? " Base moved since the fix: rebase before review." : ""}`;
 }
 
 function restartLine(restart) {

@@ -30,3 +30,7 @@ export function restartDecision({ restarts, maxRestarts, durationMs, backoffSeco
 export function shiftHasEnded(current) {
   return current?.status === "ended";
 }
+
+export function currentShiftIsRunning(current, now = new Date()) {
+  return current?.status === "running" && new Date(current.endsAt) > now;
+}

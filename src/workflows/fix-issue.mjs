@@ -16,6 +16,10 @@ import {
   findCommitWithTrailer,
   headSha,
   linkNodeModules,
+  resetWorktree,
+  revisionSha,
+  worktreeIsDirty,
+  removeBranch,
   removeWorktree,
   writePatch
 } from "../git.mjs";
@@ -153,6 +157,13 @@ async function assertTargetDependencies(config) {
   throw new Error(message);
 }
 
+export async function resetDirtyBaseWorktree({ worktree, baseSha, slug, log }) {
+  if ((await headSha(worktree)) !== baseSha || !(await worktreeIsDirty(worktree))) return false;
+  await resetWorktree(worktree, baseSha);
+  await log("operator", "worktree.reset", `Reset dirty worktree for ${slug}.`, { slug });
+  return true;
+}
+
 async function testWorktree(command, cwd, config) {
   const result = await runShellCommand({ command, cwd, timeoutMs: 10 * 60 * 1000 });
   const secrets = outputSecrets(config);
@@ -193,6 +204,12 @@ export async function runFixIssue(ctx, item) {
       execute: async ({ brief, baseSha }) => {
         const existing = await findCommitWithTrailer(worktree, baseSha, "Nightshift-Issue", item.slug);
         if (existing) return { skipped: true, sha: existing };
+        await resetDirtyBaseWorktree({
+          worktree,
+          baseSha,
+          slug: item.slug,
+          log: ctx.log
+        });
         const briefFile = join(ctx.shiftDir, "briefs", `${item.slug}.md`);
         const completeBrief = approvedBrief(brief, item);
         await mkdir(join(ctx.shiftDir, "briefs"), { recursive: true });
@@ -271,6 +288,7 @@ export async function runFixIssue(ctx, item) {
               });
             } finally {
               await removeWorktree(ctx.config.targetRepo, baseWorktree);
+              await removeBranch(ctx.config.targetRepo, baseBranch);
             }
             await ctx.sonar.scan({
               dir: worktree,
@@ -331,25 +349,40 @@ export async function runFixIssue(ctx, item) {
             await ensureBranch(ctx.config.targetRepo, `ready/${item.slug}`, value.commit.sha);
             const patch = join(ctx.shiftDir, "ready", `${item.slug}.patch`);
             await writePatch(ctx.config.targetRepo, value.baseSha, value.commit.sha, patch);
+            const currentBase = await revisionSha(ctx.config.targetRepo, ctx.config.targetBase || "HEAD");
+            const baseMoved = currentBase !== value.baseSha;
+            let pr;
             if (ctx.config.githubEnabled) {
               const title = `nightshift: fix ${item.rule} in ${item.file}`;
               const body = `${value.brief}\n\nGatekeeper: ${review.verdict}\n${review.note}`;
-              await exec(ctx.config.gitBin ?? process.env.GIT_BIN ?? "git", [
+              const execute = ctx.exec ?? exec;
+              await execute(ctx.config.gitBin ?? process.env.GIT_BIN ?? "git", [
                 "-C",
                 ctx.config.targetRepo,
                 "push",
                 "origin",
                 branch
               ]);
-              await exec(
-                "gh",
-                ["pr", "create", "--draft", "--head", branch, "--title", title, "--body", body],
-                { cwd: ctx.config.targetRepo }
-              );
+              const listed = await execute("gh", ["pr", "list", "--head", branch, "--json", "number"], {
+                cwd: ctx.config.targetRepo
+              });
+              const existingPr = JSON.parse(listed.stdout || "[]")[0];
+              if (existingPr) pr = existingPr.number;
+              else {
+                const created = await execute(
+                  "gh",
+                  ["pr", "create", "--draft", "--head", branch, "--title", title, "--body", body],
+                  { cwd: ctx.config.targetRepo }
+                );
+                pr = created.stdout?.trim();
+              }
             }
             await ctx.ledger.setStatus(item.slug, "ready", {
               branch,
+              readyBranch: `ready/${item.slug}`,
               patch,
+              pr,
+              ...(baseMoved ? { note: `base moved: ${value.baseSha}..${currentBase}` } : {}),
               tirion: value.tirion,
               gatekeeper: { verdict: review.verdict, note: review.note },
               sonar: {
@@ -377,12 +410,14 @@ export async function runFixIssue(ctx, item) {
           });
           return { ready: false, reasons, gatekeeper: review };
         });
-        await ctx.lessons.remember({
-          rule: item.rule,
-          file: item.file,
-          outcome: result.ready ? "ready" : "rejected",
-          reason: result.ready ? review.note : result.reasons.join("; ")
-        });
+        await ctx.effects.once(`${item.slug}:lesson:${result.ready ? "ready" : "rejected"}`, () =>
+          ctx.lessons.remember({
+            rule: item.rule,
+            file: item.file,
+            outcome: result.ready ? "ready" : "rejected",
+            reason: result.ready ? review.note : result.reasons.join("; ")
+          })
+        );
         await ctx.effects.once(`${item.slug}:cleanup:${attempt}`, () =>
           removeWorktree(ctx.config.targetRepo, worktree)
         );

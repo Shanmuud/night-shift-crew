@@ -38,24 +38,95 @@ export function isTestPath(file) {
 }
 const identifier = /[A-Za-z_$][\w$]*/;
 
-function exportedNames(source, issueLines) {
+function declarationAt(source, line) {
   const rows = source.split(/\r?\n/);
-  const names = new Set();
-  for (const line of issueLines) {
-    const declaration = rows[line - 1] ?? "";
-    const match = declaration.match(
-      new RegExp(`^\\s*(?:export\\s+)?(?:var\\s+)?(${identifier.source})\\s*=(?!=)`)
-    );
-    if (match) names.add(match[1]);
-
-    const exportedVariables = declaration.match(/\bexport\s+var\s+(.+)/);
-    if (!exportedVariables) continue;
-    for (const part of exportedVariables[1].replace(/;.*/, "").split(",")) {
-      const name = part.trim().match(new RegExp(`^(${identifier.source})\\b`))?.[1];
-      if (name) names.add(name);
+  if (line < 1 || line > rows.length) return { namesUnknown: true };
+  const start = rows.slice(0, line - 1).reduce((total, row) => total + row.length + 1, 0);
+  const prefix = source.slice(start).match(/^\s*(?:export\s+)?(?:var|let)\s+/);
+  if (!prefix) return { names: [] };
+  const limit = rows.slice(line - 1, line + 199).join("\n").length + start;
+  const names = [];
+  let index = start + prefix[0].length;
+  let expectName = true;
+  let depth = 0;
+  let quote = "";
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+  for (; index < source.length && index < limit; index += 1) {
+    const character = source[index];
+    const next = source[index + 1];
+    if (lineComment) {
+      if (character === "\n") lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (character === "*" && next === "/") {
+        blockComment = false;
+        index += 1;
+      }
+      continue;
+    }
+    if (quote) {
+      if (!escaped && character === quote) quote = "";
+      escaped = !escaped && character === "\\";
+      continue;
+    }
+    if (character === "/" && next === "/") {
+      lineComment = true;
+      index += 1;
+      continue;
+    }
+    if (character === "/" && next === "*") {
+      blockComment = true;
+      index += 1;
+      continue;
+    }
+    if (["'", '"', "`"].includes(character)) {
+      quote = character;
+      continue;
+    }
+    if (character === "/") {
+      quote = "/";
+      continue;
+    }
+    if (depth === 0 && expectName) {
+      const match = source.slice(index).match(new RegExp(`^${identifier.source}`));
+      if (match) {
+        names.push(match[0]);
+        index += match[0].length - 1;
+        expectName = false;
+        continue;
+      }
+      if (!/\s/.test(character)) return { namesUnknown: true };
+      continue;
+    }
+    if ("([{".includes(character)) depth += 1;
+    else if (")] }".replace(" ", "").includes(character)) {
+      depth -= 1;
+      if (depth < 0) return { namesUnknown: true };
+    } else if (depth === 0 && character === ",") expectName = true;
+    else if (depth === 0 && character === ";") {
+      const endLine = line + (source.slice(start, index).match(/\n/g)?.length ?? 0);
+      return {
+        names,
+        declarationLines: new Set(Array.from({ length: endLine - line + 1 }, (_, offset) => line + offset))
+      };
     }
   }
-  return [...names];
+  return { namesUnknown: true };
+}
+
+function exportedNames(source, issueLines) {
+  const names = new Set();
+  const declarationLines = new Set();
+  for (const line of issueLines) {
+    const declaration = declarationAt(source, line);
+    if (declaration.namesUnknown) return { names: [], namesUnknown: true };
+    for (const name of declaration.names) names.add(name);
+    for (const declarationLine of declaration.declarationLines ?? []) declarationLines.add(declarationLine);
+  }
+  return { names: [...names], declarationLines, namesUnknown: false };
 }
 
 async function sourceFiles(root) {
@@ -91,7 +162,10 @@ export async function candidateFacts(repo, item) {
     } catch {
       return { exportedNames: [], namesUnknown: true };
     }
-    const names = exportedNames(source, issueLines);
+    const parsed = exportedNames(source, issueLines);
+    if (parsed.namesUnknown) return { exportedNames: [], namesUnknown: true };
+    const names = parsed.names;
+    const declarationLines = parsed.declarationLines;
     const files = await sourceFiles(join(repo, "src"));
     return {
       exportedNames: await Promise.all(
@@ -103,7 +177,7 @@ export async function candidateFacts(repo, item) {
             if (isTestPath(file)) continue;
             const rows = (await readFile(path, "utf8")).split(/\r?\n/);
             for (let index = 0; index < rows.length; index += 1) {
-              if (file === item.file && issueLines.has(index + 1)) continue;
+              if (file === item.file && declarationLines.has(index + 1)) continue;
               if (pattern.test(rows[index])) examples.push(`${file}:${index + 1}`);
               if (examples.length === 3) break;
             }

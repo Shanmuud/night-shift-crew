@@ -78,6 +78,7 @@ export function createLedger({ file }) {
       const entries = await read();
       const current = entries[slug];
       if (!current) throw new Error(`Unknown ledger issue: ${slug}.`);
+      if (current.status === status) return current;
       assertTransition(current.status, status);
       const now = timestamp();
       const entry = { ...current, ...extra, status, updatedAt: now };

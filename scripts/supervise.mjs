@@ -6,7 +6,13 @@ import { loadConfig } from "../src/config.mjs";
 import { createLogger } from "../src/log.mjs";
 import { shiftIdFor } from "../src/shift.mjs";
 import { readJson } from "../src/store.mjs";
-import { exitDescription, formatDuration, restartDecision, shiftHasEnded } from "../src/supervisor.mjs";
+import {
+  currentShiftIsRunning,
+  exitDescription,
+  formatDuration,
+  restartDecision,
+  shiftHasEnded
+} from "../src/supervisor.mjs";
 import { sleep } from "./lib/process.mjs";
 
 function waitForChild(child) {
@@ -39,7 +45,7 @@ function startCrew(env) {
 export async function supervise({ env = process.env, now = () => new Date(), wait = sleep } = {}) {
   const config = loadConfig(env);
   const current = await readJson(join(config.runsDir, "current.json"), null);
-  const shiftId = current?.status === "running" ? current.shiftId : shiftIdFor(now());
+  const shiftId = currentShiftIsRunning(current, now()) ? current.shiftId : shiftIdFor(now());
   const log = await createSupervisorLog({ runsDir: config.runsDir, shiftId, echo: config.echo ?? true });
   let child;
   let stopping = false;

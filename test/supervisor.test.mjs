@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { exitDescription, formatDuration, restartDecision, shiftHasEnded } from "../src/supervisor.mjs";
+import {
+  currentShiftIsRunning,
+  exitDescription,
+  formatDuration,
+  restartDecision,
+  shiftHasEnded
+} from "../src/supervisor.mjs";
 
 test("restart decisions back off fast failures and reset after a stable run", () => {
   const initial = restartDecision({
@@ -51,4 +57,8 @@ test("supervisor helpers describe exits and ended shifts", () => {
   assert.equal(exitDescription({ code: null, signal: "SIGTERM" }), "signal SIGTERM");
   assert.equal(shiftHasEnded({ status: "ended" }), true);
   assert.equal(shiftHasEnded({ status: "running" }), false);
+  const now = new Date("2026-01-01T12:00:00Z");
+  assert.equal(currentShiftIsRunning({ status: "running", endsAt: "2026-01-01T11:59:59Z" }, now), false);
+  assert.equal(currentShiftIsRunning({ status: "ended", endsAt: "2026-01-01T13:00:00Z" }, now), false);
+  assert.equal(currentShiftIsRunning({ status: "running", endsAt: "2026-01-01T13:00:00Z" }, now), true);
 });
