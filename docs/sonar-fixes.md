@@ -172,7 +172,7 @@ Later work on master (report polish, judge honesty, crash safety: prompts 10–1
 issues (S1534, S8786 ×2, S2310, S4036). Tirion fixed all of them in prompts 12e, 12f, 14b and 16f.
 
 Final scan of master (project `nightshift-crew`, 2026-12-23): **0 open issues, 0 new issues,
-gate OK**. Coverage is 90.4% on new code and 83.9% overall. Duplication is 0.7%. `npm test` passes 85/85.
+gate OK**. Coverage is 90.4% on new code and 83.9% overall. Duplication is 0.7%. `npm test` passes in full.
 
 | Rule                       | Where                                              | Count                | Fixed by                              | Evidence                             |
 | -------------------------- | -------------------------------------------------- | -------------------- | ------------------------------------- | ------------------------------------ |

@@ -3,7 +3,7 @@ Dec 22 21:14 → Dec 23 03:44 (6.5 h, unattended)
 
 Good morning. While you slept, the crew worked through moment for 6.5 h.
 
-**42 fixes ready · 57 Sonar issues cleared · 8 refused by the gate · 0 failed · 1 transient error recovered · 1 restart · $0.73 Tirion · nothing merged**
+**42 fixes ready · 57 Sonar issues cleared · 8 refusals by the gate · 0 failures · 1 transient error recovered · 1 restart · $0.73 Tirion · nothing merged**
 
 Operator check after the shift: all 42 patches applied together — 3,871 tests pass (162,849 assertions); 57 Sonar issues removed, 0 added.
 
@@ -73,8 +73,8 @@ The rest are mechanical:
 - **javascript-s7767-src-locale-pl.js**: Tirion made no change, so there was nothing to check. Gatekeeper: "No change was committed, so the issue remains unfixed."
 
 ## Failures and restarts
-- Recovered: javascript-s7773-src-lib-duration-create.js hit a transient error at sonar_check ("fetch failed"); the shift retried it (final status: rejected).
-- Deliberate pull-the-plug test (see operator notes): Killed at 00:07 during tirion_fix of javascript-s6861-src-lib-locale-invalid.js. Back in 17 s and resumed at that step; the cut-off tirion_fix ran again from its start. Completed steps redone: none (0 duplicate effects).
+- Recovered: javascript-s7773-src-lib-duration-create.js hit a transient error at the SonarQube check ("fetch failed"); the shift retried it (final status: rejected).
+- Deliberate pull-the-plug test (see operator notes): Killed at 00:07 during a Tirion edit of javascript-s6861-src-lib-locale-invalid.js. Back in 17 s and resumed at that step; the cut-off Tirion edit ran again from its start. Completed steps redone: none (0 duplicate effects).
 
 ## Skipped
 - All branches in a conditional structure should not have exactly the same implementation (javascript:S3923): 2 skipped. e.g. "This changes locale ordinal logic, which is user-visible behavior and not a local mechanical refactor."
@@ -93,6 +93,4 @@ The rest are mechanical:
 - Worked for 4.8 h; idle for the last 1.7 h: nothing left that the Scout judged safe to try unattended. The crew kept its heartbeat and rescanned every 45 min.
 
 ## Reporter's note
-Review the behaviour-sensitive fixes first.  
-Count one deliberate pull-the-plug test: tirion_fix was killed and restarted 17 seconds later, with no duplicate effects.  
-Note 8 refusals, 2 Gatekeeper vetoes after automatic checks, and 1 recovered transient error.
+42 fixes are ready; read the 13 marked ⚠ first. The gate refused 8, including 2 Gatekeeper vetoes after every automatic check passed. The one restart was the deliberate pull-the-plug test: back in 17 s, no finished work redone.

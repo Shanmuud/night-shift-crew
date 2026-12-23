@@ -74,6 +74,25 @@ function plural(count, singular, pluralForm = `${singular}s`) {
   return count === 1 ? singular : pluralForm;
 }
 
+const STEP_WORDS = {
+  prepare_worktree: "preparing the worktree",
+  brief: "writing the brief",
+  tirion_fix: "a Tirion edit",
+  commit: "the commit",
+  verify: "the test run",
+  sonar_check: "the SonarQube check",
+  review: "the Gatekeeper review",
+  decide: "the final decision"
+};
+
+function stepWords(step) {
+  return STEP_WORDS[step] ?? step;
+}
+
+function cutOffStepWords(step) {
+  return stepWords(step).replace(/^(?:a|the) /, "");
+}
+
 function durationHours(start, end) {
   return ((new Date(end) - new Date(start)) / 3_600_000).toFixed(1).replace(/\.0$/, "");
 }
@@ -452,10 +471,10 @@ function reporterFacts(facts) {
     "fixes ready": facts.ready.length,
     "issues cleared": facts.ready.reduce((total, item) => total + (item.issues?.length ?? 0), 0),
     "refused by the gate": facts.rejected.length,
-    restarts: facts.restarts.map(
-      ({ step, gap, duplicateCount, duplicateKeys, deliberate }) =>
-        `${deliberate ? "Operator's deliberate pull-the-plug test: killed" : "Crashed"} during ${step}, back ${gap} seconds later; the cut-off ${step} ran again from its start. ${restartRedoSentence(duplicateCount, duplicateKeys)}`
-    ),
+    restarts: facts.restarts.map(({ step, gap, duplicateCount, duplicateKeys, deliberate }) => {
+      const description = stepWords(step);
+      return `${deliberate ? "Operator's deliberate pull-the-plug test: killed" : "Crashed"} during ${description}, back ${gap} seconds later; the cut-off ${cutOffStepWords(step)} ran again from its start. ${restartRedoSentence(duplicateCount, duplicateKeys)}`;
+    }),
     "refusal summary": rejectionSummary(facts.rejected),
     "Gatekeeper vetoes after automatic checks": gatekeeperVetoCount(facts.rejected) || undefined,
     "idle time": facts.idleTime || undefined,
@@ -607,12 +626,13 @@ function readyRuleLine(group) {
 }
 
 function restartLine(restart) {
-  const detail = `Killed at ${timeLabel(restart.at)} during ${restart.step} of ${restart.slug}. Back in ${restart.gap} s and resumed at that step; the cut-off ${restart.step} ran again from its start. ${restartRedoSentence(restart.duplicateCount, restart.duplicateKeys)}`;
+  const step = stepWords(restart.step);
+  const detail = `Killed at ${timeLabel(restart.at)} during ${step} of ${restart.slug}. Back in ${restart.gap} s and resumed at that step; the cut-off ${cutOffStepWords(restart.step)} ran again from its start. ${restartRedoSentence(restart.duplicateCount, restart.duplicateKeys)}`;
   return `- ${restart.deliberate ? "Deliberate pull-the-plug test (see operator notes): " : ""}${detail}`;
 }
 
 function recoveredErrorLine(error) {
-  const detail = `Recovered: ${error.slug} hit a transient error at ${error.step} ("${error.error}");`;
+  const detail = `Recovered: ${error.slug} hit a transient error at ${stepWords(error.step)} ("${error.error}");`;
   return `- ${detail} the shift retried it (final status: ${error.status}).`;
 }
 
@@ -642,6 +662,18 @@ function readyFixesMarkdown(facts) {
 
 function htmlText(line) {
   return escapeHtml(String(line).replace(/^- /, ""));
+}
+
+function htmlWithCodeSpans(value) {
+  const text = String(value ?? "");
+  let html = "";
+  let end = 0;
+  for (const match of text.matchAll(/`([^`]*)`/g)) {
+    html += escapeHtml(text.slice(end, match.index));
+    html += `<code>${escapeHtml(match[1])}</code>`;
+    end = match.index + match[0].length;
+  }
+  return html + escapeHtml(text.slice(end));
 }
 
 function restartHtmlLine(restart) {
@@ -689,8 +721,8 @@ function markdownReport(facts, narrativeText) {
   const headline = [
     `${facts.ready.length} ${plural(facts.ready.length, "fix", "fixes")} ready`,
     `${issuesCleared} Sonar ${plural(issuesCleared, "issue")} cleared`,
-    `${facts.rejected.length} refused by the gate`,
-    `${facts.failed.length} failed`,
+    `${facts.rejected.length} ${plural(facts.rejected.length, "refusal")} by the gate`,
+    `${facts.failed.length} ${plural(facts.failed.length, "failure")}`,
     ...(facts.recoveredErrors.length
       ? [
           `${facts.recoveredErrors.length} transient ${plural(facts.recoveredErrors.length, "error")} recovered`
@@ -888,12 +920,12 @@ async function htmlReport(facts, narrativeText) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(title)} — Night Shift report</title><style>${css}</style>`,
     `<header><h1>Night Shift: ${escapeHtml(title)}</h1><p>${escapeHtml(windowLabel(start, end))}</p><p class="greeting">Good morning. While you slept, the crew worked through ${escapeHtml(facts.target.name)} for ${escapeHtml(durationHours(start, end))} h.</p>`,
-    `<div class="tiles"><div class="tile green"><b>${facts.ready.length}</b>ready</div><div class="tile"><b>${issuesCleared}</b>issues cleared</div><div class="tile bad"><b>${facts.rejected.length}</b>refused</div>${facts.recoveredErrors.length ? `<div class="tile amber"><b>${facts.recoveredErrors.length}</b>transient ${plural(facts.recoveredErrors.length, "error")} recovered</div>` : ""}<div class="tile amber"><b>${facts.restarts.length}</b>restarts</div><div class="tile"><b>$${facts.tirionCost.toFixed(2)}</b>Tirion</div></div><span class="badge">nothing merged: you decide</span>${facts.operatorCheck ? `<p>${escapeHtml(facts.operatorCheck)}</p>` : ""}</header><main>`,
+    `<div class="tiles"><div class="tile green"><b>${facts.ready.length}</b>${plural(facts.ready.length, "fix", "fixes")} ready</div><div class="tile"><b>${issuesCleared}</b>Sonar ${plural(issuesCleared, "issue")} cleared</div><div class="tile bad"><b>${facts.rejected.length}</b>${plural(facts.rejected.length, "refusal")} by the gate</div>${facts.recoveredErrors.length ? `<div class="tile amber"><b>${facts.recoveredErrors.length}</b>transient ${plural(facts.recoveredErrors.length, "error")} recovered</div>` : ""}<div class="tile amber"><b>${facts.restarts.length}</b>${plural(facts.restarts.length, "restart")}</div><div class="tile"><b>$${facts.tirionCost.toFixed(2)}</b>Tirion</div></div><span class="badge">nothing merged: you decide</span>${facts.operatorCheck ? `<p>${escapeHtml(facts.operatorCheck)}</p>` : ""}</header><main>`,
     ...(catches.length
       ? [
           card(
             "Best catch of the night",
-            catches.map((line) => `<p>${escapeHtml(line)}</p>`).join(""),
+            catches.map((line) => `<p>${htmlWithCodeSpans(line)}</p>`).join(""),
             "refused"
           )
         ]

@@ -2,7 +2,7 @@
 
 # Night Shift Crew
 
-Night Shift Crew turns a SonarQube backlog into small, reviewable overnight candidates: it scouts issues, has Tirion make isolated fixes, and accepts nothing until deterministic tests, a fresh scan, and the quality gate pass. The morning result is trustworthy because the crew never merges, records every effect, and reports rejection and failure as plainly as success.
+Built with Tirion, run on Omega, gated by SonarQube: Night Shift Crew's Omega agents work through a SonarQube backlog overnight and hand every code change to headless Tirion. Nothing is marked ready until the tests, a fresh SonarQube scan, the quality gate and the Gatekeeper all pass. The morning result is trustworthy because the crew never merges, records every effect, and reports rejection and failure as plainly as success.
 
 ## Latest overnight run
 
@@ -44,7 +44,7 @@ PASS | kill target was reached | sonar_check
 Real mode, `npm run plug`, does the same on the configured target (Moment.js here). It needs `.env` from
 `.env.example`: an `OPENAI_API_KEY`, a SonarQube server with `SONAR_HOST_URL` and `SONAR_TOKEN`, Tirion on
 `TIRION_BIN`, and the target in `TARGET_REPO` with its `node_modules` installed. It takes about 5 minutes. A passing
-real run is in [`runs/plug-2026-12-23-1252`](runs/plug-2026-12-23-1252); last night's unplanned kill is in
+real runs are in [`runs/plug-2026-12-23-1252`](runs/plug-2026-12-23-1252) and [`runs/plug-2026-12-23-1327`](runs/plug-2026-12-23-1327) (with Omega's durable tool journal); last night's deliberate manual kill is in
 [`runs/operator-notes.md`](runs/operator-notes.md).
 
 ## How it works
@@ -87,7 +87,7 @@ The workflows use Omega's `defineWorkflow`, `agentStep` and `toolStep`, then run
 
 ## Quick start
 
-Prerequisites: Node.js 22.18+, Docker, the Tirion CLI, and an OpenAI API key for real agents.
+Prerequisites by mode: the offline tests and the fake plug test need only Node.js 22.18+ and git. A live shift also needs SonarQube (local via Docker, or SonarQube Cloud), the Tirion CLI and an OpenAI API key.
 
 1. `npm ci`
 2. `cp .env.example .env` (on PowerShell: `Copy-Item .env.example .env`), then add `OPENAI_API_KEY` and the required Sonar settings.
@@ -107,7 +107,7 @@ and push to `main`.
 
 ## The pull-the-plug test
 
-`npm run plug` exercises the configured target by hard-killing the crew mid-step and verifying resume, completed-step non-repetition, and no duplicated side effects. `npm run plug -- --fake` performs the same offline check with fake Tirion, fake SonarQube, and a scripted model; it takes about a minute. Do not run either against a shift you need to preserve.
+`npm run plug` exercises the configured target by hard-killing the crew mid-step and verifying resume, completed-step non-repetition, and no duplicated side effects. `npm run plug -- --fake` performs the same offline check with fake Tirion, fake SonarQube, and a scripted model; it takes about 40 seconds. Do not run either against a shift you need to preserve.
 
 A crew killed close to the end of a shift and restarted after its end time resumes the same shift: it finishes the cut-off item, writes the morning report and stops. It never starts a new shift over an unfinished one. The real-mode run [`runs/plug-2026-12-23-1327`](runs/plug-2026-12-23-1327) passed with Omega's durable tool journal on: `sonar_check` was killed, resumed at `sonar_check`, and finished with 0 duplicate effects.
 

@@ -174,10 +174,14 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.doesNotMatch(html, /<base href=/);
   assert.match(report, /Good morning\. While you slept, the crew worked through moment for 6\.5 h\./);
   const headline = [
-    "2 fixes ready · 3 Sonar issues cleared · 1 refused by the gate",
-    "· 1 failed · 1 restart · \\$0\\.42 Tirion · nothing merged"
+    "2 fixes ready · 3 Sonar issues cleared · 1 refusal by the gate",
+    "· 1 failure · 1 restart · \\$0\\.42 Tirion · nothing merged"
   ].join(" ");
   assert.match(report, new RegExp(headline));
+  assert.match(html, /<b>2<\/b>fixes ready/);
+  assert.match(html, /<b>3<\/b>Sonar issues cleared/);
+  assert.match(html, /<b>1<\/b>refusal by the gate/);
+  assert.match(html, /<b>1<\/b>restart/);
   assert.match(report, /- \[ \] src\/a\.js: Avoid confusing names ⚠/);
   assert.match(report, /git -C <target> diff main\.\.\.ready\/sensitive/);
   const readyFixes = await readFile(join(runsDir, shiftId, "ready-fixes.md"), "utf8");
@@ -190,11 +194,11 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.ok(!html.includes(homedir()));
   assert.match(
     report,
-    /Killed at .* during sonar_check of sensitive\. Back in 15 s and resumed at that step; the cut-off sonar_check ran again from its start\. Completed steps redone: none \(0 duplicate effects\)\./
+    /Killed at .* during the SonarQube check of sensitive\. Back in 15 s and resumed at that step; the cut-off SonarQube check ran again from its start\. Completed steps redone: none \(0 duplicate effects\)\./
   );
   assert.match(
     html,
-    /Killed at .* during sonar_check of sensitive\. Back in 15 s and resumed at that step; the cut-off sonar_check ran again from its start\. Completed steps redone: none \(0 duplicate effects\)\./
+    /Killed at .* during the SonarQube check of sensitive\. Back in 15 s and resumed at that step; the cut-off SonarQube check ran again from its start\. Completed steps redone: none \(0 duplicate effects\)\./
   );
   assert.match(report, /- No eval \(javascript:S4\): 2 skipped\. e\.g\. "Public API needs review\."/);
   assert.match(
@@ -310,15 +314,18 @@ test("morning report exposes recovered errors and uses fallback patch paths", as
   const html = await readFile(htmlFile, "utf8");
   const readyFixes = await readFile(join(shiftDir, "ready-fixes.md"), "utf8");
   const recovered =
-    /Recovered: javascript-s7773-src-lib-moment-get-set\.js hit a transient error at sonar_check \("fetch failed"\); the shift retried it \(final status: rejected\)\./;
+    /Recovered: javascript-s7773-src-lib-moment-get-set\.js hit a transient error at the SonarQube check \("fetch failed"\); the shift retried it \(final status: rejected\)\./;
 
   assert.match(report, /1 transient error recovered/);
   assert.match(report, recovered);
   assert.match(
     html,
-    /Recovered: javascript-s7773-src-lib-moment-get-set\.js hit a transient error at sonar_check \(&quot;fetch failed&quot;\); the shift retried it \(final status: rejected\)\./
+    /Recovered: javascript-s7773-src-lib-moment-get-set\.js hit a transient error at the SonarQube check \(&quot;fetch failed&quot;\); the shift retried it \(final status: rejected\)\./
   );
-  assert.equal(JSON.parse(request.messages.at(-1).content)["transient errors recovered"], 1);
+  const reporterInput = JSON.parse(request.messages.at(-1).content);
+  assert.equal(reporterInput["transient errors recovered"], 1);
+  assert.match(reporterInput.restarts[0], /during the SonarQube check/);
+  assert.doesNotMatch(reporterInput.restarts[0], /sonar_check/);
   assert.match(report, /git -C <target> branch --list "ready\/\*"/);
   assert.match(report, /git -C <target> diff --stat main\.\.\.ready\/<slug>/);
   assert.doesNotMatch(report, /xargs|for-each-ref/);
@@ -597,6 +604,33 @@ test("morning report includes valid operator checks and ignores malformed ones",
   });
   report = await readFile(result.markdownFile, "utf8");
   assert.doesNotMatch(report, /Operator check after the shift/);
+});
+
+test("morning report renders backticked Gatekeeper quote text as escaped code in HTML", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const ledgerFile = join(runsDir, shiftId, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  ledger.rejected.reasons = [
+    "Gatekeeper rejected: Guard `isNaN(m[key])` and `<img src=x onerror=alert(1)>` before indexing."
+  ];
+  ledger.rejected.sonar = { targetGone: true, introduced: [], gateStatus: "OK" };
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the ready fixes first. Check the Gatekeeper finding." }
+  );
+  const { markdownFile, htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+
+  assert.match(report, /`isNaN\(m\[key\]\)`/);
+  assert.match(html, /<code>isNaN\(m\[key\]\)<\/code>/);
+  assert.match(html, /<code>&lt;img src=x onerror=alert\(1\)&gt;<\/code>/);
+  assert.doesNotMatch(html, /<img src=x onerror=alert\(1\)>/);
 });
 
 test("morning report omits best catches when nothing was rejected", async () => {
