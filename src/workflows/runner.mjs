@@ -1,13 +1,23 @@
-import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry } from "@future-agi/omega-core";
+import {
+  AgentWorkflowRunner,
+  FileOmegaDurableTaskJournalStore,
+  OmegaRuntime,
+  ProviderRegistry,
+  ToolRegistry
+} from "@future-agi/omega-core";
 import { rename } from "node:fs/promises";
 import { join } from "node:path";
 import { appendJsonl, readJson, writeJsonAtomic } from "../store.mjs";
 
-export function createRuntime({ model, agents, tools }) {
+export function createRuntime({ model, agents, tools, journal }) {
   const registry = new ToolRegistry();
   for (const entry of tools) registry.register(entry);
   return {
-    runtime: new OmegaRuntime({ tools: registry, providers: new ProviderRegistry().register(model) }),
+    runtime: new OmegaRuntime({
+      tools: registry,
+      providers: new ProviderRegistry().register(model),
+      journal
+    }),
     agents
   };
 }
@@ -29,6 +39,11 @@ export async function runOrResume({
   const directory = join(shiftDir, "checkpoints");
   const file = join(directory, `${checkpointName}.json`);
   const history = join(directory, `${checkpointName}.history.jsonl`);
+  // Omega stores a fresh lineage in each checkpoint, so a new run after `.done` shares no tool records.
+  const journal = {
+    store: new FileOmegaDurableTaskJournalStore(join(directory, `${checkpointName}.tool-journal.json`)),
+    runId: checkpointName
+  };
   const saved = await readJson(file, null);
   const onEvent = async (event) => {
     if (event.kind !== "workflow.checkpointed") return;
@@ -51,8 +66,8 @@ export async function runOrResume({
       if (afterCheckpoint) await afterCheckpoint({ next, stepIndex });
     }
   };
-  const { runtime } = createRuntime({ model, agents, tools });
-  const runner = new AgentWorkflowRunner({ runtime, agents, onEvent });
+  const { runtime } = createRuntime({ model, agents, tools, journal });
+  const runner = new AgentWorkflowRunner({ runtime, agents, journal, onEvent });
   if (saved?.checkpoint?.nextNodeIds?.length) {
     await log(
       "workflow",

@@ -47,9 +47,14 @@ const result = await runner.resume(wf, { input: checkpoint.state.input }, { chec
 ```
 
 Completed nodes are not run again: the runner starts at `checkpoint.nextNodeIds` with the saved node
-outputs. The tool step that was running when the process died **does** run again, so every tool
-with a side effect must be idempotent. Omega prints `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` once per
-process to say so; set `NODE_NO_WARNINGS=1` to hide it, or keep it, because it is accurate.
+outputs.
+
+## Crew tool journal
+
+The crew gives each checkpoint a durable Omega tool journal beside its checkpoint file. Omega replays
+finished tool nodes on resume rather than running them again. A node cut off mid-run may re-run only
+because every tool is read-only or uses the effects journal to reconcile guarded git and SonarQube work.
+The effects journal remains the world-state reconciliation layer; it is not a replacement for Omega replay.
 
 ## Templates
 

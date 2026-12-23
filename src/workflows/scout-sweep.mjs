@@ -218,13 +218,15 @@ async function fakeToolDelay(ctx) {
   if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
 }
 
-export async function runScoutSweep(ctx, sweepNumber) {
+export function createScoutTools(ctx, sweepNumber) {
   const candidates = [];
-  const tools = [
+  return [
+    // Omega replays completed nodes; cut-off writes re-run through the effects journal's reconciliation.
     tool({
       name: "fetch_issues",
       description: "Fetch baseline issues.",
       inputSchema: {},
+      annotations: { readOnly: true },
       execute: async () => {
         await fakeToolDelay(ctx);
         return {
@@ -238,42 +240,47 @@ export async function runScoutSweep(ctx, sweepNumber) {
       name: "prefilter",
       description: "Apply deterministic safety filters.",
       inputSchema: { issues: "array" },
+      annotations: { idempotent: true },
       execute: async ({ issues }) => {
         await fakeToolDelay(ctx);
-        const known = new Set((await ctx.ledger.all()).map((entry) => entry.slug));
-        const items = ctx.sonar.groupIntoItems(issues, ctx.config.maxIssuesPerItem);
-        for (const item of items) {
-          if (known.has(item.slug)) continue;
-          const reason = blocked(item, ctx.config.maxEffortMin);
-          if (reason) {
-            await ctx.ledger.upsert(item.slug, {
-              ...item,
-              facts: {},
-              scoutVerdict: "unsafe",
-              status: "skipped",
-              reason
-            });
-            await ctx.log(
-              "scout",
-              "item.skipped",
-              `skipped ${item.slug} (${item.issues.length} issues): ${reason}`,
-              {
-                slug: item.slug
-              }
-            );
-            continue;
+        const result = await ctx.effects.once(`sweep:${sweepNumber}:prefilter`, async () => {
+          const known = new Set((await ctx.ledger.all()).map((entry) => entry.slug));
+          const selected = [];
+          const items = ctx.sonar.groupIntoItems(issues, ctx.config.maxIssuesPerItem);
+          for (const item of items) {
+            if (known.has(item.slug)) continue;
+            const reason = blocked(item, ctx.config.maxEffortMin);
+            if (reason) {
+              await ctx.ledger.upsert(item.slug, {
+                ...item,
+                facts: {},
+                scoutVerdict: "unsafe",
+                status: "skipped",
+                reason
+              });
+              await ctx.log(
+                "scout",
+                "item.skipped",
+                `skipped ${item.slug} (${item.issues.length} issues): ${reason}`,
+                { slug: item.slug }
+              );
+              continue;
+            }
+            item.ruleName = (await ctx.sonar.ruleInfo(item.rule)).name;
+            item.excerpt = await excerpt(ctx.config.targetRepo, item.file, lineOf(item.issues[0]));
+            selected.push(item);
           }
-          item.ruleName = (await ctx.sonar.ruleInfo(item.rule)).name;
-          item.excerpt = await excerpt(ctx.config.targetRepo, item.file, lineOf(item.issues[0]));
-          candidates.push(item);
-        }
-        return { candidates: candidates.slice(0, 25) };
+          return { candidates: selected.slice(0, 25) };
+        });
+        candidates.splice(0, candidates.length, ...result.candidates);
+        return result;
       }
     }),
     tool({
       name: "facts",
       description: "Compute deterministic candidate facts.",
       inputSchema: { candidates: "array" },
+      annotations: { readOnly: true },
       execute: async ({ candidates: selected }) => {
         await fakeToolDelay(ctx);
         candidates.length = 0;
@@ -298,47 +305,54 @@ export async function runScoutSweep(ctx, sweepNumber) {
       name: "enqueue",
       description: "Persist scout decisions.",
       inputSchema: { text: "string" },
+      annotations: { idempotent: true },
       execute: async ({ text }) => {
         await fakeToolDelay(ctx);
-        const decisions = Scout.parse(text, candidates.slice(0, 25));
-        for (const item of candidates.slice(0, 25)) {
-          const decision = decisions.find((entry) => entry.slug === item.slug);
-          await ctx.ledger.upsert(item.slug, {
-            ...item,
-            scoutVerdict: decision.verdict,
-            status: "discovered"
-          });
-          if (["safe", "attempt"].includes(decision.verdict)) {
-            const behaviourSensitive = decision.verdict === "attempt";
-            await ctx.ledger.setStatus(item.slug, "queued", {
-              priority: decision.priority + (decision.verdict === "safe" ? 5 : 0),
-              reason: decision.reason,
-              ...(behaviourSensitive ? { risk: "behaviour-sensitive" } : {})
+        return ctx.effects.once(`sweep:${sweepNumber}:enqueue`, async () => {
+          const decisions = Scout.parse(text, candidates.slice(0, 25));
+          for (const item of candidates.slice(0, 25)) {
+            const decision = decisions.find((entry) => entry.slug === item.slug);
+            await ctx.ledger.upsert(item.slug, {
+              ...item,
+              scoutVerdict: decision.verdict,
+              status: "discovered"
             });
-            await ctx.log(
-              "scout",
-              "item.queued",
-              `${decision.verdict} ${item.slug} (${item.issues.length} issues): ${decision.reason}`,
-              {
-                slug: item.slug,
-                priority: decision.priority,
-                risk: behaviourSensitive ? "behaviour-sensitive" : undefined
-              }
-            );
-          } else {
-            await ctx.ledger.setStatus(item.slug, "skipped", { reason: decision.reason });
-            await ctx.log(
-              "scout",
-              "item.skipped",
-              `unsafe ${item.slug} (${item.issues.length} issues): ${decision.reason}`,
-              { slug: item.slug }
-            );
+            if (["safe", "attempt"].includes(decision.verdict)) {
+              const behaviourSensitive = decision.verdict === "attempt";
+              await ctx.ledger.setStatus(item.slug, "queued", {
+                priority: decision.priority + (decision.verdict === "safe" ? 5 : 0),
+                reason: decision.reason,
+                ...(behaviourSensitive ? { risk: "behaviour-sensitive" } : {})
+              });
+              await ctx.log(
+                "scout",
+                "item.queued",
+                `${decision.verdict} ${item.slug} (${item.issues.length} issues): ${decision.reason}`,
+                {
+                  slug: item.slug,
+                  priority: decision.priority,
+                  risk: behaviourSensitive ? "behaviour-sensitive" : undefined
+                }
+              );
+            } else {
+              await ctx.ledger.setStatus(item.slug, "skipped", { reason: decision.reason });
+              await ctx.log(
+                "scout",
+                "item.skipped",
+                `unsafe ${item.slug} (${item.issues.length} issues): ${decision.reason}`,
+                { slug: item.slug }
+              );
+            }
           }
-        }
-        return { decisions };
+          return { decisions };
+        });
       }
     })
   ];
+}
+
+export async function runScoutSweep(ctx, sweepNumber) {
+  const tools = createScoutTools(ctx, sweepNumber);
   const model = ctx.model;
   const workflow = defineWorkflow({
     id: "scout-sweep",

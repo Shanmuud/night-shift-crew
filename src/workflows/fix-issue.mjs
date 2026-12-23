@@ -175,15 +175,18 @@ async function testWorktree(command, cwd, config) {
   };
 }
 
-export async function runFixIssue(ctx, item) {
+export function createFixIssueTools(ctx, item) {
   const branch = `nightshift/${item.slug}`;
   const worktree = join(ctx.config.worktreesDir, worktreeName(item.slug));
   const attempt = Number(item.attempt ?? 1);
-  const tools = [
+  return [
     delayedTool(ctx, {
       name: "prepare_worktree",
       description: "Create an isolated worktree.",
       inputSchema: {},
+      // Omega replays finished nodes; cut-off nodes re-run through the effects journal (`src/effects.mjs`).
+      // Its git and SonarQube operations reconcile world state before repeating work.
+      annotations: { idempotent: true },
       execute: async () =>
         ctx.effects.once(`${item.slug}:worktree:${attempt}`, async () => {
           await assertTargetDependencies({ ...ctx.config, log: ctx.log });
@@ -201,6 +204,7 @@ export async function runFixIssue(ctx, item) {
       name: "tirion_fix",
       description: "Run Tirion from an approved brief.",
       inputSchema: { brief: "string", baseSha: "string" },
+      annotations: { idempotent: true },
       execute: async ({ brief, baseSha }) => {
         const existing = await findCommitWithTrailer(worktree, baseSha, "Nightshift-Issue", item.slug);
         if (existing) return { skipped: true, sha: existing };
@@ -235,6 +239,7 @@ export async function runFixIssue(ctx, item) {
       name: "commit",
       description: "Commit the isolated change.",
       inputSchema: { baseSha: "string", tirion: "object" },
+      annotations: { idempotent: true },
       execute: async ({ baseSha, tirion }) =>
         ctx.effects.once(`${item.slug}:commit:${attempt}`, async () => {
           const old = await findCommitWithTrailer(worktree, baseSha, "Nightshift-Issue", item.slug);
@@ -250,6 +255,7 @@ export async function runFixIssue(ctx, item) {
       name: "verify",
       description: "Run tests and diff guard.",
       inputSchema: { baseSha: "string" },
+      annotations: { idempotent: true },
       execute: async ({ baseSha }) => {
         const diff = await diffSummary(worktree, baseSha);
         return {
@@ -263,6 +269,7 @@ export async function runFixIssue(ctx, item) {
       name: "sonar_check",
       description: "Scan and compare candidate issues.",
       inputSchema: { sha: "string", baseSha: "string" },
+      annotations: { idempotent: true },
       execute: async ({ sha, baseSha }) => {
         if (!sha) return { passed: false, reason: "No change was committed." };
         return ctx.effects.once(`${item.slug}:scan:${sha}`, async () => {
@@ -335,6 +342,7 @@ export async function runFixIssue(ctx, item) {
         review: "string",
         baseSha: "string"
       },
+      annotations: { idempotent: true },
       execute: async (value) => {
         const review = Gatekeeper.parse(value.review);
         const reasons = [];
@@ -425,6 +433,11 @@ export async function runFixIssue(ctx, item) {
       }
     })
   ];
+}
+
+export async function runFixIssue(ctx, item) {
+  const tools = createFixIssueTools(ctx, item);
+  const attempt = Number(item.attempt ?? 1);
   const model = ctx.model;
   const fixer = Fixer.spec(model);
   const gatekeeper = Gatekeeper.spec(model);
