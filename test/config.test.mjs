@@ -18,12 +18,18 @@ test("loadConfig applies defaults, types values, and resolves paths", () => {
   assert.equal(config.fakeSonar, true);
   assert.equal(config.fakeStepDelayMs, 1500);
   assert.equal(config.targetTestCmd, "npx grunt test:node");
+  assert.equal(config.gitBin, "git");
   assert.equal(config.sonarSources, "src");
   assert.equal(config.maxIssuesPerItem, 10);
   assert.equal(config.supervisorBackoffSec, 15);
   assert.equal(config.supervisorMaxRestarts, 20);
   assert.equal(isAbsolute(config.runsDir), true);
   assert.equal(Object.isFrozen(config), true);
+});
+
+test("loadConfig passes GIT_BIN to target branch detection", () => {
+  const config = loadConfig({ TARGET_REPO: process.cwd(), TARGET_BASE: "main", GIT_BIN: "custom-git" });
+  assert.equal(config.gitBin, "custom-git");
 });
 
 test("loadConfig names invalid variables and defers secret validation", () => {

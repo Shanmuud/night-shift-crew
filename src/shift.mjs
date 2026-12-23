@@ -197,14 +197,14 @@ export async function runShift({
       "shift.start",
       `Starting shift for ${config.targetRepo}; model ${config.model}; Sonar ${config.sonarHostUrl}; ${config.shiftHours} hours.`
     );
-  let stopRequested = false;
+  const stop = { requested: false };
   const requestStop = () => {
-    stopRequested = true;
+    stop.requested = true;
   };
   process.once("SIGINT", requestStop);
   process.once("SIGTERM", requestStop);
   ctx.baseline = await ensureBaseline(ctx);
-  while (!stopRequested && now() < new Date(state.endsAt)) {
+  while (!stop.requested && now() < new Date(state.endsAt)) {
     try {
       if (
         !state.lastHeartbeatAt ||
@@ -221,7 +221,7 @@ export async function runShift({
   }
   process.removeListener("SIGINT", requestStop);
   process.removeListener("SIGTERM", requestStop);
-  if (stopRequested) {
+  if (stop.requested) {
     await log("shift", "shift.stop", "Shift stopped; it will resume on the next start.");
     await persistShift(ctx, state);
     process.exitCode = 130;

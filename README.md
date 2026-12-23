@@ -72,14 +72,14 @@ The report is written under `runs/<shift-id>/morning-report.md` and `.html`, wit
 
 See [`.env.example`](.env.example) for every setting.
 
-| Variable | Purpose |
-| --- | --- |
-| `OPENAI_API_KEY` / `NIGHTSHIFT_MODEL` | Select and authorize the Omega agent model; use `scripted` for offline tests. |
-| `TARGET_REPO` / `TARGET_BASE` / `TARGET_TEST_CMD` | Select the protected target, its base branch, and its worktree test command. |
-| `SONAR_MODE` / `SONAR_HOST_URL` / `SONAR_TOKEN` / `SONAR_PROJECT_KEY` | Configure local or Cloud SonarQube analysis. |
-| `MAX_ISSUES`, `MAX_EFFORT_MIN`, `MAX_DIFF_LINES`, `MAX_DIFF_FILES` | Bound unattended work and its diff. |
-| `SHIFT_HOURS`, `RESCAN_MINUTES`, `HEARTBEAT_MINUTES` | Set shift duration, rescan cadence, and liveness logs. |
-| `GITHUB_ENABLED` | Set to `1` only to publish ready candidates as draft PRs. |
+| Variable                                                              | Purpose                                                                                                                                            |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENAI_API_KEY` / `NIGHTSHIFT_MODEL`                                 | Select and authorize the Omega agent model; use `scripted` for offline tests.                                                                      |
+| `TARGET_REPO` / `TARGET_BASE` / `TARGET_TEST_CMD` / `GIT_BIN`         | Select the protected target, its base branch, test command, and Git executable. Set `GIT_BIN` to an absolute operator-controlled path when needed. |
+| `SONAR_MODE` / `SONAR_HOST_URL` / `SONAR_TOKEN` / `SONAR_PROJECT_KEY` | Configure local or Cloud SonarQube analysis.                                                                                                       |
+| `MAX_ISSUES`, `MAX_EFFORT_MIN`, `MAX_DIFF_LINES`, `MAX_DIFF_FILES`    | Bound unattended work and its diff.                                                                                                                |
+| `SHIFT_HOURS`, `RESCAN_MINUTES`, `HEARTBEAT_MINUTES`                  | Set shift duration, rescan cadence, and liveness logs.                                                                                             |
+| `GITHUB_ENABLED`                                                      | Set to `1` only to publish ready candidates as draft PRs.                                                                                          |
 
 ## Repository map
 

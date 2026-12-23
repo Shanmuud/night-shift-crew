@@ -1,4 +1,5 @@
 import { readJson, writeJsonAtomic } from "./store.mjs";
+import { trimChar } from "./text.mjs";
 
 const STATUSES = ["discovered", "skipped", "queued", "in_progress", "ready", "rejected", "failed"];
 const TRANSITIONS = {
@@ -117,9 +118,6 @@ export function createLedger({ file }) {
 export function slugFor(issue) {
   const fileName = (issue.component ?? issue.file ?? "").split(/[\\/]/).at(-1);
   const source = [issue.key, issue.rule, fileName].filter(Boolean).join("-").toLowerCase();
-  const slug = source
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+  const slug = trimChar(source.replace(/[^a-z0-9]+/g, "-"), "-").slice(0, 80);
   return slug || "issue";
 }

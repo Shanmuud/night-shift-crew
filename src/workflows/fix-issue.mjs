@@ -23,11 +23,19 @@ import { runTirion } from "../tirion.mjs";
 import { runOrResume } from "./runner.mjs";
 
 const exec = promisify(execFile);
-const stripHtml = (text) =>
-  String(text ?? "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+const stripHtml = (text) => {
+  const input = String(text ?? "");
+  const parts = [];
+  let cursor = 0;
+  let opening;
+  while ((opening = input.indexOf("<", cursor)) !== -1) {
+    const closing = input.indexOf(">", opening + 1);
+    if (closing === -1) break;
+    parts.push(input.slice(cursor, opening), " ");
+    cursor = closing + 1;
+  }
+  return parts.join("").concat(input.slice(cursor)).replace(/\s+/g, " ").trim();
+};
 const lineOf = (issue) => issue.textRange?.startLine ?? issue.line ?? 1;
 
 export function worktreeName(slug) {
@@ -75,14 +83,18 @@ async function issueContext(ctx, item) {
   });
   return `Rule: ${item.rule} — ${info.name}\nIntent: ${stripHtml(info.htmlDesc).slice(0, 1500)}\nFile: ${item.file}\nIssues:\n${item.issues.map((issue) => `- line ${lineOf(issue)}: ${issue.message}`).join("\n")}\nCode excerpts:\n${excerpts.join("\n---\n")}`;
 }
+export function isForbiddenPath(file) {
+  return /(?:(^|\/)(?:test|tests|spec|fixture|fixtures)|(^|\/)(?:package(?:-lock)?\.json|\.env|[^/]+\.config\.[^/]+)$)/i.test(
+    file
+  );
+}
+
 function guard(diff, config, item) {
-  const forbidden =
-    /(^|\/)(test|tests|spec|fixture|fixtures)|(^|\/)(package(-lock)?\.json|\.env|[^/]+\.config\.[^/]+)$/i;
   const allowed = diff.files.every((file) => file.path === item.file);
   const passed =
     diff.files.length <= config.maxDiffFiles &&
     diff.added + diff.removed <= config.maxDiffLines &&
-    diff.files.every((file) => !forbidden.test(file.path)) &&
+    diff.files.every((file) => !isForbiddenPath(file.path)) &&
     allowed;
   return {
     passed,
@@ -313,7 +325,13 @@ export async function runFixIssue(ctx, item) {
             if (ctx.config.githubEnabled) {
               const title = `nightshift: fix ${item.rule} in ${item.file}`;
               const body = `${value.brief}\n\nGatekeeper: ${review.verdict}\n${review.note}`;
-              await exec("git", ["-C", ctx.config.targetRepo, "push", "origin", branch]);
+              await exec(ctx.config.gitBin ?? process.env.GIT_BIN ?? "git", [
+                "-C",
+                ctx.config.targetRepo,
+                "push",
+                "origin",
+                branch
+              ]);
               await exec(
                 "gh",
                 ["pr", "create", "--draft", "--head", branch, "--title", title, "--body", body],

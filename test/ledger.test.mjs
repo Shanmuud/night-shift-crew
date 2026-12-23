@@ -35,6 +35,20 @@ test("ledger permits transient retry transitions", async () => {
   assert.equal((await ledger.setStatus("issue", "queued")).status, "queued");
 });
 
+test("slug generation preserves edge-case trimming behavior", () => {
+  const cases = [
+    ["--a-b--", "a-b"],
+    ["---", "issue"],
+    ["a", "a"],
+    ["-a", "a"],
+    ["a-", "a"],
+    ["a--b", "a-b"],
+    ["___", "issue"],
+    ["a b", "a-b"]
+  ];
+  for (const [key, expected] of cases) assert.equal(slugFor({ key }), expected);
+});
+
 test("ledger rejects illegal transitions and makes safe slugs", async () => {
   const ledger = await newLedger();
   await ledger.upsert("issue", {});

@@ -99,6 +99,33 @@ async function fixture(t) {
   };
 }
 
+test("agent JSON parsers preserve fenced and fallback behavior", () => {
+  const gateCases = [
+    ['{"verdict":"approve","note":"plain"}', "approve"],
+    ['```json\n{"verdict":"approve","note":"json fence"}\n```', "approve"],
+    ['```\n{"verdict":"approve","note":"plain fence"}\n```', "approve"],
+    ['before {"verdict":"approve","note":"surrounded"} after', "approve"],
+    ['{"verdict":"approve","note":"{nested}"}', "approve"],
+    ['{"verdict":"approve"} then {"verdict":"reject"}', "reject"],
+    ["", "reject"],
+    ["not JSON", "reject"]
+  ];
+  for (const [input, verdict] of gateCases) assert.equal(parseGatekeeper(input).verdict, verdict);
+
+  const candidates = [{ slug: "one" }];
+  const scoutCases = [
+    ['[{"slug":"one","verdict":"safe"}]', "safe"],
+    ['```json\n[{"slug":"one","verdict":"safe"}]\n```', "safe"],
+    ['```\n[{"slug":"one","verdict":"attempt"}]\n```', "attempt"],
+    ['before [{"slug":"one","verdict":"safe"}] after', "safe"],
+    ['[{"slug":"one","verdict":"safe","reason":"{nested}"}]', "safe"],
+    ['[{"slug":"one","verdict":"safe"}] then [{"slug":"one","verdict":"attempt"}]', "unsafe"],
+    ["", "unsafe"],
+    ["not JSON", "unsafe"]
+  ];
+  for (const [input, verdict] of scoutCases) assert.equal(parseScout(input, candidates)[0].verdict, verdict);
+});
+
 test("worktree names are compact and deterministic", () => {
   assert.equal(worktreeName("js-r1-src-a.js"), "w-a9987bdf");
 });

@@ -61,6 +61,40 @@ test("Sonar client pages issues, queries gates, and caches rules", async () => {
   assert.match(requests.find((url) => url.pathname.endsWith("project_status")).toString(), /branch=feature/);
 });
 
+test("Sonar effort parsing preserves supported duration formats", () => {
+  const sonar = createSonar({ fakeSonar: true });
+  const cases = [
+    ["1h 30min", 90],
+    ["45min", 45],
+    ["2 h", 120],
+    ["1H", 60],
+    ["2MIN", 2],
+    ["1h2h", 180],
+    ["no effort", 0],
+    ["", 0]
+  ];
+  for (const [effort, expected] of cases) {
+    assert.equal(sonar.groupIntoItems([issue({ effort })], 1)[0].effortMin, expected);
+  }
+});
+
+test("Sonar item slugs preserve edge-case trimming behavior", () => {
+  const sonar = createSonar({ fakeSonar: true });
+  const cases = [
+    ["rule", "src/a.js", "rule-src-a.js"],
+    ["--a--", "--b--", "a-----b"],
+    ["---", "---", "sonar-item"],
+    ["-a", "b-", "a-b"],
+    ["a", "b", "a-b"],
+    ["a b", "c d", "a-b-c-d"],
+    ["a___b", "c", "a___b-c"],
+    ["a", "b/c.js", "a-b-c.js"]
+  ];
+  for (const [rule, file, expected] of cases) {
+    assert.equal(sonar.groupIntoItems([issue({ rule, component: `project:${file}` })], 1)[0].slug, expected);
+  }
+});
+
 test("groupIntoItems caps groups and compares issue multisets without line numbers", () => {
   const sonar = createSonar({ fakeSonar: true });
   const first = issue();

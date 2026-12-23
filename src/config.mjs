@@ -9,6 +9,7 @@ const DEFAULTS = {
   TARGET_REPO: "workspace/target",
   TARGET_BASE: "",
   TARGET_TEST_CMD: "npx grunt test:node",
+  GIT_BIN: "git",
   SONAR_SOURCES: "src",
   MAX_ISSUES_PER_ITEM: "10",
   WORKTREES_DIR: process.platform === "win32" ? "C:\\nsw" : "workspace/worktrees",
@@ -58,10 +59,10 @@ function pathFor(env, name) {
   return resolve(REPOSITORY_ROOT, valueFor(env, name));
 }
 
-function targetBaseFor(targetRepo, configuredBase) {
+function targetBaseFor(targetRepo, configuredBase, gitBin) {
   if (configuredBase) return configuredBase;
   try {
-    const branch = execFileSync("git", ["-C", targetRepo, "branch", "--show-current"], {
+    const branch = execFileSync(gitBin, ["-C", targetRepo, "branch", "--show-current"], {
       encoding: "utf8"
     }).trim();
     if (branch) return branch;
@@ -87,12 +88,14 @@ export function loadConfig(env = process.env) {
   }
 
   const targetRepo = pathFor(env, "TARGET_REPO");
+  const gitBin = valueFor(env, "GIT_BIN");
   return Object.freeze({
     openaiApiKey: env.OPENAI_API_KEY ?? "",
     model: valueFor(env, "NIGHTSHIFT_MODEL"),
     targetRepo,
-    targetBase: targetBaseFor(targetRepo, valueFor(env, "TARGET_BASE")),
+    targetBase: targetBaseFor(targetRepo, valueFor(env, "TARGET_BASE"), gitBin),
     targetTestCmd: valueFor(env, "TARGET_TEST_CMD"),
+    gitBin,
     sonarSources: valueFor(env, "SONAR_SOURCES"),
     maxIssuesPerItem: numberFor(env, "MAX_ISSUES_PER_ITEM"),
     worktreesDir: pathFor(env, "WORKTREES_DIR"),

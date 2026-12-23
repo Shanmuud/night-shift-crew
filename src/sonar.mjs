@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { readFile } from "node:fs/promises";
 import { outputSecrets, redact } from "./redact.mjs";
+import { effortInMinutes, trimChar } from "./text.mjs";
 
 const ISSUE_PAGE_SIZE = 500;
 const SCAN_TIMEOUT_MS = 10 * 60 * 1000;
@@ -10,8 +11,8 @@ const SEVERITY_ORDER = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO"];
 const POLL_INTERVAL_MS = 2000;
 const require = createRequire(import.meta.url);
 
-function isTestPath(file) {
-  return /(?:^|\/)(?:test|tests|__tests__|spec|fixtures?)(?:\/|$)|\.(?:test|spec)\.[^/]+$/iu.test(file);
+export function isTestPath(file) {
+  return /(?:(?:^|\/)(?:test|tests|__tests__|spec|fixtures?)(?:\/|$)|\.(?:test|spec)\.[^/]+$)/iu.test(file);
 }
 
 function scannerScript() {
@@ -44,22 +45,9 @@ function ledgerIssue(issue) {
   };
 }
 
-function effortInMinutes(effort) {
-  if (typeof effort !== "string") return 0;
-  let minutes = 0;
-  for (const match of effort.matchAll(/(\d+)\s*(h|min)/gi)) {
-    minutes += Number(match[1]) * (match[2].toLowerCase() === "h" ? 60 : 1);
-  }
-  return minutes;
-}
-
 function safeSlug(rule, file) {
-  return (
-    `${rule}-${file}`
-      .replace(/[^a-zA-Z0-9._-]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .toLowerCase() || "sonar-item"
-  );
+  const value = `${rule}-${file}`.replace(/[^a-zA-Z0-9._-]+/g, "-").toLowerCase();
+  return trimChar(value, "-") || "sonar-item";
 }
 
 function highestSeverity(issues) {

@@ -3,6 +3,8 @@ import { relative, resolve } from "node:path";
 import { platform } from "node:os";
 import { spawn } from "node:child_process";
 import { outputSecrets, redact } from "./redact.mjs";
+import { taskkillPath } from "./process.mjs";
+import { toolCallsFromSummary, toolFileFromLine } from "./text.mjs";
 
 function emptySummary() {
   return {
@@ -28,8 +30,8 @@ function numberAfter(expression, text) {
 function filesFromOutput(output) {
   const files = new Set();
   for (const line of output.split(/\r?\n/)) {
-    const match = line.match(/^tool:\s*[^,]+,\s*(.+?)\s*$/i);
-    if (match) files.add(match[1]);
+    const file = toolFileFromLine(line);
+    if (file) files.add(file);
   }
   return [...files];
 }
@@ -68,7 +70,7 @@ async function logEvent(log, event, message, data) {
 
 function terminateProcess(child) {
   if (platform() === "win32") {
-    const killer = spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true });
+    const killer = spawn(taskkillPath(), ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true });
     killer.on("error", () => undefined);
     return;
   }
@@ -167,7 +169,7 @@ export function parseTirionOutput(output, stderr = "") {
 
   result.outcome = /^tirion:\s+completed\b/i.test(summary) ? "completed" : "incomplete";
   result.durationSec = numberAfter(/completed in\s+([\d.]+)s/i, summary);
-  result.toolCalls = numberAfter(/([\d,]+)\s+tool calls?/i, summary);
+  result.toolCalls = toolCallsFromSummary(summary);
   result.costUsd = numberAfter(/\$([\d,.]+)/, summary);
   const session = summary.match(/\bsession\s+(\S+)/i);
   result.sessionId = session?.[1] ?? null;
