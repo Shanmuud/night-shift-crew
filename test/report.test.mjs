@@ -207,6 +207,9 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.match(report, /The rest are mechanical:/);
   assert.doesNotMatch(report, /the diff touched files outside src\/lib\/moment\/get-set\.js/);
   assert.match(report, /## Failures and restarts/);
+  const needsYou = report.split("## Rejected by the gate")[0];
+  assert.equal((needsYou.match(/src\/a\.js/g) ?? []).length, 1);
+  assert.match(needsYou, /Prefer const \(javascript:S2\): 1 fixes;/);
   assert.match(report, /2 fixes are ready; read the 1 marked ⚠ first\./);
   assert.match(report, /The gate refused 1\./);
   assert.match(report, /The one restart was a crash: back in 15 s, no finished work redone\./);
@@ -214,7 +217,7 @@ test("morning report presents audited facts and survives a Reporter failure", as
   assert.equal((html.match(/class="rule-group"/g) ?? []).length, 1);
   assert.match(
     html,
-    /<details class="ready-row" open><summary><input type="checkbox" aria-label="Review src\/a\.js"> <code class="ready-file">src\/<wbr>a\.js<\/code><span class="risk">behaviour-sensitive<\/span><\/summary><div class="ready-detail"><p class="ready-rule">Avoid confusing names<\/p><p><code>git -C &lt;target&gt; diff main\.\.\.ready\/sensitive<\/code><\/p>/
+    /<details class="ready-row" open><summary><input type="checkbox" aria-label="Review src\/a\.js"> <code class="ready-file">src\/<wbr>a\.js<\/code><span class="risk">behaviour-sensitive<\/span><\/summary><div class="ready-detail"><p class="ready-rule">Avoid confusing names<\/p><p><code>git -C &lt;target&gt; diff main\.\.\.ready\/sensitive<\/code><\/p><p>Patch: &lt;runs&gt;\/coffee\/ready\/sensitive\.patch<\/p>/
   );
   assert.match(
     html,
@@ -232,6 +235,61 @@ test("morning report presents audited facts and survives a Reporter failure", as
     html,
     /<details class="rule-group"><summary>Prefer const \(javascript:S2\): 1 fixes; 0 of 1 have the Sonar issue gone and gate OK\./
   );
+});
+
+test("morning report exposes recovered errors and uses fallback patch paths", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const shiftDir = join(runsDir, shiftId);
+  const ledgerFile = join(shiftDir, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  ledger.sensitive.patch = "~\\.t3\\projects\\ready\\sensitive.patch";
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  const logFile = join(shiftDir, "log.jsonl");
+  const log = (await readFile(logFile, "utf8")).trim().split("\n").map(JSON.parse);
+  log.splice(-1, 0, {
+    ts: "2025-12-23T01:30:00.000Z",
+    event: "item.error",
+    message: "Issue javascript-s7773-src-lib-moment-get-set.js failed at step 7/8 sonar_check: fetch failed"
+  });
+  await writeFile(logFile, `${log.map(JSON.stringify).join("\n")}\n`);
+  let request;
+  const model = createModel(
+    { model: "scripted" },
+    {
+      scriptedResponder: (received) => {
+        request = received;
+        return "The crew retried a transient error. Review the ready fixes first.";
+      }
+    }
+  );
+  const { markdownFile, htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+  const readyFixes = await readFile(join(shiftDir, "ready-fixes.md"), "utf8");
+  const recovered =
+    /Recovered: javascript-s7773-src-lib-moment-get-set\.js hit a transient error at sonar_check \("fetch failed"\); the shift retried it \(final status: rejected\)\./;
+
+  assert.match(report, /1 transient error recovered/);
+  assert.match(report, recovered);
+  assert.match(
+    html,
+    /Recovered: javascript-s7773-src-lib-moment-get-set\.js hit a transient error at sonar_check \(&quot;fetch failed&quot;\); the shift retried it \(final status: rejected\)\./
+  );
+  assert.equal(JSON.parse(request.messages.at(-1).content)["transient errors recovered"], 1);
+  assert.match(report, /git -C <target> branch --list "ready\/\*"/);
+  assert.match(report, /git -C <target> diff --stat main\.\.\.ready\/<slug>/);
+  assert.doesNotMatch(report, /xargs|for-each-ref/);
+  assert.match(html, /git -C &lt;target&gt; branch --list &quot;ready\/\*&quot;/);
+  assert.match(readyFixes, /git -C <target> diff --stat main\.\.\.ready\/<slug>/);
+  assert.match(readyFixes, /Patch: <runs>\/coffee\/ready\/sensitive\.patch/);
+  assert.match(html, /Patch: &lt;runs&gt;\/coffee\/ready\/sensitive\.patch/);
+  assert.match(html, /diff --git a\/src\/a\.js b\/src\/a\.js/);
+  assert.doesNotMatch(report, /\n{3,}/);
+  assert.match(report, /\n\n## Needs you/);
 });
 
 test("morning report makes ready work concise and distinguishes refusal and restart facts", async () => {
@@ -322,7 +380,17 @@ test("morning report makes ready work concise and distinguishes refusal and rest
   );
   assert.match(report, /\[all 5 fixes\]\(ready-fixes\.md\)/);
   assert.match(html, /href="ready-fixes\.md">all 5 fixes/);
-  assert.equal((report.match(/src\/a\.js/g) ?? []).length, 1);
+  const needsYou = report.split("## Rejected by the gate")[0];
+  const sensitiveFiles = ["src/a.js", "src/c.js"];
+  const sensitiveCount = sensitiveFiles.reduce(
+    (count, file) => count + (needsYou.match(new RegExp(file, "g")) ?? []).length,
+    0
+  );
+  const mechanicalCount = [...needsYou.matchAll(/\): (\d+) fixes;/g)].reduce(
+    (count, match) => count + Number(match[1]),
+    0
+  );
+  assert.equal(sensitiveCount + mechanicalCount, 5);
   assert.match(readyFixes, /Branch: ready\/sensitive/);
   assert.match(readyFixes, /Gatekeeper note:/);
   assert.match(

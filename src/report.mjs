@@ -1,4 +1,4 @@
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { access, copyFile, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,8 +51,19 @@ function redactLogMessage(config, message) {
   );
 }
 
-function patchPath(config, item) {
-  const patch = item.patch ?? "";
+async function patchFile(shiftDir, item) {
+  const fallback = join(shiftDir, "ready", `${item.slug}.patch`);
+  if (!item.patch) return fallback;
+  try {
+    await access(item.patch);
+    return item.patch;
+  } catch {
+    return fallback;
+  }
+}
+
+async function patchPath(config, shiftDir, item) {
+  const patch = await patchFile(shiftDir, item);
   const fromCrewRoot = relativePath(CREW_ROOT, patch, "");
   if (fromCrewRoot) return fromCrewRoot;
   const fromRuns = relativePath(config.runsDir, patch, "");
@@ -270,6 +281,19 @@ function deliberateRestart(restart, notes) {
   );
 }
 
+function recoveredErrors(log, items) {
+  const statuses = new Map(items.map((item) => [item.slug, item.status]));
+  return log.flatMap((entry) => {
+    if (entry.event !== "item.error") return [];
+    const message = String(entry.message ?? "");
+    const match = message.match(/^Issue (.+?) failed at step \d+\/\d+\s+([^:]+): (.+)$/);
+    if (!match) return [];
+    const [, slug, step, error] = match;
+    const status = statuses.get(slug);
+    return status && status !== "failed" ? [{ slug, step, error, status }] : [];
+  });
+}
+
 function restartFacts(log, shift, duplicateEffects, notes) {
   const resumes = log
     .map((entry, index) => ({ entry, index }))
@@ -305,10 +329,9 @@ function restartFacts(log, shift, duplicateEffects, notes) {
   });
 }
 
-async function patchPreview(item) {
-  if (!item.patch) return "Patch unavailable.";
+async function patchPreview(shiftDir, item) {
   try {
-    const lines = (await readFile(item.patch, "utf8")).split(/\r?\n/);
+    const lines = (await readFile(await patchFile(shiftDir, item), "utf8")).split(/\r?\n/);
     const diffStart = lines.findIndex((line) => line.startsWith("diff --git"));
     if (diffStart === -1) return "Patch unavailable.";
     return lines.slice(diffStart, diffStart + 40).join("\n");
@@ -354,6 +377,7 @@ async function factsFor(config, shiftDir) {
     ready,
     rejected,
     failed,
+    recoveredErrors: recoveredErrors(log, items),
     skippedGroups: skippedGroups(skipped),
     tirionRuns: tirionRuns.length,
     tirionCost,
@@ -383,6 +407,7 @@ function reporterFacts(facts) {
       ? "Review the behaviour-sensitive fixes first."
       : undefined,
     failures: facts.failed.map((item) => item.error ?? "Unknown failure."),
+    "transient errors recovered": facts.recoveredErrors.length,
     "Tirion cost": `$${facts.tirionCost.toFixed(2)}`,
     "Tirion runs": facts.tirionRuns
   };
@@ -492,7 +517,18 @@ function diffCommand(facts, item) {
 }
 
 function readyLine(facts, item) {
-  return `- [ ] ${item.file}: ${item.ruleName ?? item.rule} ⚠\n  \`${diffCommand(facts, item)}\``;
+  return [
+    `- [ ] ${item.file}: ${item.ruleName ?? item.rule} ⚠`,
+    `  \`${diffCommand(facts, item)}\``,
+    `  Patch: ${item.reportPatchPath}`
+  ].join("\n");
+}
+
+function reviewCommands(facts) {
+  return [
+    `git -C ${facts.target.repo} branch --list "ready/*"`,
+    `git -C ${facts.target.repo} diff --stat ${facts.targetBase}...ready/<slug>`
+  ];
 }
 
 function testsPassed(item) {
@@ -517,9 +553,19 @@ function restartLine(restart) {
   return `- ${restart.deliberate ? "Deliberate pull-the-plug test (see operator notes): " : ""}${detail}`;
 }
 
+function recoveredErrorLine(error) {
+  const detail = `Recovered: ${error.slug} hit a transient error at ${error.step} ("${error.error}");`;
+  return `- ${detail} the shift retried it (final status: ${error.status}).`;
+}
+
 function readyFixesMarkdown(facts) {
+  const commands = reviewCommands(facts);
   return [
     "# Ready fixes",
+    "",
+    "Review ready branches:",
+    `- \`${commands[0]}\``,
+    `- \`${commands[1]}\``,
     "",
     ...facts.ready.map((item) =>
       [
@@ -527,7 +573,7 @@ function readyFixesMarkdown(facts) {
         `- Rule: ${item.ruleName ?? item.rule} (${item.rule ?? "unknown rule"})`,
         `- Branch: ${readyBranch(item)}`,
         `- Diff: \`${diffCommand(facts, item)}\``,
-        `- Patch: ${patchPath(facts.config, item)}`,
+        `- Patch: ${item.reportPatchPath}`,
         `- Gatekeeper note: ${gatekeeperNote(item)}`,
         ""
       ].join("\n")
@@ -562,6 +608,11 @@ function markdownReport(facts, narrativeText) {
     `${issuesCleared} Sonar ${plural(issuesCleared, "issue")} cleared`,
     `${facts.rejected.length} refused by the gate`,
     `${facts.failed.length} failed`,
+    ...(facts.recoveredErrors.length
+      ? [
+          `${facts.recoveredErrors.length} transient ${plural(facts.recoveredErrors.length, "error")} recovered`
+        ]
+      : []),
     `${facts.restarts.length} restart${facts.restarts.length === 1 ? "" : "s"}`,
     `$${facts.tirionCost.toFixed(2)} Tirion`,
     "nothing merged"
@@ -601,9 +652,7 @@ function markdownReport(facts, narrativeText) {
             )
           ]
         : []),
-      facts.ready.length
-        ? `\`git -C ${facts.target.repo} for-each-ref --format='%(refname:short)' refs/heads/ready/ | xargs -I{} git -C ${facts.target.repo} diff --stat ${facts.targetBase}...{}\``
-        : "",
+      ...(facts.ready.length ? reviewCommands(facts).map((command) => `\`${command}\``) : []),
       facts.ready.length ? `[all ${facts.ready.length} fixes](ready-fixes.md)` : "",
       ...facts.invalidScout.map((item) => `- Scout returned no valid verdict for **${item.slug}**.`),
       "",
@@ -615,8 +664,11 @@ function markdownReport(facts, narrativeText) {
       "",
       "## Failures and restarts",
       ...facts.failed.map((item) => `- **${item.slug}**: ${item.error ?? "Unknown failure."}`),
+      ...facts.recoveredErrors.map(recoveredErrorLine),
       ...facts.restarts.map(restartLine),
-      !facts.failed.length && !facts.restarts.length ? "No crashes, no restarts." : "",
+      !facts.failed.length && !facts.recoveredErrors.length && !facts.restarts.length
+        ? "No crashes, no restarts."
+        : "",
       "",
       "## Skipped",
       facts.skippedGroups.length ? facts.skippedGroups.map(skippedLine).join("\n") : "- None.",
@@ -634,8 +686,8 @@ function markdownReport(facts, narrativeText) {
       "## Reporter's note",
       narrativeText
     ]
-      .filter(Boolean)
-      .join("\n") + "\n"
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n") + "\n"
   );
 }
 
@@ -666,9 +718,9 @@ async function readyChecklist(facts) {
   const sensitive = facts.ready.filter((item) => item.risk === "behaviour-sensitive");
   const mechanical = readyGroups(facts.ready.filter((item) => item.risk !== "behaviour-sensitive"));
   const row = async (item, open = false) => {
-    const preview = await patchPreview(item);
+    const preview = await patchPreview(facts.shiftDir, item);
     const file = escapeHtml(item.file).replaceAll("/", "/<wbr>");
-    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${open ? '<span class="risk">behaviour-sensitive</span>' : ` — ${escapeHtml(item.ruleName ?? item.rule)}`}</summary><div class="ready-detail">${open ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
+    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${open ? '<span class="risk">behaviour-sensitive</span>' : ` — ${escapeHtml(item.ruleName ?? item.rule)}`}</summary><div class="ready-detail">${open ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><p>Patch: ${escapeHtml(item.reportPatchPath)}</p><details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
   };
   const sensitiveRows = await Promise.all(sensitive.map((item) => row(item, true)));
   const mechanicalGroups = await Promise.all(
@@ -691,13 +743,14 @@ async function htmlReport(facts, narrativeText) {
   const gateOk = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "OK").length;
   const gateError = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "ERROR").length;
   const checklist = await readyChecklist(facts);
+  const commands = reviewCommands(facts);
   const needs = [
     facts.ready.length
       ? `<p>Review ${facts.ready.length} ready fixes (${issuesCleared} Sonar issues). Nothing is merged; you decide.</p>`
       : "<p>Nothing needs your attention.</p>",
     checklist,
     facts.ready.length
-      ? `<p><code>git -C ${escapeHtml(facts.target.repo)} for-each-ref --format='%(refname:short)' refs/heads/ready/ | xargs -I{} git -C ${escapeHtml(facts.target.repo)} diff --stat ${escapeHtml(facts.targetBase)}...{}</code></p><p><a href="ready-fixes.md">all ${facts.ready.length} fixes</a></p>`
+      ? `<p><code>${escapeHtml(commands[0])}</code></p><p><code>${escapeHtml(commands[1])}</code></p><p><a href="ready-fixes.md">all ${facts.ready.length} fixes</a></p>`
       : "",
     ...facts.invalidScout.map(
       (item) => `<p>Scout returned no valid verdict for ${escapeHtml(item.slug)}.</p>`
@@ -714,7 +767,8 @@ async function htmlReport(facts, narrativeText) {
     : "<p>None.</p>";
   const restartLines = [...facts.restarts.map(restartLine)];
   const failureLines = facts.failed.map((item) => `${item.slug}: ${item.error ?? "Unknown failure."}`);
-  const restarts = [...failureLines, ...restartLines];
+  const recoveredLines = facts.recoveredErrors.map(recoveredErrorLine);
+  const restarts = [...failureLines, ...recoveredLines, ...restartLines];
   const skipped = facts.skippedGroups.map(skippedLine);
   const gateErrors = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "ERROR");
   const title = `${facts.target.name}${facts.target.version ? ` ${facts.target.version}` : ""}`;
@@ -726,6 +780,7 @@ async function htmlReport(facts, narrativeText) {
   const failures = restarts.length
     ? [
         ...failureLines.map((line) => `<p>${escapeHtml(line)}</p>`),
+        ...recoveredLines.map((line) => `<p>${htmlText(line)}</p>`),
         ...facts.restarts.map(restartHtmlLine)
       ].join("")
     : '<p class="calm">No crashes, no restarts.</p>';
@@ -734,15 +789,13 @@ async function htmlReport(facts, narrativeText) {
     : "<p>None.</p>";
   const quality = `<p>${escapeHtml(gateSummary)}</p>${gateErrors.map((item) => `<p class="bad">${escapeHtml(item.slug)}: gate ERROR</p>`).join("")}`;
   const cost = `$${facts.tirionCost.toFixed(2)} across ${facts.tirionRuns} Tirion ${plural(facts.tirionRuns, "run")}; ${facts.log.filter((entry) => entry.event === "heartbeat").length} heartbeats; longest log gap ${facts.longestGap} minutes.`;
-  const restartTitle = facts.failed.length
-    ? `Failures and restarts (${restarts.length})`
-    : `Restarts (${facts.restarts.length})`;
+  const restartTitle = `Failures and restarts (${restarts.length})`;
   return [
     '<!doctype html><html lang="en"><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(title)} — Night Shift report</title><style>${css}</style>`,
     `<header><h1>Night Shift: ${escapeHtml(title)}</h1><p>${escapeHtml(windowLabel(start, end))}</p><p class="greeting">Good morning. While you slept, the crew worked through ${escapeHtml(facts.target.name)} for ${escapeHtml(durationHours(start, end))} h.</p>`,
-    `<div class="tiles"><div class="tile green"><b>${facts.ready.length}</b>ready</div><div class="tile"><b>${issuesCleared}</b>issues cleared</div><div class="tile bad"><b>${facts.rejected.length}</b>refused</div><div class="tile amber"><b>${facts.restarts.length}</b>restarts</div><div class="tile"><b>$${facts.tirionCost.toFixed(2)}</b>Tirion</div></div><span class="badge">nothing merged: you decide</span></header><main>`,
+    `<div class="tiles"><div class="tile green"><b>${facts.ready.length}</b>ready</div><div class="tile"><b>${issuesCleared}</b>issues cleared</div><div class="tile bad"><b>${facts.rejected.length}</b>refused</div>${facts.recoveredErrors.length ? `<div class="tile amber"><b>${facts.recoveredErrors.length}</b>transient ${plural(facts.recoveredErrors.length, "error")} recovered</div>` : ""}<div class="tile amber"><b>${facts.restarts.length}</b>restarts</div><div class="tile"><b>$${facts.tirionCost.toFixed(2)}</b>Tirion</div></div><span class="badge">nothing merged: you decide</span></header><main>`,
     `<blockquote class="reporter-note"><b>Reporter's note</b> — ${escapeHtml(narrativeText)}</blockquote>`,
     `<div class="pair">${card(`Refused by the gate (${facts.rejected.length})`, `${rejected}<p>Nothing rejected was shipped.</p>`, "refused")}${card(restartTitle, failures, "restarts")}</div>`,
     card(`Needs you (${facts.ready.length})`, needs),
@@ -760,7 +813,13 @@ export async function writeMorningReport({ config, shiftId, model }) {
   const shiftDir = join(config.runsDir, shiftId);
   const facts = await factsFor(config, shiftDir);
   facts.config = config;
+  facts.shiftDir = shiftDir;
   facts.targetBase = config.targetBase;
+  await Promise.all(
+    facts.ready.map(async (item) => {
+      item.reportPatchPath = await patchPath(config, shiftDir, item);
+    })
+  );
   let narrativeText;
   try {
     narrativeText = await narrative(model, facts);
