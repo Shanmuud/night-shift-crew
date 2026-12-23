@@ -5,6 +5,12 @@ Good morning. While you slept, the crew worked through moment for 6.5 h.
 
 **42 fixes ready · 57 Sonar issues cleared · 8 refused by the gate · 0 failed · 1 transient error recovered · 1 restart · $0.73 Tirion · nothing merged**
 
+Operator check after the shift: all 42 patches applied together — 3,871 tests pass (162,849 assertions); 57 Sonar issues removed, 0 added.
+
+## Best catch of the night
+- src/lib/duration/valid.js: Gatekeeper veto after every automatic check passed — “The change is not behavior-identical: `isNaN(m[key])` was replaced with `Number.isNaN(+m[key])`, which alters coercion semantics for visible inputs.”
+- src/lib/parse/regex.js: Sonar found 1 new issue (javascript:S3500, line 50); gate ERROR. “The proposed const change introduces a new Sonar issue in the same file, so the fix is not behaviour-safe as submitted.”
+
 ## Needs you
 Review 42 ready fixes (57 Sonar issues). Nothing is merged; you decide.
 Read these first (13 behaviour-sensitive, marked ⚠):
@@ -87,4 +93,6 @@ The rest are mechanical:
 - Worked for 4.8 h; idle for the last 1.7 h: nothing left that the Scout judged safe to try unattended. The crew kept its heartbeat and rescanned every 45 min.
 
 ## Reporter's note
-42 fixes are ready; read the 13 marked ⚠ first. The gate refused 8. The one restart was the deliberate pull-the-plug test: back in 17 s, no finished work redone.
+Review the behaviour-sensitive fixes first.  
+8 were refused, including 2 Gatekeeper vetoes after automatic checks passed; nothing refused was shipped.  
+The operator’s deliberate pull-the-plug test killed tirion_fix, which resumed 17 seconds later and reran from the start with no duplicate effects.

@@ -1,4 +1,4 @@
-import { access, copyFile, readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -223,6 +223,10 @@ function rejectedReason(item) {
   return `${facts.join("; ") || "The recorded checks did not accept the fix"}. Gatekeeper: "${note}"`;
 }
 
+function gatekeeperVetoCount(items) {
+  return items.filter((item) => rejectionKind(item) === "gatekeeper").length;
+}
+
 function rejectionSummary(items) {
   const labels = {
     tests: "by the test suite",
@@ -271,6 +275,46 @@ async function operatorNotes(runsDir) {
   } catch {
     return [];
   }
+}
+
+async function combinedCheck(shiftDir) {
+  try {
+    return JSON.parse(await readFile(join(shiftDir, "combined-check.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function operatorCheckLine(check) {
+  const counts = [
+    check?.patchesApplied,
+    check?.patchesTotal,
+    check?.tests?.tests,
+    check?.tests?.assertions,
+    check?.tests?.failed,
+    check?.sonar?.removed,
+    check?.sonar?.added
+  ];
+  if (
+    typeof check?.by !== "string" ||
+    typeof check?.checkedAt !== "string" ||
+    !counts.every((count) => Number.isFinite(count) && count >= 0)
+  ) {
+    return "";
+  }
+  const format = (count) => Number(count).toLocaleString();
+  const patches =
+    check.patchesApplied === check.patchesTotal
+      ? `all ${format(check.patchesTotal)} patches applied together`
+      : `${format(check.patchesApplied)} of ${format(check.patchesTotal)} patches applied together`;
+  const tests =
+    check.tests.failed === 0
+      ? `${format(check.tests.tests)} tests pass (${format(check.tests.assertions)} assertions)`
+      : `${format(check.tests.tests)} tests, ${format(check.tests.assertions)} assertions, ${format(check.tests.failed)} failed`;
+  return [
+    `Operator check after the shift: ${patches} — ${tests};`,
+    `${format(check.sonar.removed)} Sonar issues removed, ${format(check.sonar.added)} added.`
+  ].join(" ");
 }
 
 function deliberateRestart(restart, notes) {
@@ -360,13 +404,14 @@ async function targetDetails(config) {
 }
 
 async function factsFor(config, shiftDir) {
-  const [log, ledgerObject, shift, effects, target, notes] = await Promise.all([
+  const [log, ledgerObject, shift, effects, target, notes, combined] = await Promise.all([
     readJsonl(join(shiftDir, "log.jsonl")),
     readJson(join(shiftDir, "ledger.json"), {}),
     readJson(join(shiftDir, "shift.json"), {}),
     readJsonl(join(shiftDir, "effects.jsonl")),
     targetDetails(config),
-    operatorNotes(config.runsDir)
+    operatorNotes(config.runsDir),
+    combinedCheck(shiftDir)
   ]);
   const items = Object.values(ledgerObject);
   const ready = items.filter((item) => item.status === "ready");
@@ -397,7 +442,8 @@ async function factsFor(config, shiftDir) {
     idleTime: idleTimeSentence(log, shift, config),
     invalidScout: items.filter((item) =>
       /Scout (did not return|output was not valid)/.test(item.reason ?? "")
-    )
+    ),
+    operatorCheck: operatorCheckLine(combined)
   };
 }
 
@@ -408,9 +454,10 @@ function reporterFacts(facts) {
     "refused by the gate": facts.rejected.length,
     restarts: facts.restarts.map(
       ({ step, gap, duplicateCount, duplicateKeys, deliberate }) =>
-        `${deliberate ? "Operator's deliberate pull-the-plug test" : "Restarted"} during ${step} after ${gap} seconds; the cut-off ${step} ran again from its start. ${restartRedoSentence(duplicateCount, duplicateKeys)}`
+        `${deliberate ? "Operator's deliberate pull-the-plug test: killed" : "Crashed"} during ${step}, back ${gap} seconds later; the cut-off ${step} ran again from its start. ${restartRedoSentence(duplicateCount, duplicateKeys)}`
     ),
     "refusal summary": rejectionSummary(facts.rejected),
+    "Gatekeeper vetoes after automatic checks": gatekeeperVetoCount(facts.rejected) || undefined,
     "idle time": facts.idleTime || undefined,
     "first human action": facts.ready.some((item) => item.risk === "behaviour-sensitive")
       ? "Review the behaviour-sensitive fixes first."
@@ -444,19 +491,13 @@ async function narrative(model, facts) {
 
 function fallbackNarrative(facts) {
   const sensitive = facts.ready.filter((item) => item.risk === "behaviour-sensitive").length;
-  const automaticPasses = facts.rejected.filter(
-    (item) =>
-      gatekeeperFirstSentence(item) &&
-      testsPassed(item) &&
-      item.sonar?.targetGone === true &&
-      item.sonar?.gateStatus === "OK"
-  ).length;
+  const automaticPasses = gatekeeperVetoCount(facts.rejected);
   const restart = facts.restarts[0];
   const readySentence = sensitive
     ? `${facts.ready.length} fixes are ready; read the ${sensitive} marked ⚠ first.`
     : `${facts.ready.length} fixes are ready.`;
   const refusalSentence = facts.rejected.length
-    ? `The gate refused ${facts.rejected.length}${automaticPasses ? `, including ${automaticPasses} that passed every automatic check but changed behaviour` : ""}.`
+    ? `The gate refused ${facts.rejected.length}${automaticPasses ? `, including ${automaticPasses} Gatekeeper ${plural(automaticPasses, "veto", "vetoes")} after every automatic check passed` : ""}.`
     : "";
   const restartLabel = facts.restarts.length === 1 ? "one restart" : `${facts.restarts.length} restarts`;
   const restartEvent = restart?.deliberate
@@ -607,6 +648,30 @@ function skippedLine(group) {
   return `- ${group.name} (${group.rule ?? "no rule"}): ${group.count} skipped. e.g. "${group.example}"`;
 }
 
+function bestCatches(items) {
+  const gatekeeper = items.find((item) => rejectionKind(item) === "gatekeeper");
+  const sonar = items.find((item) => item.sonar?.introduced?.length || item.sonar?.gateStatus === "ERROR");
+  const catchLine = (item, detail) => {
+    const quote = gatekeeperFirstSentence(item) || shortest(item.reasons ?? []);
+    return quote ? `${item.file}: ${detail} “${quote}”` : "";
+  };
+  const catches = [];
+  if (gatekeeper) {
+    catches.push(catchLine(gatekeeper, "Gatekeeper veto after every automatic check passed —"));
+  }
+  if (sonar && sonar !== gatekeeper) {
+    const introduced = sonar.sonar?.introduced ?? [];
+    const details = introduced
+      .map((issue) => `${issue.rule ?? "unknown rule"}, line ${lineOf(issue)}`)
+      .join("; ");
+    const finding = introduced.length
+      ? `Sonar found ${introduced.length} new ${plural(introduced.length, "issue")} (${details})${sonar.sonar?.gateStatus === "ERROR" ? "; gate ERROR" : ""}.`
+      : "Sonar gate ERROR.";
+    catches.push(catchLine(sonar, finding));
+  }
+  return catches.filter(Boolean).slice(0, 2);
+}
+
 function markdownReport(facts, narrativeText) {
   const start = facts.shift.startedAt ?? facts.log[0]?.ts ?? new Date().toISOString();
   const end = facts.shift.endedAt ?? facts.log.at(-1)?.ts ?? start;
@@ -642,6 +707,10 @@ function markdownReport(facts, narrativeText) {
       `Good morning. While you slept, the crew worked through ${facts.target.name} for ${durationHours(start, end)} h.`,
       "",
       `**${headline}**`,
+      ...(facts.operatorCheck ? ["", facts.operatorCheck] : []),
+      ...(bestCatches(facts.rejected).length
+        ? ["", "## Best catch of the night", ...bestCatches(facts.rejected).map((line) => `- ${line}`)]
+        : []),
       "",
       "## Needs you",
       facts.ready.length
@@ -731,9 +800,13 @@ async function readyChecklist(facts) {
   const row = async (item, open = false) => {
     const preview = await patchPreview(facts.shiftDir, item);
     const file = escapeHtml(item.file).replaceAll("/", "/<wbr>");
-    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${open ? '<span class="risk">behaviour-sensitive</span>' : ` — ${escapeHtml(item.ruleName ?? item.rule)}`}</summary><div class="ready-detail">${open ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><p>Patch: ${escapeHtml(item.reportPatchPath)}</p><details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
+    const sensitive = item.risk === "behaviour-sensitive";
+    const label = sensitive
+      ? '<span class="risk">behaviour-sensitive</span>'
+      : ` — ${escapeHtml(item.ruleName ?? item.rule)}`;
+    return `<details class="ready-row"${open ? " open" : ""}><summary><input type="checkbox" aria-label="Review ${escapeHtml(item.file)}"> <code class="ready-file">${file}</code>${label}</summary><div class="ready-detail">${sensitive ? `<p class="ready-rule">${escapeHtml(item.ruleName ?? item.rule)}</p>` : ""}<p><code>${escapeHtml(diffCommand(facts, item))}</code></p><p>Patch: ${escapeHtml(item.reportPatchPath)}</p><details class="patch-preview"><summary>Gatekeeper's note and patch</summary><p>Gatekeeper's note: ${escapeHtml(gatekeeperNote(item))}</p><pre>${escapeHtml(preview)}</pre></details></div></details>`;
   };
-  const sensitiveRows = await Promise.all(sensitive.map((item) => row(item, true)));
+  const sensitiveRows = await Promise.all(sensitive.map((item, index) => row(item, index < 3)));
   const mechanicalGroups = await Promise.all(
     mechanical.map(async (group) => {
       const rows = await Promise.all(group.items.map((item) => row(item)));
@@ -755,6 +828,7 @@ async function htmlReport(facts, narrativeText) {
   const gateError = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "ERROR").length;
   const checklist = await readyChecklist(facts);
   const commands = reviewCommands(facts);
+  const catches = bestCatches(facts.rejected);
   const needs = [
     facts.ready.length
       ? `<p>Review ${facts.ready.length} ready fixes (${issuesCleared} Sonar issues). Nothing is merged; you decide.</p>`
@@ -806,7 +880,16 @@ async function htmlReport(facts, narrativeText) {
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>${escapeHtml(title)} — Night Shift report</title><style>${css}</style>`,
     `<header><h1>Night Shift: ${escapeHtml(title)}</h1><p>${escapeHtml(windowLabel(start, end))}</p><p class="greeting">Good morning. While you slept, the crew worked through ${escapeHtml(facts.target.name)} for ${escapeHtml(durationHours(start, end))} h.</p>`,
-    `<div class="tiles"><div class="tile green"><b>${facts.ready.length}</b>ready</div><div class="tile"><b>${issuesCleared}</b>issues cleared</div><div class="tile bad"><b>${facts.rejected.length}</b>refused</div>${facts.recoveredErrors.length ? `<div class="tile amber"><b>${facts.recoveredErrors.length}</b>transient ${plural(facts.recoveredErrors.length, "error")} recovered</div>` : ""}<div class="tile amber"><b>${facts.restarts.length}</b>restarts</div><div class="tile"><b>$${facts.tirionCost.toFixed(2)}</b>Tirion</div></div><span class="badge">nothing merged: you decide</span></header><main>`,
+    `<div class="tiles"><div class="tile green"><b>${facts.ready.length}</b>ready</div><div class="tile"><b>${issuesCleared}</b>issues cleared</div><div class="tile bad"><b>${facts.rejected.length}</b>refused</div>${facts.recoveredErrors.length ? `<div class="tile amber"><b>${facts.recoveredErrors.length}</b>transient ${plural(facts.recoveredErrors.length, "error")} recovered</div>` : ""}<div class="tile amber"><b>${facts.restarts.length}</b>restarts</div><div class="tile"><b>$${facts.tirionCost.toFixed(2)}</b>Tirion</div></div><span class="badge">nothing merged: you decide</span>${facts.operatorCheck ? `<p>${escapeHtml(facts.operatorCheck)}</p>` : ""}</header><main>`,
+    ...(catches.length
+      ? [
+          card(
+            "Best catch of the night",
+            catches.map((line) => `<p>${escapeHtml(line)}</p>`).join(""),
+            "refused"
+          )
+        ]
+      : []),
     `<blockquote class="reporter-note"><b>Reporter's note</b> — ${escapeHtml(narrativeText)}</blockquote>`,
     `<div class="pair">${card(`Refused by the gate (${facts.rejected.length})`, `${rejected}<p>Nothing rejected was shipped.</p>`, "refused")}${card(restartTitle, failures, "restarts")}</div>`,
     card(`Needs you (${facts.ready.length})`, needs),
@@ -845,6 +928,10 @@ export async function writeMorningReport({ config, shiftId, model }) {
   await writeFile(markdownFile, markdown, "utf8");
   await writeFile(join(shiftDir, "ready-fixes.md"), readyFixesMarkdown(facts), "utf8");
   await writeFile(htmlFile, html, "utf8");
-  await copyFile(htmlFile, join(config.runsDir, "latest-report.html"));
+  const latestHtml = html.replace(
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<meta name="viewport" content="width=device-width, initial-scale=1"><base href="${escapeHtml(`${shiftId}/`)}">`
+  );
+  await writeFile(join(config.runsDir, "latest-report.html"), latestHtml, "utf8");
   return { markdownFile, htmlFile, facts };
 }

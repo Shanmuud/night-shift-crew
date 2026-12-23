@@ -134,7 +134,7 @@ test("validNarrative requires concise, plain two- or three-sentence prose", () =
   assert.equal(validNarrative(`${"Word ".repeat(71)}. Review the ready fixes first.`), false);
   assert.equal(
     validNarrative(
-      "The crew left 42 fixes ready and cleared 57 issues, review the behaviour-sensitive fixes first, the one restart was the operator's deliberate pull-the-plug test, 8 fixes refused by the gate, it restarted during tirion_fix after 17 seconds."
+      "The crew left 42 fixes ready and cleared 57 issues, review the behaviour-sensitive fixes first, the one restart was the operator's deliberate pull-the-plug test, 8 fixes refused by the gate, it was killed during tirion_fix and back 17 seconds later."
     ),
     false
   );
@@ -166,8 +166,12 @@ test("morning report presents audited facts and survives a Reporter failure", as
   }
   const report = await readFile(markdownFile, "utf8");
   const html = await readFile(htmlFile, "utf8");
+  const latest = await readFile(join(runsDir, "latest-report.html"), "utf8");
 
   assert.match(report, /# Night Shift: moment 2\.30\.1/);
+  assert.match(latest, /<base href="coffee\/">/);
+  assert.match(latest, /href="ready-fixes\.md">all 2 fixes/);
+  assert.doesNotMatch(html, /<base href=/);
   assert.match(report, /Good morning\. While you slept, the crew worked through moment for 6\.5 h\./);
   const headline = [
     "2 fixes ready · 3 Sonar issues cleared · 1 refused by the gate",
@@ -198,6 +202,8 @@ test("morning report presents audited facts and survives a Reporter failure", as
     /- BLOCKER severity is never unattended\. \(javascript:S5\): 1 skipped\. e\.g\. "BLOCKER severity is never unattended\."/
   );
   assert.match(report, /3 fixes scanned by SonarQube: 2 gate OK, 1 gate ERROR/);
+  assert.match(report, /## Best catch of the night/);
+  assert.match(report, /Sonar found 1 new issue \(javascript:S3500, line 50\); gate ERROR\./);
   assert.match(report, /## Rejected by the gate/);
   assert.match(
     report,
@@ -387,6 +393,8 @@ test("morning report makes ready work concise and distinguishes refusal and rest
   );
   assert.match(report, /\[all 5 fixes\]\(ready-fixes\.md\)/);
   assert.match(html, /href="ready-fixes\.md">all 5 fixes/);
+  assert.equal((html.match(/class="ready-row" open/g) ?? []).length, 2);
+  assert.equal((html.match(/<span class="risk">behaviour-sensitive<\/span>/g) ?? []).length, 2);
   const needsYou = report.split("## Rejected by the gate")[0];
   const sensitiveFiles = ["src/a.js", "src/c.js"];
   const sensitiveCount = sensitiveFiles.reduce(
@@ -524,6 +532,69 @@ test("morning report identifies duplicate effects by key in restart facts", asyn
   );
 });
 
+test("morning report includes valid operator checks and ignores malformed ones", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const shiftDir = join(runsDir, shiftId);
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the ready fixes first. Check refusals." }
+  );
+  await writeFile(
+    join(shiftDir, "combined-check.json"),
+    JSON.stringify({
+      by: "operator",
+      checkedAt: "2025-12-23T04:00:00.000Z",
+      patchesApplied: 42,
+      patchesTotal: 42,
+      tests: { tests: 3871, assertions: 162849, failed: 0 },
+      sonar: { removed: 57, added: 0 }
+    })
+  );
+  let result = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  let report = await readFile(result.markdownFile, "utf8");
+  let html = await readFile(result.htmlFile, "utf8");
+  assert.match(
+    report,
+    /Operator check after the shift: all 42 patches applied together — 3,871 tests pass \(162,849 assertions\); 57 Sonar issues removed, 0 added\./
+  );
+  assert.match(html, /Operator check after the shift: all 42 patches applied together/);
+
+  await writeFile(join(shiftDir, "combined-check.json"), "not json");
+  result = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  report = await readFile(result.markdownFile, "utf8");
+  assert.doesNotMatch(report, /Operator check after the shift/);
+});
+
+test("morning report omits best catches when nothing was rejected", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const ledgerFile = join(runsDir, shiftId, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  delete ledger.rejected;
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the ready fixes first. No refusals remain." }
+  );
+  const { markdownFile, htmlFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
+  assert.doesNotMatch(report, /Best catch of the night/);
+  assert.doesNotMatch(html, /Best catch of the night/);
+  assert.doesNotMatch(report, /Operator check after the shift/);
+});
+
 test("morning report falls back to concise facts for a run-on Reporter note", async () => {
   const { runsDir, shiftId, targetRepo } = await fixture();
   const shiftDir = join(runsDir, shiftId);
@@ -569,20 +640,24 @@ test("morning report falls back to concise facts for a run-on Reporter note", as
     { model: "scripted" },
     {
       scriptedResponder: () =>
-        "The crew left 42 fixes ready and cleared 57 issues, review the behaviour-sensitive fixes first, the one restart was the operator's deliberate pull-the-plug test, 8 fixes refused by the gate, it restarted during tirion_fix after 17 seconds."
+        "The crew left 42 fixes ready and cleared 57 issues, review the behaviour-sensitive fixes first, the one restart was the operator's deliberate pull-the-plug test, 8 fixes refused by the gate, it was killed during tirion_fix and back 17 seconds later."
     }
   );
-  const { markdownFile } = await writeMorningReport({
+  const { markdownFile, htmlFile } = await writeMorningReport({
     config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
     shiftId,
     model
   });
   const report = await readFile(markdownFile, "utf8");
+  const html = await readFile(htmlFile, "utf8");
 
   assert.match(
     report,
-    /42 fixes are ready; read the 13 marked ⚠ first\. The gate refused 8, including 2 that passed every automatic check but changed behaviour\. The one restart was the deliberate pull-the-plug test: back in 17 s, no finished work redone\./
+    /42 fixes are ready; read the 13 marked ⚠ first\. The gate refused 8, including 2 Gatekeeper vetoes after every automatic check passed\. The one restart was the deliberate pull-the-plug test: back in 17 s, no finished work redone\./
   );
+  assert.equal((html.match(/class="ready-row" open/g) ?? []).length, 3);
+  assert.equal((html.match(/<span class="risk">behaviour-sensitive<\/span>/g) ?? []).length, 13);
+  assert.ok(report.indexOf("Gatekeeper veto after") < report.indexOf("Sonar found 1 new issue"));
 });
 
 test("morning report replaces invalid Reporter prose with the deterministic handover", async () => {

@@ -1,0 +1,17 @@
+{
+  "by": "operator",
+  "checkedAt": "2026-12-23",
+  "what": "All ready patches applied together to the target's main on branch combined-ready, then tested and rescanned",
+  "patchesApplied": 42,
+  "patchesTotal": 42,
+  "tests": { "command": "npx grunt test:node", "tests": 3871, "assertions": 162849, "failed": 0 },
+  "sonar": {
+    "baseProject": "nightshift-target-main",
+    "combinedProject": "nightshift-target-combined",
+    "baseOpen": 246,
+    "combinedOpen": 189,
+    "removed": 57,
+    "added": 0
+  },
+  "details": "docs/sonar-fixes.md"
+}
