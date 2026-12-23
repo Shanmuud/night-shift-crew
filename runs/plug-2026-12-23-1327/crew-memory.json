@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "records": [
+    {
+      "scope": "workspace",
+      "workspaceId": "nightshift",
+      "content": "Rule javascript:S6861 in src/lib/parse/regex.js was rejected: new_violations 9 > 0; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; Gatekeeper rejected: The patch changes the declaration list structure and leaves `match1to6` on a separate `var`, which alters the original chained export form and is not a minimal mechanical `var`→`const` conversion. It also deviates from the brief by introducing a semicolon and line split beyond the required binding updates.",
+      "tags": [
+        "lesson",
+        "javascript:S6861"
+      ],
+      "importance": 0.7,
+      "id": "mem_14751af2-ccec-4472-afb4-da736b1e99be",
+      "createdAt": "2026-12-23T08:01:06.607Z",
+      "updatedAt": "2026-12-23T08:01:06.607Z"
+    }
+  ],
+  "blocks": [],
+  "links": [],
+  "operationsInMutationOrder": true,
+  "operations": [
+    {
+      "id": "memop_0314d42b-0eaf-4c6b-a8b8-58f8da1e9268",
+      "kind": "record.put",
+      "createdAt": "2026-12-23T08:01:06.732Z",
+      "memoryId": "mem_14751af2-ccec-4472-afb4-da736b1e99be",
+      "after": {
+        "id": "mem_14751af2-ccec-4472-afb4-da736b1e99be",
+        "scope": "workspace",
+        "workspaceId": "nightshift",
+        "content": "Rule javascript:S6861 in src/lib/parse/regex.js was rejected: new_violations 9 > 0; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; javascript:S6861 src/lib/parse/regex.js:12: Exporting mutable 'var' binding, use 'const' instead.; Gatekeeper rejected: The patch changes the declaration list structure and leaves `match1to6` on a separate `var`, which alters the original chained export form and is not a minimal mechanical `var`→`const` conversion. It also deviates from the brief by introducing a semicolon and line split beyond the required binding updates.",
+        "tags": [
+          "lesson",
+          "javascript:S6861"
+        ],
+        "importance": 0.7,
+        "createdAt": "2026-12-23T08:01:06.607Z",
+        "updatedAt": "2026-12-23T08:01:06.607Z"
+      }
+    }
+  ]
+}

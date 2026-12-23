@@ -1,0 +1,14 @@
+{
+  "shiftId": "2026-12-23-1327",
+  "startedAt": "2026-12-23T07:57:39.444Z",
+  "endsAt": "2026-12-23T08:57:39.444Z",
+  "status": "running",
+  "resumed": false,
+  "attempted": 0,
+  "restarts": [],
+  "lastHeartbeatAt": "2026-12-23T07:57:41.313Z",
+  "sweeps": 1,
+  "lastSweepAt": "2026-12-23T07:57:48.674Z",
+  "lastSweepNew": true,
+  "idleLogged": false
+}

@@ -1,0 +1,49 @@
+Brief:
+File: src/lib/parse/regex.js; Rule: javascript:S6861
+
+src/lib/parse/regex.js — javascript:S6861 mutable exported `var` bindings must become `const`
+
+- Rule intent: exported bindings should not be mutable; use immutable declarations so exports cannot be reassigned.
+- Issue line 1: `var match1 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match2 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match3 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match4 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match6 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match1to2 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match3to4 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match5to6 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match1to3 = ...` — Exporting mutable `var` binding, use `const` instead.
+- Issue line 1: `var match1to4 = ...` — Exporting mutable `var` binding, use `const` instead.
+
+Constraints:
+- Change only the issues required.
+- Keep behaviour identical.
+- Do not touch tests, docs, package files, or other files.
+- Do not add dependencies.
+- Do not reformat unrelated code.
+- Stop if the fix would change behaviour.
+- Do not run the test suite or any build.
+- The crew's Gatekeeper runs the tests after you.
+- Only edit the file.
+
+
+Do not run the test suite or any build; the crew's Gatekeeper runs the tests after you. Only edit the file.
+
+Command:
+"~/AppData/Local/Programs/tirion/tirion.exe" -C "~\\.t3\\projects\\wemakewebdev-hack\\runs\\plug-2026-12-23-1327\\worktrees\\w-011f8d84" --prompt "@~\\.t3\\projects\\wemakewebdev-hack\\runs\\plug-2026-12-23-1327\\2026-12-23-1327\\briefs\\javascript-s6861-src-lib-parse-regex.js.md" --access workspace
+
+stdout:
+Updated `src/lib/parse/regex.js` only.
+
+- Converted the 10 specified exported regex bindings to `const`.
+- Preserved mutable `regexes` and all behavior.
+- Did not run tests or builds per instruction.
+
+
+stderr:
+tirion: session sess_2aa88c7752b7c3aa
+tool: read_slice, src/lib/parse/regex.js
+tool: apply_patch, src/lib/parse/regex.js
+tool: diff_context
+tirion: completed in 23s, 3 tool calls, 1 file, gpt-5.6-terra, 49,574 input and 1,000 output tokens, $0.05, session sess_2aa88c7752b7c3aa
+
