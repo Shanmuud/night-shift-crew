@@ -117,7 +117,7 @@ function startShift(env) {
   const child = spawn(process.execPath, ["--env-file-if-exists=.env", "src/cli.mjs", "shift"], {
     cwd: resolve("."),
     env,
-    detached: true,
+    detached: platform() !== "win32",
     windowsHide: true
   });
   const output = [];
