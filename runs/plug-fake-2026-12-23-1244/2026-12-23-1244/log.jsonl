@@ -1,4 +1,4 @@
-{"ts":"2026-12-23T07:14:57.597Z","agent":"shift","event":"shift.start","message":"Starting shift for C:\\Users\\OPERAT~1\\AppData\\Local\\Temp\\nightshift-plug-ME1uwi\\target; model scripted; Sonar http://localhost:9000; 0.01 hours."}
+{"ts":"2026-12-23T07:14:57.597Z","agent":"shift","event":"shift.start","message":"Starting shift for ~\\AppData\\Local\\Temp\\nightshift-plug-ME1uwi\\target; model scripted; Sonar http://localhost:9000; 0.01 hours."}
 {"ts":"2026-12-23T07:14:58.175Z","agent":"shift","event":"heartbeat","message":"Shift heartbeat.","counts":{"discovered":0,"skipped":0,"queued":0,"in_progress":0,"ready":0,"rejected":0,"failed":0},"attempted":0,"timeLeftMinutes":1}
 {"ts":"2026-12-23T07:14:58.225Z","agent":"workflow","event":"step.start","message":"step 1/5 fetch_issues","node":"fetch_issues","stepIndex":1,"stepTotal":5}
 {"ts":"2026-12-23T07:14:59.772Z","agent":"workflow","event":"step.start","message":"step 2/5 prefilter","node":"prefilter","stepIndex":2,"stepTotal":5}

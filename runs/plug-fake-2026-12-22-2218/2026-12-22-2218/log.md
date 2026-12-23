@@ -1,4 +1,4 @@
-2026-12-22 22:18:34 [shift] Starting shift for C:\Users\OPERAT~1\AppData\Local\Temp\nightshift-plug-iUsqnM\target; model scripted; Sonar http://localhost:9000; 0.01 hours.
+2026-12-22 22:18:34 [shift] Starting shift for ~\AppData\Local\Temp\nightshift-plug-iUsqnM\target; model scripted; Sonar http://localhost:9000; 0.01 hours.
 2026-12-22 22:18:35 [shift] Shift heartbeat.
 2026-12-22 22:18:35 [workflow] step 1/5 fetch_issues
 2026-12-22 22:18:36 [workflow] step 2/5 prefilter
