@@ -77,8 +77,14 @@ test("workflow failures identify and redact their failed step", () => {
     },
     { sonarToken: "secret-value" }
   );
-  assert.deepEqual(failure.failedStep, { node: "commit", stepIndex: 2, stepTotal: 8 });
+  assert.deepEqual(failure.failedStep, { node: "commit", stepIndex: 4, stepTotal: 8 });
   assert.match(failure.error, /\*\*\*/);
+
+  const sonarFailure = workflowFailure(
+    { status: "failed", steps: [{ nodeId: "input" }, { nodeId: "sonar_check", error: "failed" }] },
+    {}
+  );
+  assert.deepEqual(sonarFailure.failedStep, { node: "sonar_check", stepIndex: 6, stepTotal: 8 });
 });
 
 test("short shift writes a complete morning report", async (t) => {

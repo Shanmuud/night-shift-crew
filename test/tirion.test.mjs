@@ -83,8 +83,9 @@ test("fake Tirion fixes declared lines and leaves a useful transcript", async ()
     dir: directory,
     briefFile: brief,
     transcriptFile: transcript,
-    log: async () => {}
+    log: async (_scope, _event, message) => logs.push(message)
   };
+  const logs = [];
   const result = await runTirion(options);
   await runTirion(options);
 
@@ -94,4 +95,6 @@ test("fake Tirion fixes declared lines and leaves a useful transcript", async ()
   assert.match(await readFile(join(directory, "sample.js"), "utf8"), /second = true; \/\/ nightshift-fixed/);
   assert.equal((await readFile(join(directory, "sample.js"), "utf8")).match(/nightshift-fixed/g).length, 1);
   assert.match(await readFile(transcript, "utf8"), /fake Tirion/);
+  assert.match(logs[1], /1 file/);
+  assert.doesNotMatch(logs[1], /1 lines/);
 });

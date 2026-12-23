@@ -114,13 +114,24 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
     writeFile(join(root, "runs", "shift-1", "log.jsonl"), '{"ts":"2025-01-01T00:00:00Z"}\n', "utf8"),
     writeFile(join(root, "runs", "shift-1", "morning-report.md"), "## Rejected by the gate\n", "utf8"),
     writeFile(join(root, "runs", "shift-1", "morning-report.html"), "<p>report</p>\n", "utf8"),
+    writeFile(
+      join(root, "runs", "plug-x", "ledger.json"),
+      JSON.stringify({ fake: { status: "ready" } }),
+      "utf8"
+    ),
     writeFile(join(root, "runs", "plug-x", "morning-report.md"), "ignored\n", "utf8")
   ]);
   await Promise.all(
     Array.from({ length: 5 }, (_, index) =>
       Promise.all([
         writeFile(join(root, "prompts", `prompt-${index}.md`), "prompt\n", "utf8"),
-        writeFile(join(root, "tirion-log", `log-${index}.md`), "completed\n", "utf8")
+        writeFile(
+          join(root, "tirion-log", `log-${index}.md`),
+          index === 0
+            ? "tirion: completed in 1s\n# finished run exit 0\n# note: test check failed inside its sandbox\n"
+            : "tirion: completed in 1s\n# finished run exit 0\n",
+          "utf8"
+        )
       ])
     )
   );
@@ -155,7 +166,21 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
   });
   assert.equal(reports.evidence, "1 real report (1 plug-test report ignored)");
   assert.deepEqual(JSON.parse(output.join("\n")), result);
-  assert.deepEqual(JSON.parse(await readFile(join(root, "runs", "judge-check.json"), "utf8")), result);
+  const savedResult = JSON.parse(await readFile(join(root, "runs", "judge-check.json"), "utf8"));
+  assert.deepEqual(savedResult, result);
+  assert.ok(!JSON.stringify(savedResult).includes(root));
+  const ready = result.criteria
+    .flatMap((criterion) => criterion.checks)
+    .find((check) => check.name === "Ready items have complete evidence");
+  assert.equal(ready.evidence, "1 ready items");
+  const completedTranscripts = result.criteria
+    .flatMap((criterion) => criterion.checks)
+    .find((check) => check.name === "Prompts and completed transcripts");
+  assert.equal(completedTranscripts.passed, true);
+  assert.equal(
+    completedTranscripts.evidence,
+    "5 transcripts: 5 completed, 0 incomplete, 0 stopped by the operator (reasons recorded); 0 unaccounted"
+  );
 
   console.log = () => {};
   let wrongToken;
@@ -169,4 +194,46 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
     .find((check) => check.name === "SonarQube quality gate");
   assert.equal(failedGate.passed, false);
   assert.equal(failedGate.evidence, "HTTP 401, gate unknown (check SONAR_TOKEN)");
+
+  await writeFile(
+    join(root, "runs", "shift-1", "log.jsonl"),
+    '{"event":"pr.create","draft":true}\n{"event":"pr.create","draft":false}\n',
+    "utf8"
+  );
+  const githubResult = await main(["--json"], { ...env, GITHUB_ENABLED: "1" }, root);
+  const prCheck = githubResult.criteria
+    .flatMap((criterion) => criterion.checks)
+    .find((check) => check.name === "No merges and only draft PRs");
+  assert.equal(prCheck.passed, false);
+  assert.equal(prCheck.evidence, "1 non-draft PR");
+
+  await writeFile(
+    join(root, "tirion-log", "log-0.md"),
+    "# stopped by the operator: the local server was unavailable\n",
+    "utf8"
+  );
+  const stoppedTranscriptResult = await main(["--json"], env, root);
+  const stoppedTranscripts = stoppedTranscriptResult.criteria
+    .flatMap((criterion) => criterion.checks)
+    .find((check) => check.name === "Prompts and completed transcripts");
+  assert.equal(stoppedTranscripts.passed, true);
+  assert.equal(
+    stoppedTranscripts.evidence,
+    "5 transcripts: 4 completed, 0 incomplete, 1 stopped by the operator (reasons recorded); 0 unaccounted"
+  );
+
+  await writeFile(
+    join(root, "tirion-log", "log-0.md"),
+    "This prose says completed, but is not a Tirion summary.\n",
+    "utf8"
+  );
+  const transcriptResult = await main(["--json"], env, root);
+  const transcripts = transcriptResult.criteria
+    .flatMap((criterion) => criterion.checks)
+    .find((check) => check.name === "Prompts and completed transcripts");
+  assert.equal(transcripts.passed, false);
+  assert.equal(
+    transcripts.evidence,
+    "5 transcripts: 4 completed, 0 incomplete, 0 stopped by the operator (reasons recorded); 1 unaccounted: tirion-log/log-0.md"
+  );
 });

@@ -1,0 +1,37 @@
+# Tirion build transcript: 13c-transcript-lines
+# started 2026-12-23T12:16:29+05:30
+# command: tirion -C . --prompt @prompts/13c-transcript-lines.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: session sess_235246e246f1e427
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, scripts/judge-check.mjs
+tool: read_slice, test/judge-check.test.mjs
+tool: read_slice, scripts/judge-check.mjs, completed
+tool: read_slice, test/judge-check.test.mjs, completed
+tool: read_slice, package.json
+tool: read_slice, package.json, completed
+tool: apply_patch, scripts/judge-check.mjs
+tool: shell, npx.cmd prettier --write scripts/judge-check.mjs test/judge-check.test.mjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --test test/judge-check.test.mjs
+tool: shell, npx.cmd prettier --write scripts/judge-check.mjs test/judge-check.test.mjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --test test/judge-check.test.mjs, completed
+tool: apply_patch, scripts/judge-check.mjs, completed
+tool: shell, node --test test/judge-check.test.mjs
+tool: shell, node --test test/judge-check.test.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+Implemented transcript parsing line-by-line:
+
+- Finds the last valid `tirion: completed/incomplete` summary.
+- Detects any valid `# finished … exit <digits>` line, even with later notes.
+- Detects operator-stop lines with a nonblank reason.
+- Added fixture coverage for a footer followed by `# note:`.
+
+Formatted both requested files.
+
+Verified: `node --test test/judge-check.test.mjs` — 5 passing.
+cost: $0.069827 estimated for 81,024 input and 1,884 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 6 of 6 calls priced
+cost: 81.7% of input served from cache, 66,204 cached tokens read, 13,860 tokens written to cache
+cost: 6 requests sent, retries included
+tirion: completed in 48s, 7 tool calls, 3 files, gpt-5.6-terra, 81,024 input and 1,884 output tokens, $0.07, session sess_235246e246f1e427
+# finished 2026-12-23T12:17:21+05:30 exit 0

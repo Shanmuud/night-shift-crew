@@ -95,10 +95,22 @@ function sweepDue(state, config, now) {
   return !state.lastSweepAt || now() - new Date(state.lastSweepAt) >= config.rescanMinutes * MINUTE;
 }
 
+const WORKFLOW_STEPS = [
+  "prepare_worktree",
+  "brief",
+  "tirion_fix",
+  "commit",
+  "verify",
+  "sonar_check",
+  "review",
+  "decide"
+];
+
 export function workflowFailure(result, config, stepTotal = 8) {
   const failed = result.steps?.find((step) => step.error) ?? {};
   const node = failed.nodeId ?? failed.id ?? "unknown";
-  const stepIndex = Math.max(1, result.steps?.findIndex((step) => step === failed) + 1 || 1);
+  const recordedIndex = result.steps?.findIndex((step) => step === failed) ?? -1;
+  const stepIndex = WORKFLOW_STEPS.indexOf(node) + 1 || recordedIndex + 1 || 1;
   const error = redact(
     String(failed.error?.message ?? failed.error ?? result.error?.message ?? "Issue workflow failed."),
     outputSecrets(config)

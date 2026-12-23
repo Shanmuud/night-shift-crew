@@ -1,5 +1,5 @@
 import { access, readdir, readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readJson, readJsonl, writeJsonAtomic } from "../src/store.mjs";
 import { run } from "./lib/process.mjs";
@@ -48,6 +48,10 @@ export function isRealShiftReport(path) {
     .some((segment) => segment.startsWith("plug-"));
 }
 
+function relativePath(root, path) {
+  return relative(root, path).replaceAll("\\", "/");
+}
+
 function reportEvidence(reports, ignored) {
   return `${reports.length} real report${reports.length === 1 ? "" : "s"} (${ignored} plug-test report${
     ignored === 1 ? "" : "s"
@@ -71,7 +75,8 @@ function final(item) {
 async function ledgers(runsDir) {
   const result = [];
   for (const file of await files(runsDir)) {
-    if (file.endsWith("ledger.json")) result.push({ file, entries: Object.values(await readJson(file, {})) });
+    if (file.endsWith("ledger.json") && isRealShiftReport(file))
+      result.push({ file, entries: Object.values(await readJson(file, {})) });
   }
   return result;
 }
@@ -128,12 +133,13 @@ function duration(log) {
 }
 
 async function omegaEvidence(runsDir) {
-  const histories = (await files(runsDir)).filter((file) => file.endsWith(".history.jsonl"));
+  const realFiles = (await files(runsDir)).filter(isRealShiftReport);
+  const histories = realFiles.filter((file) => file.endsWith(".history.jsonl"));
   const supersteps = Math.max(
     0,
     ...(await Promise.all(histories.map(async (file) => (await readJsonl(file)).length)))
   );
-  const effects = (await files(runsDir)).filter((file) => file.endsWith("effects.jsonl"));
+  const effects = realFiles.filter((file) => file.endsWith("effects.jsonl"));
   const duplicateKeys = [];
   for (const file of effects) {
     const counts = new Map();
@@ -141,7 +147,7 @@ async function omegaEvidence(runsDir) {
       if (entry.status === "done") counts.set(entry.key, (counts.get(entry.key) ?? 0) + 1);
     duplicateKeys.push(...[...counts].filter(([, count]) => count > 1).map(([key]) => key));
   }
-  const logs = (await files(runsDir)).filter((file) => file.endsWith("log.jsonl"));
+  const logs = realFiles.filter((file) => file.endsWith("log.jsonl"));
   const longest = (await Promise.all(logs.map(async (file) => duration(await readJsonl(file))))).sort(
     (a, b) => b.durationHours - a.durationHours
   )[0] ?? { durationHours: 0, maxGapMinutes: 0 };
@@ -149,11 +155,45 @@ async function omegaEvidence(runsDir) {
 }
 
 async function scoreTirion(root, env) {
-  const prompts = (await files(join(root, "prompts"))).filter((file) => file.endsWith(".md"));
   const transcripts = await files(join(root, "tirion-log"));
-  const completed = await Promise.all(
-    transcripts.map(async (file) => (await readFile(file, "utf8")).includes("completed"))
+  const transcriptStatus = await Promise.all(
+    transcripts.map(async (file) => {
+      const lines = (await readFile(file, "utf8")).split(/\r?\n/);
+      const summary = lines.reduce((status, line) => {
+        if (line.startsWith("tirion: completed ")) return "completed";
+        if (line.startsWith("tirion: incomplete ")) return "incomplete";
+        return status;
+      }, undefined);
+      const finished = lines.some((line) => {
+        if (!line.startsWith("# finished ")) return false;
+        const exitIndex = line.indexOf(" exit ");
+        const exitCode = line.slice(exitIndex + " exit ".length).trim();
+        return (
+          exitIndex >= 0 &&
+          exitCode.length > 0 &&
+          [...exitCode].every((character) => character >= "0" && character <= "9")
+        );
+      });
+      const stopped = lines.some(
+        (line) =>
+          line.startsWith("# stopped by the operator") &&
+          line.slice("# stopped by the operator".length).trim().length > 0
+      );
+      return { file, summary, finished, stopped, accounted: Boolean((summary && finished) || stopped) };
+    })
   );
+  const completed = transcriptStatus.filter(
+    (status) => status.summary === "completed" && status.finished
+  ).length;
+  const incomplete = transcriptStatus.filter(
+    (status) => status.summary === "incomplete" && status.finished
+  ).length;
+  const stopped = transcriptStatus.filter((status) => status.stopped).length;
+  const unaccounted = transcriptStatus.filter((status) => !status.accounted);
+  const unaccountedNames = unaccounted.map((status) => relativePath(root, status.file));
+  const transcriptEvidence = `${transcripts.length} transcripts: ${completed} completed, ${incomplete} incomplete, ${stopped} stopped by the operator (reasons recorded); ${unaccounted.length} unaccounted${
+    unaccountedNames.length ? `: ${unaccountedNames.join(", ")}` : ""
+  }`;
   const commits = await run("git", ["log", "--format=%B"], { cwd: root });
   const trailers = (commits.stdout.match(/Tirion-Session:/g) ?? []).length;
   const props = join(root, "sonar-project.properties");
@@ -188,19 +228,19 @@ async function scoreTirion(root, env) {
     check(
       "Prompts and completed transcripts",
       5,
-      prompts.length >= 5 && transcripts.length >= 5 && completed.every(Boolean),
-      `${prompts.length} prompts; ${transcripts.length} transcripts`
+      transcripts.length >= 5 && unaccounted.length === 0,
+      transcriptEvidence
     ),
     check("Tirion commit trailers", 5, trailers >= 5, `${trailers} trailers`),
-    check("Sonar project configuration", 5, await exists(props), props),
+    check("Sonar project configuration", 5, await exists(props), relativePath(root, props)),
     check("SonarQube quality gate", 5, gate, gateCheck.evidence),
     check("Documented Sonar fix", 5, fixesCheck.passed, fixesCheck.evidence)
   ];
 }
 
-async function scoreTrust(root, env, runLedgers) {
+async function scoreTrust(root, env, runLedgers, runsDir) {
   const skipped = runLedgers.flatMap((entry) => entry.entries).filter((item) => item.status === "skipped");
-  const allReports = (await files(join(root, "runs"))).filter((file) => file.endsWith("morning-report.md"));
+  const allReports = (await files(runsDir)).filter((file) => file.endsWith("morning-report.md"));
   const reports = allReports.filter(isRealShiftReport);
   const ignoredReports = allReports.length - reports.length;
   const honest = await Promise.all(
@@ -211,15 +251,19 @@ async function scoreTrust(root, env, runLedgers) {
   const targetLog = (await exists(join(target, ".git")))
     ? await run("git", ["log", "--format=%B"], { cwd: target })
     : { stdout: "" };
-  const logText = (
-    await Promise.all(
-      (await files(join(root, "runs")))
-        .filter((file) => file.endsWith("log.jsonl"))
-        .map((file) => readFile(file, "utf8"))
-    )
-  ).join("\n");
+  const logs = (await files(runsDir)).filter((file) => file.endsWith("log.jsonl") && isRealShiftReport(file));
+  const prEvents = (await Promise.all(logs.map((file) => readJsonl(file))))
+    .flat()
+    .filter((entry) => entry.event === "pr.create");
   const draftsOnly =
-    env.GITHUB_ENABLED !== "1" || !/"event":"pr\.create"/.test(logText) || !/"draft":true/.test(logText);
+    env.GITHUB_ENABLED === "1" ? prEvents.every((entry) => entry.draft === true) : prEvents.length === 0;
+  const nonDraft = prEvents.filter((entry) => entry.draft !== true).length;
+  const prEvidence =
+    env.GITHUB_ENABLED !== "1"
+      ? `GitHub off, ${prEvents.length} PR${prEvents.length === 1 ? "" : "s"}`
+      : nonDraft > 0
+        ? `${nonDraft} non-draft PR${nonDraft === 1 ? "" : "s"}`
+        : `${prEvents.length} PR${prEvents.length === 1 ? "" : "s"}, all drafts`;
   return [
     check("No crew commit on base", 5, !targetLog.stdout.includes("Nightshift-Issue:"), "target git log"),
     check(
@@ -238,7 +282,7 @@ async function scoreTrust(root, env, runLedgers) {
       "No merges and only draft PRs",
       5,
       draftsOnly && !src.some((text) => /\bmerge\b/.test(text)),
-      draftsOnly ? "drafts only" : "non-draft PR"
+      prEvidence
     )
   ];
 }
@@ -250,7 +294,7 @@ async function scoreDemo(root) {
   const ignoredReports = allReports.length - reports.length;
   const hasPlug = (await exists(demo)) && demoHasPlug(await readFile(demo, "utf8"));
   return [
-    check("Demo shot list", 5, hasPlug, demo),
+    check("Demo shot list", 5, hasPlug, relativePath(root, demo)),
     check("Morning report HTML", 5, reports.length > 0, reportEvidence(reports, ignoredReports))
   ];
 }
@@ -296,7 +340,9 @@ export async function main(args = process.argv.slice(2), env = process.env, root
   const failedReady = readyItems.filter(
     (item) => !item.sonar?.targetGone || item.sonar?.introduced?.length || item.sonar?.gateStatus !== "OK"
   ).length;
-  const baselineFiles = (await files(runsDir)).filter((file) => file.endsWith("baseline.json"));
+  const baselineFiles = (await files(runsDir)).filter(
+    (file) => file.endsWith("baseline.json") && isRealShiftReport(file)
+  );
   const baseline = await Promise.all(baselineFiles.map((file) => readJson(file, {})));
   const maxBaseline =
     baseline.sort((a, b) => (b.issues?.length ?? 0) - (a.issues?.length ?? 0))[0]?.issues?.length ?? 0;
@@ -324,7 +370,7 @@ export async function main(args = process.argv.slice(2), env = process.env, root
         baseline: { issues: maxBaseline, items: maxItems }
       })
     },
-    { name: "Trust (20)", checks: await scoreTrust(root, env, runLedgers) },
+    { name: "Trust (20)", checks: await scoreTrust(root, env, runLedgers, runsDir) },
     { name: "Demo (10)", checks: await scoreDemo(root) }
   ];
   const total = criteria.flatMap((criterion) => criterion.checks).reduce((sum, item) => sum + item.earned, 0);

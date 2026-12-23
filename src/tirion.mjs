@@ -181,6 +181,10 @@ export function parseTirionOutput(output, stderr = "") {
  * @param {{config: {tirionBin: string, tirionModel?: string, tirionTimeoutMin?: number, fakeTirion?: boolean}, dir: string, briefFile: string, transcriptFile: string, log?: Function}} options Tirion invocation settings.
  * @returns {Promise<{exitCode: number | null, timedOut: boolean, sessionId: string | null, costUsd: number | null, toolCalls: number | null, filesTouched: string[], durationSec: number | null, answer: string}>} Tirion result summary.
  */
+function fileCount(count) {
+  return `${count} file${count === 1 ? "" : "s"}`;
+}
+
 export async function runTirion({ config, dir, briefFile, transcriptFile, log, slug }) {
   const args = ["-C", dir, "--prompt", `@${briefFile}`, "--access", "workspace"];
   const secrets = outputSecrets(config);
@@ -193,7 +197,7 @@ export async function runTirion({ config, dir, briefFile, transcriptFile, log, s
     await logEvent(
       log,
       "tirion.done",
-      `Tirion finished ${slug ?? "unknown"}: completed, ${result.filesTouched.length} lines, $0.00, fake.`,
+      `Tirion finished ${slug ?? "unknown"}: completed, ${fileCount(result.filesTouched.length)}, $0.00, fake.`,
       result
     );
     return result;
@@ -223,7 +227,7 @@ export async function runTirion({ config, dir, briefFile, transcriptFile, log, s
   await logEvent(
     log,
     "tirion.done",
-    `Tirion finished ${slug ?? "unknown"}: ${result.outcome}, ${result.filesTouched.length} lines, ${cost}, ${result.sessionId ?? "unknown"}.`,
+    `Tirion finished ${slug ?? "unknown"}: ${result.outcome}, ${fileCount(result.filesTouched.length)}, ${cost}, ${result.sessionId ?? "unknown"}.`,
     result
   );
   return result;
