@@ -1,0 +1,50 @@
+# Tirion build transcript: 10f-restart-wording
+# started 2026-12-23T00:11:42+05:30
+# command: tirion -C <report-polish worktree> --prompt @prompts/10f-restart-wording.md --access workspace
+
+tirion: repo profile refreshed: C:\nswr; languages: JavaScript 51, Markdown 28; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: JavaScript=supported, Markdown=supported; ignored: build_output 1 paths, hidden 1 paths, lockfile 1 paths, vcs_metadata 1 paths
+tirion: session sess_e47357138ce49cdb
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, src/report.mjs
+tool: read_slice, test/report.test.mjs
+tool: read_slice, test/report.test.mjs, completed
+tool: read_slice, src/report.mjs, completed
+tool: grep, duplicate effects|duplicateCount|duplicateEffects|Work redone|Restarted during
+tool: grep, duplicate effects|duplicateCount|duplicateEffects|Work redone|Restarted during, completed
+tool: grep, effects.jsonl|duplicate
+tool: grep, effects.jsonl|duplicate, completed
+tool: grep, scriptedResponder:.*input|scriptedResponder|buildInput
+tool: grep, scriptedResponder:.*input|scriptedResponder|buildInput, completed
+tool: apply_patch, src/report.mjs
+tool: shell, npx prettier --write src/report.mjs test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, npx prettier --write src/report.mjs test/report.test.mjs && node --test test/report.test.mjs, failed: exit 1
+tool: apply_patch, src/report.mjs, completed
+tool: read_slice, package.json
+tool: read_slice, package.json, completed
+tool: shell, node_modules\.bin\prettier.cmd --write src/report.mjs test/report.test.mjs
+tool: shell, node_modules\.bin\prettier.cmd --write src/report.mjs test/report.test.mjs, completed
+tool: shell, node --test test/report.test.mjs
+tool: shell, node --test test/report.test.mjs, completed
+tool: read_slice, src/agents/reporter.mjs
+tool: read_slice, src/agents/reporter.mjs, completed
+tool: apply_patch, test/report.test.mjs
+tool: shell, node_modules\.bin\prettier.cmd --write test/report.test.mjs && node --test test/report.test.mjs
+tool: shell, node_modules\.bin\prettier.cmd --write test/report.test.mjs && node --test test/report.test.mjs, completed
+tool: apply_patch, test/report.test.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+Implemented restart-report wording in Markdown, HTML, and Reporter facts.
+
+- Clarifies interrupted steps restart from the beginning.
+- Renames “Work redone” to “Completed steps redone.”
+- Includes duplicate effect keys when duplicates exist.
+- Updated and expanded `test/report.test.mjs`.
+
+Verified: `node --test test/report.test.mjs` (4 passing).
+cost: $0.172680 estimated for 282,870 input and 4,142 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 13 of 13 calls priced
+cost: 89.3% of input served from cache, 252,692 cached tokens read, 29,301 tokens written to cache
+cost: 13 requests sent, retries included
+tirion: completed in 1m 53s, 14 tool calls, 1 failed, 4 files, gpt-5.6-terra, 282,870 input and 4,142 output tokens, $0.17, session sess_e47357138ce49cdb
+# finished 2026-12-23T00:13:40+05:30 exit 0
