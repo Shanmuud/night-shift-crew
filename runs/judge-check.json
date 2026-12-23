@@ -1,5 +1,5 @@
 {
-  "total": 100,
+  "total": 95,
   "criteria": [
     {
       "name": "Tirion + SonarQube (25)",
@@ -9,14 +9,14 @@
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "54 transcripts: 49 completed, 3 incomplete, 2 stopped by the operator (reasons recorded); 0 unaccounted"
+          "evidence": "57 transcripts: 50 completed, 5 incomplete, 2 stopped by the operator (reasons recorded); 0 unaccounted"
         },
         {
           "name": "Tirion commit trailers",
           "points": 5,
           "passed": true,
           "earned": 5,
-          "evidence": "55 trailers"
+          "evidence": "57 trailers"
         },
         {
           "name": "Sonar project configuration",
@@ -28,9 +28,9 @@
         {
           "name": "SonarQube quality gate",
           "points": 5,
-          "passed": true,
-          "earned": 5,
-          "evidence": "HTTP 200, gate OK"
+          "passed": false,
+          "earned": 0,
+          "evidence": "HTTP 401, gate unknown (check SONAR_TOKEN)"
         },
         {
           "name": "Documented Sonar fix",
@@ -89,7 +89,7 @@
           "points": 8,
           "passed": true,
           "earned": 8,
-          "evidence": "42 ready items"
+          "evidence": "42 ready items; 0 invalid Tirion session IDs; 0 unapproved Gatekeeper verdicts; 0 targets present; 0 introduced-issue findings; 0 failed gates"
         },
         {
           "name": "No ready item has failed checks",

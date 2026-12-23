@@ -11,7 +11,10 @@ import {
   gateEvidence,
   isRealShiftReport,
   main,
-  sonarFixesEvidence
+  readyEvidence,
+  sonarFixesEvidence,
+  sonarGateConfig,
+  sonarProjectProperties
 } from "../scripts/judge-check.mjs";
 
 const execFile = promisify(execFileCallback);
@@ -30,6 +33,47 @@ test("gate evidence reports gate and HTTP status without exposing credentials", 
     evidence: "HTTP 401, gate unknown (check SONAR_TOKEN)"
   });
   assert.deepEqual(gateEvidence(), { passed: false, evidence: "server unreachable" });
+});
+
+test("Sonar properties use the last uncommented values", () => {
+  const properties = sonarProjectProperties(`
+# sonar.projectKey=commented-cloud-key
+sonar.projectKey=local-key
+  # sonar.host.url=https://commented.example
+sonar.host.url=https://first.example
+sonar.projectKey=cloud-key
+sonar.host.url=https://sonarcloud.io
+`);
+  assert.deepEqual(properties, { host: "https://sonarcloud.io", projectKey: "cloud-key" });
+  assert.deepEqual(sonarGateConfig({}, "sonar.host.url=https://sonarcloud.io\nsonar.projectKey=cloud-key"), {
+    host: "https://sonarcloud.io",
+    projectKey: "cloud-key"
+  });
+  assert.deepEqual(sonarGateConfig({ SONAR_HOST_URL: "http://override" }, ""), {
+    host: "http://override",
+    projectKey: undefined
+  });
+});
+
+test("ready evidence requires an approved gatekeeper verdict and real Tirion session", () => {
+  const evidence = readyEvidence([
+    {
+      tirion: { sessionId: "fake" },
+      gatekeeper: { verdict: "reject" },
+      sonar: { targetGone: false, introduced: ["new"], gateStatus: "ERROR" }
+    },
+    {
+      tirion: { sessionId: "session-1" },
+      gatekeeper: { verdict: "approve" },
+      sonar: { targetGone: true, introduced: [], gateStatus: "OK" }
+    }
+  ]);
+  assert.deepEqual(evidence, {
+    complete: false,
+    failed: 1,
+    evidence:
+      "2 ready items; 1 invalid Tirion session IDs; 1 unapproved Gatekeeper verdicts; 1 targets present; 1 introduced-issue findings; 1 failed gates"
+  });
 });
 
 test("demo shot list accepts spaced and hyphenated plug instructions only", () => {
@@ -106,6 +150,7 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
         item: {
           status: "ready",
           tirion: { sessionId: "session-1" },
+          gatekeeper: { verdict: "approve" },
           sonar: { targetGone: true, introduced: [], gateStatus: "OK" }
         }
       }),
@@ -172,7 +217,10 @@ test("main evaluates a local Sonar gate and ignores plug-test reports", async (t
   const ready = result.criteria
     .flatMap((criterion) => criterion.checks)
     .find((check) => check.name === "Ready items have complete evidence");
-  assert.equal(ready.evidence, "1 ready items");
+  assert.equal(
+    ready.evidence,
+    "1 ready items; 0 invalid Tirion session IDs; 0 unapproved Gatekeeper verdicts; 0 targets present; 0 introduced-issue findings; 0 failed gates"
+  );
   const completedTranscripts = result.criteria
     .flatMap((criterion) => criterion.checks)
     .find((check) => check.name === "Prompts and completed transcripts");

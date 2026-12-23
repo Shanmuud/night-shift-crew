@@ -1,4 +1,5 @@
-import { agentStep, defineWorkflow, inputStep, outputStep, tool, toolStep } from "@future-agi/omega-core";
+import { agentStep, defineWorkflow, inputStep, outputStep, toolStep } from "@future-agi/omega-core";
+import { tool } from "@future-agi/omega-sdk";
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative } from "node:path";
 import * as Scout from "../agents/scout.mjs";

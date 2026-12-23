@@ -19,12 +19,12 @@
     "format": "prettier --write src test scripts"
   },
   "dependencies": {
-    "@future-agi/omega-core": "latest",
-    "@future-agi/omega-memory": "latest",
-    "@future-agi/omega-sdk": "latest"
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
   },
   "devDependencies": {
-    "@sonar/scan": "latest",
+    "@sonar/scan": "^5.1.0",
     "prettier": "^3.10.3"
   }
 }

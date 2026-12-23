@@ -37,6 +37,62 @@ export function gateEvidence(status, body) {
   return { passed, evidence: `HTTP ${status}, gate ${detail}` };
 }
 
+export function sonarProjectProperties(text) {
+  let host;
+  let projectKey;
+  for (const line of text.split(/\r?\n/)) {
+    const property = line.trim();
+    if (!property || property.startsWith("#")) continue;
+    if (property.startsWith("sonar.host.url=")) host = property.slice("sonar.host.url=".length).trim();
+    if (property.startsWith("sonar.projectKey="))
+      projectKey = property.slice("sonar.projectKey=".length).trim();
+  }
+  return { host, projectKey };
+}
+
+export function sonarGateConfig(env, propertyText) {
+  const properties = sonarProjectProperties(propertyText);
+  return {
+    host: env.SONAR_HOST_URL ?? properties.host ?? "http://localhost:9000",
+    projectKey: properties.projectKey
+  };
+}
+
+export function readyEvidence(items) {
+  const failures = {
+    invalidSession: 0,
+    unapprovedGatekeeper: 0,
+    targetPresent: 0,
+    introducedIssues: 0,
+    failedGate: 0
+  };
+  for (const item of items) {
+    if (!item.tirion?.sessionId || item.tirion.sessionId === "fake") failures.invalidSession += 1;
+    if (item.gatekeeper?.verdict !== "approve") failures.unapprovedGatekeeper += 1;
+    if (!item.sonar?.targetGone) failures.targetPresent += 1;
+    if (item.sonar?.introduced?.length) failures.introducedIssues += 1;
+    if (item.sonar?.gateStatus !== "OK") failures.failedGate += 1;
+  }
+  const failed = items.filter(
+    (item) =>
+      !item.tirion?.sessionId ||
+      item.tirion.sessionId === "fake" ||
+      item.gatekeeper?.verdict !== "approve" ||
+      !item.sonar?.targetGone ||
+      item.sonar?.introduced?.length ||
+      item.sonar?.gateStatus !== "OK"
+  ).length;
+  const evidence = [
+    `${items.length} ready items`,
+    `${failures.invalidSession} invalid Tirion session IDs`,
+    `${failures.unapprovedGatekeeper} unapproved Gatekeeper verdicts`,
+    `${failures.targetPresent} targets present`,
+    `${failures.introducedIssues} introduced-issue findings`,
+    `${failures.failedGate} failed gates`
+  ].join("; ");
+  return { complete: items.length > 0 && failed === 0, failed, evidence };
+}
+
 export function demoHasPlug(text) {
   return /pull[- ]the[- ]plug/i.test(text);
 }
@@ -201,11 +257,11 @@ async function scoreTirion(root, env) {
   const fixesText = (await exists(fixes)) ? await readFile(fixes, "utf8") : null;
   const fixesCheck =
     fixesText === null ? { passed: false, evidence: "0 rule keys found" } : sonarFixesEvidence(fixesText);
-  const host = env.SONAR_HOST_URL ?? "http://localhost:9000";
+  const properties = (await exists(props)) ? await readFile(props, "utf8") : "";
+  const { host, projectKey: key } = sonarGateConfig(env, properties);
   let gate = false;
   let gateCheck = gateEvidence();
   try {
-    const key = (await readFile(props, "utf8")).match(/^sonar\.projectKey=(.+)$/m)?.[1]?.trim();
     const headers = env.SONAR_TOKEN
       ? { authorization: `Basic ${Buffer.from(`${env.SONAR_TOKEN}:`).toString("base64")}` }
       : undefined;
@@ -287,9 +343,9 @@ async function scoreTrust(root, env, runLedgers, runsDir) {
   ];
 }
 
-async function scoreDemo(root) {
+async function scoreDemo(root, runsDir) {
   const demo = join(root, "docs", "DEMO.md");
-  const allReports = (await files(join(root, "runs"))).filter((file) => file.endsWith("morning-report.html"));
+  const allReports = (await files(runsDir)).filter((file) => file.endsWith("morning-report.html"));
   const reports = allReports.filter(isRealShiftReport);
   const ignoredReports = allReports.length - reports.length;
   const hasPlug = (await exists(demo)) && demoHasPlug(await readFile(demo, "utf8"));
@@ -330,16 +386,7 @@ export async function main(args = process.argv.slice(2), env = process.env, root
   const plugFile = await latestFile(runsDir, "pull-the-plug.json");
   const plug = plugFile ? await readJson(plugFile, null) : null;
   const readyItems = runLedgers.flatMap((entry) => entry.entries).filter((item) => item.status === "ready");
-  const ready = readyItems.every(
-    (item) =>
-      item.tirion?.sessionId &&
-      item.sonar?.targetGone &&
-      item.sonar?.introduced?.length === 0 &&
-      item.sonar?.gateStatus === "OK"
-  );
-  const failedReady = readyItems.filter(
-    (item) => !item.sonar?.targetGone || item.sonar?.introduced?.length || item.sonar?.gateStatus !== "OK"
-  ).length;
+  const ready = readyEvidence(readyItems);
   const baselineFiles = (await files(runsDir)).filter(
     (file) => file.endsWith("baseline.json") && isRealShiftReport(file)
   );
@@ -365,13 +412,13 @@ export async function main(args = process.argv.slice(2), env = process.env, root
     {
       name: "Work together (20)",
       checks: scoreWorkTogether({
-        ready: { complete: readyItems.length > 0 && ready, evidence: `${readyItems.length} ready items` },
-        failed: failedReady,
+        ready,
+        failed: ready.failed,
         baseline: { issues: maxBaseline, items: maxItems }
       })
     },
     { name: "Trust (20)", checks: await scoreTrust(root, env, runLedgers, runsDir) },
-    { name: "Demo (10)", checks: await scoreDemo(root) }
+    { name: "Demo (10)", checks: await scoreDemo(root, runsDir) }
   ];
   const total = criteria.flatMap((criterion) => criterion.checks).reduce((sum, item) => sum + item.earned, 0);
   const result = { total, criteria };

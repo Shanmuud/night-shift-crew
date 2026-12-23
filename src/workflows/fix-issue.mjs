@@ -1,4 +1,5 @@
-import { agentStep, defineWorkflow, inputStep, outputStep, tool, toolStep } from "@future-agi/omega-core";
+import { agentStep, defineWorkflow, inputStep, outputStep, toolStep } from "@future-agi/omega-core";
+import { tool } from "@future-agi/omega-sdk";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { runShellCommand, tailOutput } from "../command.mjs";

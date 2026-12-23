@@ -1,0 +1,86 @@
+# Tirion build transcript: 20-judge-cloud-deps
+# started 2026-12-23T14:27:15+05:30
+# command: tirion -C . --prompt @prompts/20-judge-cloud-deps.md --access workspace --allow-network=registry.npmjs.org
+
+tirion: repo profile refreshed: ~\.t3\projects\wemakewebdev-hack; languages: HTML 15, JavaScript 57, Markdown 144; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported; ignored: large_file 18 paths, hidden 2 paths, build_output 1 paths, lockfile 1 paths
+tirion: session sess_5fe13e1b13920096
+tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
+tool: read_slice, scripts/judge-check.mjs
+tool: read_slice, sonar-project.properties
+tool: read_slice, .github/workflows/sonar.yml
+tool: read_slice, package.json
+tool: read_slice, src/workflows/fix-issue.mjs
+tool: read_slice, src/workflows/scout-sweep.mjs
+tool: read_slice, docs/reference/omega-notes.md
+tool: read_slice, scripts/judge-check.mjs, completed
+tool: read_slice, sonar-project.properties, completed
+tool: read_slice, .github/workflows/sonar.yml, completed
+tool: read_slice, package.json, completed
+tool: read_slice, src/workflows/fix-issue.mjs, completed
+tool: read_slice, src/workflows/scout-sweep.mjs, completed
+tool: read_slice, docs/reference/omega-notes.md, completed
+tool: grep, judge-check|scoreDemo|SONAR_HOST_URL|ready item
+tool: grep, judge-check|scoreDemo|SONAR_HOST_URL|ready item, completed
+tool: read_slice, test/judge-check.test.mjs
+tool: grep, "node_modules/(?:@future-agi/omega-core|@future-agi/omega-memory|@future-agi/omega-sdk|@sonar/scan)"|"version":
+tool: read_slice, test/judge-check.test.mjs, completed
+tool: grep, "node_modules/(?:@future-agi/omega-core|@future-agi/omega-memory|@future-agi/omega-sdk|@sonar/scan)"|"version":, completed
+tool: grep, from "@future-agi/omega-core"
+tool: grep, from "@future-agi/omega-core", completed
+tool: apply_patch, scripts/judge-check.mjs
+tool: apply_patch, scripts/judge-check.mjs, completed
+tool: apply_patch, test/judge-check.test.mjs
+tool: shell, npx prettier --write scripts/judge-check.mjs test/judge-check.test.mjs src/workflows/fix-issue.mjs src/workflows/scout-sweep.mjs package.json sonar-project.properties .github/workflows/sonar.yml docs/reference/omega-notes.md
+tool: shell, npx prettier --write scripts/judge-check.mjs test/judge-check.test.mjs src/workflows/fix-issue.mjs src/workflows/scout-sweep.mjs package.json sonar-project.properties .github/workflows/sonar.yml docs/reference/omega-notes.md, failed: exit 1
+tool: apply_patch, test/judge-check.test.mjs, completed
+tool: shell, npx.cmd prettier --write scripts/judge-check.mjs test/judge-check.test.mjs src/workflows/fix-issue.mjs src/workflows/scout-sweep.mjs package.json sonar-project.properties .github/workflows/sonar.yml docs/reference/omega-notes.md
+tool: shell, npx.cmd prettier --write scripts/judge-check.mjs test/judge-check.test.mjs src/workflows/fix-issue.mjs src/workflows/scout-sweep.mjs package.json sonar-project.properties .github/workflows/sonar.yml docs/reference/omega-notes.md, failed: exit 2
+permission: shell, denied once: no person could answer this request; network egress needs a posture stated up front — a bare `--allow-network` or `[permissions] unattended_network_consent` for any command, or, for a command that names its host, `--allow-network=<host>`, an `allow = ["Net(<host>)"]` rule or the shell sandbox `egress_allowed_host_patterns` setting; the permission was applied
+tool: shell, npm.cmd install --package-lock-only --ignore-scripts
+tool: shell, npm.cmd install --package-lock-only --ignore-scripts, denied: Network access needs your approval; the up-front headless network posture did not permit this request; this command names no host, so only a bare `--allow-network` or `[permissions] unattended_network_consent = "allow"` stated before the run covers it, if this egress is intended; capability=network target=npm.cmd install --package-lock-only --ignore-scripts risk=high
+tool: read_slice, scripts/judge-check.mjs
+tool: read_slice, scripts/judge-check.mjs
+tool: read_slice, scripts/judge-check.mjs
+tool: read_slice, docs/reference/omega-notes.md
+tool: read_slice, scripts/judge-check.mjs, completed
+tool: read_slice, scripts/judge-check.mjs, completed
+tool: read_slice, scripts/judge-check.mjs, completed
+tool: read_slice, docs/reference/omega-notes.md, completed
+tool: shell, node --test test/judge-check.test.mjs
+tool: shell, node --test test/judge-check.test.mjs, completed
+tool: apply_patch, scripts/judge-check.mjs
+tool: shell, npx.cmd prettier --write scripts/judge-check.mjs test/judge-check.test.mjs src/workflows/fix-issue.mjs src/workflows/scout-sweep.mjs package.json .github/workflows/sonar.yml docs/reference/omega-notes.md && node --test test/judge-check.test.mjs
+tool: shell, npx.cmd prettier --write scripts/judge-check.mjs test/judge-check.test.mjs src/workflows/fix-issue.mjs src/workflows/scout-sweep.mjs package.json .github/workflows/sonar.yml docs/reference/omega-notes.md && node --test test/judge-check.test.mjs, completed
+tool: apply_patch, scripts/judge-check.mjs, completed
+tool: diff_context
+tool: diff_context, completed
+tool: read_slice, docs/reference/omega-notes.md
+tool: read_slice, docs/reference/omega-notes.md, completed
+tool: write_file, docs/reference/omega-notes.md
+tool: write_file, docs/reference/omega-notes.md, completed
+tool: diff_context
+tool: diff_context, completed
+tool: apply_patch, docs/reference/omega-notes.md
+tool: apply_patch, docs/reference/omega-notes.md, completed
+tool: diff_context
+tool: diff_context, completed
+tool: apply_patch, docs/reference/omega-notes.md
+tool: apply_patch, docs/reference/omega-notes.md, completed
+tool: diff_context
+tool: diff_context, completed
+Implemented the hardening batch.
+
+- Sonar config fallback, unauthenticated no-token requests, ready-item evidence, and `runsDir` demo scoring added.
+- Added pure helper tests in `test/judge-check.test.mjs`.
+- Added Sonar exclusions, workflow permissions, pinned dependency ranges, SDK `tool` imports, and Omega documentation note.
+- Ran: `node --test test/judge-check.test.mjs` — 7 passing.
+- Ran Prettier on supported changed files.
+
+`npm.cmd install --package-lock-only --ignore-scripts` was blocked because network access was not permitted, so `package-lock.json` was not refreshed.
+cost: $0.379917 estimated for 720,161 input and 10,782 output tokens
+cost: openai/gpt-5.6-terra: Public API reference rates: $2/$12 per million input/output tokens. Cost calculated locally from token usage.
+cost: 18 of 18 calls priced
+cost: 93.3% of input served from cache, 671,826 cached tokens read, 46,928 tokens written to cache
+cost: 18 requests sent, retries included
+tirion: completed in 3m 24s, 31 tool calls, 3 incomplete, 9 files, gpt-5.6-terra, 720,161 input and 10,782 output tokens, $0.38, session sess_5fe13e1b13920096
+# finished 2026-12-23T14:30:45+05:30 exit 0

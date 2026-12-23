@@ -2,6 +2,7 @@
 
 Each snippet here ran against the published package with an OpenAI key before the build. Import
 from `@future-agi/omega-core`, never `@omega/core`; the upstream cookbook uses the monorepo name.
+Tools come from the stable `@future-agi/omega-sdk` facade; workflows come from `@future-agi/omega-core`.
 
 ## A workflow with a tool step, an agent step and checkpoints
 

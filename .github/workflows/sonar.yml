@@ -1,6 +1,10 @@
 # Requires the SONAR_TOKEN secret and sonar.organization in sonar-project.properties.
 name: SonarQube Cloud
 
+permissions:
+  contents: read
+  pull-requests: read
+
 on:
   push:
     branches: [main]
