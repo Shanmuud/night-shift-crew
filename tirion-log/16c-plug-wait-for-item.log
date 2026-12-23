@@ -2,7 +2,7 @@
 # started 2026-12-23T12:49:50+05:30
 # command: tirion -C . --prompt @prompts/16c-plug-wait-for-item.md --access workspace --allow-network=registry.npmjs.org
 
-tirion: repo profile refreshed: C:\Users\operator\.t3\projects\wemakewebdev-hack; languages: HTML 13, JavaScript 816, Markdown 137, Shell 1, TypeScript 4; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported, Shell=supported, TypeScript=supported; ignored: large_file 17 paths, hidden 3 paths, lockfile 2 paths, vcs_metadata 2 paths
+tirion: repo profile refreshed: ~\.t3\projects\wemakewebdev-hack; languages: HTML 13, JavaScript 816, Markdown 137, Shell 1, TypeScript 4; packages: npm; commands: fmt: npm run format, test: npm test, install: npm install; semantic: HTML=supported, JavaScript=supported, Markdown=supported, Shell=supported, TypeScript=supported; ignored: large_file 17 paths, hidden 3 paths, lockfile 2 paths, vcs_metadata 2 paths
 tirion: session sess_f087f0b2573172be
 tirion: gpt-5.6-terra via openai, Build, Workspace, --prompt-permission-mode allow-and-record
 tool: read_slice, scripts/pull-the-plug.mjs
