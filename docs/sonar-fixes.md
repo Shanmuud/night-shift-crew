@@ -159,8 +159,14 @@ the Gatekeeper at work:
   The Scout's facts step read only the first line of that 23-line declaration and missed `regexes`;
   that bug is fixed in prompt 16.
 - **`javascript:S7773` in `src/lib/duration/valid.js`**: tests passed, the Sonar issue was gone, the gate
-  was OK, and the Gatekeeper still refused. Tirion had replaced `isNaN(m[key])` with
-  `Number.isNaN(+m[key])`, which changes coercion for visible inputs.
+  was OK, and the Gatekeeper still refused, saying `Number.isNaN(+m[key])` changes coercion. Operator
+  review after the shift: that was a false alarm. `isNaN(v)` and `Number.isNaN(+v)` both apply ToNumber,
+  so they agree on every input. The fix was correct and was held back for a human.
+- **`javascript:S6861` in `src/lib/units/millisecond.js`**: every automatic check passed and the
+  Gatekeeper refused because the diff did not match the brief. Operator review: the brief was wrong. It
+  asked for `const` on `token` too, but `token` is reassigned in the loops. Tirion correctly changed only
+  the exported `getSetMillisecond`. Both Gatekeeper-only vetoes were over-cautious; the review is in
+  `runs/2026-12-22-2114/operator-review.json`.
 
 ## 2. This repo (`nightshift-crew`): from 18 open issues to 0
 

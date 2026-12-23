@@ -8,8 +8,8 @@ Good morning. While you slept, the crew worked through moment for 6.5 h.
 Operator check after the shift: all 42 patches applied together — 3,871 tests pass (162,849 assertions); 57 Sonar issues removed, 0 added.
 
 ## Best catch of the night
-- src/lib/duration/valid.js: Gatekeeper veto after every automatic check passed — “The change is not behavior-identical: `isNaN(m[key])` was replaced with `Number.isNaN(+m[key])`, which alters coercion semantics for visible inputs.”
 - src/lib/parse/regex.js: Sonar found 1 new issue (javascript:S3500, line 50); gate ERROR. “The proposed const change introduces a new Sonar issue in the same file, so the fix is not behaviour-safe as submitted.”
+- src/lib/duration/create.js: The test suite failed. “The diff matches the requested replacements, but the provided test output shows existing behavior-sensitive failures in the duration path, so I can’t approve unchanged-behavior claims from this handover.”
 
 ## Needs you
 Review 42 ready fixes (57 Sonar issues). Nothing is merged; you decide.
@@ -63,13 +63,14 @@ The rest are mechanical:
 
 ## Rejected by the gate
 8 refused: 3 by the test suite, 3 where Tirion made no change, 2 by the Gatekeeper after every automatic check passed. Nothing refused was shipped.
+Checked after the shift: both Gatekeeper-only vetoes were over-cautious; the changes were behaviour-identical. Cost: 2 good fixes held back for a human.
 - **javascript-s6861-src-lib-parse-regex.js**: The test suite failed; Sonar found 1 new issue (javascript:S3500, line 50); the quality gate failed. Gatekeeper: "The proposed const change introduces a new Sonar issue in the same file, so the fix is not behaviour-safe as submitted."
 - **javascript-s7773-src-lib-units-day-of-week.js**: Tirion made no change, so there was nothing to check. Gatekeeper: "No file change was committed, so the required S7773 replacements are still missing."
 - **javascript-s7773-src-lib-duration-create.js**: The test suite failed. Gatekeeper: "The diff matches the requested replacements, but the provided test output shows existing behavior-sensitive failures in the duration path, so I can’t approve unchanged-behavior claims from this handover."
-- **javascript-s7773-src-lib-duration-valid.js**: Every automatic check passed (tests, Sonar issue gone, gate OK), but the Gatekeeper agent caught a behaviour change. Gatekeeper: "The change is not behavior-identical: `isNaN(m[key])` was replaced with `Number.isNaN(+m[key])`, which alters coercion semantics for visible inputs."
+- **javascript-s7773-src-lib-duration-valid.js**: Every automatic check passed (tests, Sonar issue gone, gate OK), but the Gatekeeper agent refused it. Gatekeeper: "The change is not behavior-identical: `isNaN(m[key])` was replaced with `Number.isNaN(+m[key])`, which alters coercion semantics for visible inputs." Operator review after the shift: over-cautious veto — isNaN(v) and Number.isNaN(+v) both apply ToNumber, so they agree on every input; the veto was a false alarm. The fix is safe to apply by hand.
 - **javascript-s7773-src-lib-moment-get-set.js**: The test suite failed. Gatekeeper: "The diff matches the requested replacements, but the provided test output shows existing failures in setters behavior, so this change cannot be approved as-is."
 - **javascript-s7773-src-lib-units-month.js**: Tirion made no change, so there was nothing to check. Gatekeeper: "No change was committed, so the requested `Number.isNaN`/`Number.NaN` substitution in `src/lib/units/month.js` is still missing."
-- **javascript-s6861-src-lib-units-millisecond.js**: Every automatic check passed (tests, Sonar issue gone, gate OK), but the Gatekeeper agent caught a behaviour change. Gatekeeper: "The diff does not match the brief: it leaves `token` as a mutable `var`, so the exported bindings change beyond the requested minimal fix."
+- **javascript-s6861-src-lib-units-millisecond.js**: Every automatic check passed (tests, Sonar issue gone, gate OK), but the Gatekeeper agent refused it. Gatekeeper: "The diff does not match the brief: it leaves `token` as a mutable `var`, so the exported bindings change beyond the requested minimal fix." Operator review after the shift: over-cautious veto — The brief asked for const on token too, but token is reassigned in the loops; Tirion correctly changed only the exported getSetMillisecond. The brief was wrong, not the diff. The fix is safe to apply by hand.
 - **javascript-s7767-src-locale-pl.js**: Tirion made no change, so there was nothing to check. Gatekeeper: "No change was committed, so the issue remains unfixed."
 
 ## Failures and restarts

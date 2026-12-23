@@ -1,0 +1,10 @@
+{
+  "javascript-s7773-src-lib-duration-valid.js": {
+    "verdict": "over-cautious",
+    "note": "isNaN(v) and Number.isNaN(+v) both apply ToNumber, so they agree on every input; the veto was a false alarm. The fix is safe to apply by hand."
+  },
+  "javascript-s6861-src-lib-units-millisecond.js": {
+    "verdict": "over-cautious",
+    "note": "The brief asked for const on token too, but token is reassigned in the loops; Tirion correctly changed only the exported getSetMillisecond. The brief was wrong, not the diff. The fix is safe to apply by hand."
+  }
+}

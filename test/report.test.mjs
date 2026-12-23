@@ -458,7 +458,7 @@ test("morning report makes ready work concise and distinguishes refusal and rest
   assert.match(report, /Tirion made no change, so there was nothing to check\./);
   assert.match(
     report,
-    /Every automatic check passed \(tests, Sonar issue gone, gate OK\), but the Gatekeeper agent caught a behaviour change\./
+    /Every automatic check passed \(tests, Sonar issue gone, gate OK\), but the Gatekeeper agent refused it\./
   );
   assert.match(report, /Deliberate pull-the-plug test \(see operator notes\):/);
   assert.equal((report.match(/Deliberate pull-the-plug test/g) ?? []).length, 1);
@@ -616,6 +616,120 @@ test("morning report includes valid operator checks and ignores malformed ones",
   assert.doesNotMatch(report, /Operator check after the shift/);
 });
 
+test("morning report renders operator reviews and prioritizes hard catches", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const shiftDir = join(runsDir, shiftId);
+  const ledgerFile = join(shiftDir, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  ledger.gatekeeperOne = {
+    slug: "gatekeeper-one",
+    status: "rejected",
+    file: "src/gatekeeper-one.js",
+    reasons: ["Gatekeeper rejected: This only changes formatting."],
+    sonar: { targetGone: true, introduced: [], gateStatus: "OK" },
+    tests: { passed: true }
+  };
+  ledger.gatekeeperTwo = {
+    slug: "gatekeeper-two",
+    status: "rejected",
+    file: "src/gatekeeper-two.js",
+    reasons: ["Gatekeeper rejected: This preserves the result."],
+    sonar: { targetGone: true, introduced: [], gateStatus: "OK" },
+    tests: { passed: true }
+  };
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the ready fixes first. Check the hard finding." }
+  );
+  let result = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  let report = await readFile(result.markdownFile, "utf8");
+  assert.match(report, /Sonar found 1 new issue[\s\S]*Gatekeeper veto after every automatic check passed/);
+  assert.doesNotMatch(report, /Operator review after the shift|Checked after the shift/);
+
+  await writeFile(
+    join(shiftDir, "operator-review.json"),
+    JSON.stringify({
+      "gatekeeper-one": { verdict: "over-cautious", note: "Same <output> & safe." },
+      "gatekeeper-two": { verdict: "over-cautious", note: "No behaviour changed." }
+    })
+  );
+  result = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  report = await readFile(result.markdownFile, "utf8");
+  const html = await readFile(result.htmlFile, "utf8");
+  assert.doesNotMatch(report, /gatekeeper-one\.js: Gatekeeper veto/);
+  assert.match(
+    report,
+    /Checked after the shift: both Gatekeeper-only vetoes were over-cautious; the changes were behaviour-identical\. Cost: 2 good fixes held back for a human\./
+  );
+  assert.match(report, /Operator review after the shift: over-cautious veto — Same <output> & safe\./);
+  assert.match(
+    html,
+    /Operator review after the shift: over-cautious veto — Same &lt;output&gt; &amp; safe\./
+  );
+
+  await writeFile(join(shiftDir, "operator-review.json"), JSON.stringify([]));
+  result = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  report = await readFile(result.markdownFile, "utf8");
+  assert.match(report, /Sonar found 1 new issue[\s\S]*Gatekeeper veto after every automatic check passed/);
+  assert.doesNotMatch(report, /Operator review after the shift|Checked after the shift/);
+
+  await writeFile(
+    join(shiftDir, "operator-review.json"),
+    JSON.stringify({ "gatekeeper-one": { verdict: "over-cautious", note: "Safe." } })
+  );
+  result = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  report = await readFile(result.markdownFile, "utf8");
+  assert.match(report, /1 of 2 Gatekeeper-only vetoes were over-cautious after review\./);
+});
+
+test("morning report summarizes one over-cautious Gatekeeper-only veto", async () => {
+  const { runsDir, shiftId, targetRepo } = await fixture();
+  const shiftDir = join(runsDir, shiftId);
+  const ledgerFile = join(shiftDir, "ledger.json");
+  const ledger = JSON.parse(await readFile(ledgerFile, "utf8"));
+  ledger.rejected.reasons = ["Gatekeeper rejected: This is behaviour-identical."];
+  ledger.rejected.sonar = { targetGone: true, introduced: [], gateStatus: "OK" };
+  ledger.rejected.tests = { passed: true };
+  await writeFile(ledgerFile, JSON.stringify(ledger));
+  await writeFile(
+    join(shiftDir, "operator-review.json"),
+    JSON.stringify({
+      "javascript-s7773-src-lib-moment-get-set.js": { verdict: "over-cautious", note: "Same result." }
+    })
+  );
+  const model = createModel(
+    { model: "scripted" },
+    { scriptedResponder: () => "Review the ready fixes first. Check the refusal." }
+  );
+  const { markdownFile } = await writeMorningReport({
+    config: { runsDir, targetRepo, targetBase: "main", rescanMinutes: 10 },
+    shiftId,
+    model
+  });
+  const report = await readFile(markdownFile, "utf8");
+  assert.match(
+    report,
+    /Checked after the shift: the Gatekeeper-only veto was over-cautious; the change was behaviour-identical\. Cost: 1 good fix held back for a human\./
+  );
+});
+
 test("morning report renders backticked Gatekeeper quote text as escaped code in HTML", async () => {
   const { runsDir, shiftId, targetRepo } = await fixture();
   const ledgerFile = join(runsDir, shiftId, "ledger.json");
@@ -728,7 +842,7 @@ test("morning report falls back to concise facts for a run-on Reporter note", as
   );
   assert.equal((html.match(/class="ready-row" open/g) ?? []).length, 3);
   assert.equal((html.match(/<span class="risk">behaviour-sensitive<\/span>/g) ?? []).length, 13);
-  assert.ok(report.indexOf("Gatekeeper veto after") < report.indexOf("Sonar found 1 new issue"));
+  assert.ok(report.indexOf("Sonar found 1 new issue") < report.indexOf("Gatekeeper veto after"));
 });
 
 test("morning report replaces invalid Reporter prose with the deterministic handover", async () => {

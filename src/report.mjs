@@ -236,7 +236,7 @@ function rejectedReason(item) {
   if (item.sonar?.gateStatus === "ERROR") facts.push("the quality gate failed");
   if (!facts.length && rejectionKind(item) === "gatekeeper")
     facts.push(
-      "Every automatic check passed (tests, Sonar issue gone, gate OK), but the Gatekeeper agent caught a behaviour change"
+      "Every automatic check passed (tests, Sonar issue gone, gate OK), but the Gatekeeper agent refused it"
     );
   const note = gatekeeperFirstSentence(item) || "No Gatekeeper note recorded.";
   return `${facts.join("; ") || "The recorded checks did not accept the fix"}. Gatekeeper: "${note}"`;
@@ -301,6 +301,25 @@ async function combinedCheck(shiftDir) {
     return JSON.parse(await readFile(join(shiftDir, "combined-check.json"), "utf8"));
   } catch {
     return null;
+  }
+}
+
+async function operatorReviews(shiftDir) {
+  try {
+    const reviews = JSON.parse(await readFile(join(shiftDir, "operator-review.json"), "utf8"));
+    if (!reviews || Array.isArray(reviews) || typeof reviews !== "object") return {};
+    return Object.fromEntries(
+      Object.entries(reviews).filter(
+        ([, review]) =>
+          review &&
+          !Array.isArray(review) &&
+          typeof review === "object" &&
+          typeof review.verdict === "string" &&
+          typeof review.note === "string"
+      )
+    );
+  } catch {
+    return {};
   }
 }
 
@@ -423,14 +442,15 @@ async function targetDetails(config) {
 }
 
 async function factsFor(config, shiftDir) {
-  const [log, ledgerObject, shift, effects, target, notes, combined] = await Promise.all([
+  const [log, ledgerObject, shift, effects, target, notes, combined, reviews] = await Promise.all([
     readJsonl(join(shiftDir, "log.jsonl")),
     readJson(join(shiftDir, "ledger.json"), {}),
     readJson(join(shiftDir, "shift.json"), {}),
     readJsonl(join(shiftDir, "effects.jsonl")),
     targetDetails(config),
     operatorNotes(config.runsDir),
-    combinedCheck(shiftDir)
+    combinedCheck(shiftDir),
+    operatorReviews(shiftDir)
   ]);
   const items = Object.values(ledgerObject);
   const ready = items.filter((item) => item.status === "ready");
@@ -462,7 +482,8 @@ async function factsFor(config, shiftDir) {
     invalidScout: items.filter((item) =>
       /Scout (did not return|output was not valid)/.test(item.reason ?? "")
     ),
-    operatorCheck: operatorCheckLine(combined)
+    operatorCheck: operatorCheckLine(combined),
+    operatorReviews: reviews
   };
 }
 
@@ -687,28 +708,69 @@ function skippedLine(group) {
   return `- ${group.name} (${group.rule ?? "no rule"}): ${group.count} skipped. e.g. "${group.example}"`;
 }
 
-function bestCatches(items) {
-  const gatekeeper = items.find((item) => rejectionKind(item) === "gatekeeper");
-  const sonar = items.find((item) => item.sonar?.introduced?.length || item.sonar?.gateStatus === "ERROR");
+function operatorReview(facts, item) {
+  return facts.operatorReviews[item.slug];
+}
+
+function operatorReviewLine(review) {
+  return `Operator review after the shift: ${review.verdict} veto — ${review.note}`;
+}
+
+function overCautiousSummary(facts) {
+  const vetoes = facts.rejected.filter((item) => rejectionKind(item) === "gatekeeper");
+  const reviewed = vetoes.filter((item) => operatorReview(facts, item));
+  if (!reviewed.length) return "";
+  const overCautious = reviewed.filter(
+    (item) => operatorReview(facts, item).verdict === "over-cautious"
+  ).length;
+  const count = vetoes.length;
+  if (overCautious !== count) {
+    return `${overCautious} of ${count} Gatekeeper-only vetoes were over-cautious after review.`;
+  }
+  if (count === 1) {
+    return [
+      "Checked after the shift: the Gatekeeper-only veto was over-cautious;",
+      "the change was behaviour-identical. Cost: 1 good fix held back for a human."
+    ].join(" ");
+  }
+  const quantity = count === 2 ? "both" : `all ${count}`;
+  return [
+    `Checked after the shift: ${quantity} Gatekeeper-only vetoes were over-cautious;`,
+    `the changes were behaviour-identical. Cost: ${count} good fixes held back for a human.`
+  ].join(" ");
+}
+
+function bestCatches(facts) {
+  const items = facts.rejected.filter((item) => operatorReview(facts, item)?.verdict !== "over-cautious");
+  const hard = items.filter(
+    (item) =>
+      item.sonar?.introduced?.length ||
+      item.sonar?.gateStatus === "ERROR" ||
+      item.reasons?.includes("tests failed")
+  );
+  const gatekeeper = items.filter((item) => rejectionKind(item) === "gatekeeper");
   const catchLine = (item, detail) => {
-    const quote = gatekeeperFirstSentence(item) || shortest(item.reasons ?? []);
-    return quote ? `${item.file}: ${detail} “${quote}”` : "";
+    const quote = gatekeeperFirstSentence(item) || shortest(item.reasons ?? []) || "No note recorded.";
+    return `${item.file}: ${detail} “${quote}”`;
   };
-  const catches = [];
-  if (gatekeeper) {
-    catches.push(catchLine(gatekeeper, "Gatekeeper veto after every automatic check passed —"));
-  }
-  if (sonar && sonar !== gatekeeper) {
-    const introduced = sonar.sonar?.introduced ?? [];
-    const details = introduced
-      .map((issue) => `${issue.rule ?? "unknown rule"}, line ${lineOf(issue)}`)
-      .join("; ");
-    const finding = introduced.length
-      ? `Sonar found ${introduced.length} new ${plural(introduced.length, "issue")} (${details})${sonar.sonar?.gateStatus === "ERROR" ? "; gate ERROR" : ""}.`
-      : "Sonar gate ERROR.";
-    catches.push(catchLine(sonar, finding));
-  }
-  return catches.filter(Boolean).slice(0, 2);
+  return [...hard, ...gatekeeper]
+    .map((item) => {
+      if (rejectionKind(item) === "gatekeeper") {
+        return catchLine(item, "Gatekeeper veto after every automatic check passed —");
+      }
+      const introduced = item.sonar?.introduced ?? [];
+      const details = introduced
+        .map((issue) => `${issue.rule ?? "unknown rule"}, line ${lineOf(issue)}`)
+        .join("; ");
+      const finding = introduced.length
+        ? `Sonar found ${introduced.length} new ${plural(introduced.length, "issue")} (${details})${item.sonar?.gateStatus === "ERROR" ? "; gate ERROR" : ""}.`
+        : item.sonar?.gateStatus === "ERROR"
+          ? "Sonar gate ERROR."
+          : "The test suite failed.";
+      return catchLine(item, finding);
+    })
+    .filter(Boolean)
+    .slice(0, 2);
 }
 
 function markdownReport(facts, narrativeText) {
@@ -747,8 +809,8 @@ function markdownReport(facts, narrativeText) {
       "",
       `**${headline}**`,
       ...(facts.operatorCheck ? ["", facts.operatorCheck] : []),
-      ...(bestCatches(facts.rejected).length
-        ? ["", "## Best catch of the night", ...bestCatches(facts.rejected).map((line) => `- ${line}`)]
+      ...(bestCatches(facts).length
+        ? ["", "## Best catch of the night", ...bestCatches(facts).map((line) => `- ${line}`)]
         : []),
       "",
       "## Needs you",
@@ -777,8 +839,12 @@ function markdownReport(facts, narrativeText) {
       "",
       "## Rejected by the gate",
       facts.rejected.length ? rejectionSummary(facts.rejected) : "- None.",
+      ...(overCautiousSummary(facts) ? [overCautiousSummary(facts)] : []),
       ...(facts.rejected.length
-        ? facts.rejected.map((item) => `- **${item.slug}**: ${rejectedReason(item)}`)
+        ? facts.rejected.map((item) => {
+            const review = operatorReview(facts, item);
+            return `- **${item.slug}**: ${rejectedReason(item)}${review ? ` ${operatorReviewLine(review)}` : ""}`;
+          })
         : []),
       "",
       "## Failures and restarts",
@@ -868,7 +934,7 @@ async function htmlReport(facts, narrativeText) {
   const gateError = facts.sonarScanned.filter((item) => item.sonar.gateStatus === "ERROR").length;
   const checklist = await readyChecklist(facts);
   const commands = reviewCommands(facts);
-  const catches = bestCatches(facts.rejected);
+  const catches = bestCatches(facts);
   const needs = [
     facts.ready.length
       ? `<p>Review ${facts.ready.length} ready fixes (${issuesCleared} Sonar issues). Nothing is merged; you decide.</p>`
@@ -881,12 +947,15 @@ async function htmlReport(facts, narrativeText) {
       (item) => `<p>Scout returned no valid verdict for ${escapeHtml(item.slug)}.</p>`
     )
   ].join("");
+  const rejectionReviewSummary = overCautiousSummary(facts);
   const rejected = facts.rejected.length
-    ? `<p>${escapeHtml(rejectionSummary(facts.rejected))}</p>${facts.rejected
+    ? `<p>${escapeHtml(rejectionSummary(facts.rejected))}</p>${rejectionReviewSummary ? `<p>${escapeHtml(rejectionReviewSummary)}</p>` : ""}${facts.rejected
         .map((item) => {
           const reason = rejectedReason(item).replace(/ Gatekeeper: ".*"$/, "");
           const note = gatekeeperNote(item);
-          return `<details class="compact-line"><summary><code>${escapeHtml(item.file)}</code> — ${escapeHtml(reason)}</summary><p>Gatekeeper's quote: ${escapeHtml(note)}</p></details>`;
+          const review = operatorReview(facts, item);
+          const reviewHtml = review ? `<p>${escapeHtml(operatorReviewLine(review))}</p>` : "";
+          return `<details class="compact-line"><summary><code>${escapeHtml(item.file)}</code> — ${escapeHtml(reason)}</summary><p>Gatekeeper's quote: ${escapeHtml(note)}</p>${reviewHtml}</details>`;
         })
         .join("")}`
     : "<p>None.</p>";
